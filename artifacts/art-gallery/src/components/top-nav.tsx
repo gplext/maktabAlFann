@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useUser, useClerk, Show } from "@/lib/auth";
 import { myPortal, PORTALS } from "@/lib/portal";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LogoMark } from "@/components/logo-mark";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -57,18 +58,10 @@ export function TopNav() {
         }`}
       >
         <div className="container mx-auto px-6 md:px-10 flex items-center justify-between">
-          <Link href="/" className="flex flex-col items-start leading-none group">
-            <span className="font-display text-[11px] tracking-[0.22em] uppercase text-primary group-hover:text-secondary transition-colors">
-              Maktaba Al-Fann
-            </span>
-            <span className="text-[9px] tracking-[0.18em] uppercase text-foreground/60 mt-0.5">
+          <Link href="/" aria-label="Maktaba Al-Fann — home" className="flex flex-col items-center leading-none group">
+            <LogoMark className="h-12 md:h-14 transition-transform duration-300 group-hover:scale-[1.04]" />
+            <span className="text-[9px] tracking-[0.18em] uppercase text-foreground/60 mt-1 group-hover:text-secondary transition-colors">
               The Art Marketplace
-            </span>
-            <span
-              className="text-[17px] text-secondary/80 group-hover:text-secondary transition-colors"
-              style={{ fontFamily: "'Scheherazade New', serif", lineHeight: "1.1" }}
-            >
-              مكتبة الفن
             </span>
           </Link>
 
@@ -124,18 +117,10 @@ export function TopNav() {
             className="fixed inset-0 z-[60] bg-background/97 backdrop-blur-xl flex flex-col overflow-y-auto md:hidden"
           >
             <div className="flex-shrink-0 container mx-auto px-6 py-5 flex justify-between items-center border-b border-border/30">
-              <Link href="/" onClick={close} className="flex flex-col items-start leading-none">
-                <span className="font-display text-[11px] tracking-[0.22em] uppercase text-primary">
-                  Maktaba Al-Fann
-                </span>
-                <span className="text-[9px] tracking-[0.18em] uppercase text-foreground/60 mt-0.5">
+              <Link href="/" onClick={close} aria-label="Maktaba Al-Fann — home" className="flex flex-col items-center leading-none">
+                <LogoMark className="h-12" />
+                <span className="text-[9px] tracking-[0.18em] uppercase text-foreground/60 mt-1">
                   The Art Marketplace
-                </span>
-                <span
-                  className="text-[17px] text-secondary/80"
-                  style={{ fontFamily: "'Scheherazade New', serif", lineHeight: "1.1" }}
-                >
-                  مكتبة الفن
                 </span>
               </Link>
               <div className="flex items-center gap-3">
