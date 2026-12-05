@@ -9,6 +9,7 @@ import { HeroCrossfade, type HeroSlide } from "@/components/hero-crossfade";
 import { usePageMeta, DEFAULT_TITLE, DEFAULT_DESC } from "@/lib/seo";
 import { useCarousel } from "@/lib/carousel";
 import { ArtCarousel } from "@/components/art-carousel";
+import { LogoPoster } from "@/components/logo-mark";
 
 // Fallback slides (only if the carousel API can't be reached): the gallery's own pictures, no outside services.
 const STATIC_SLIDES: HeroSlide[] = [
@@ -48,6 +49,14 @@ function useDiscoverChips() {
     staleTime: 5 * 60_000,
   });
 }
+
+/** Fades the blue logo's edges to transparent so it melts into the page instead of ending in a hard line. */
+const FADE_X = "linear-gradient(to right, transparent 0%, #000 2%, #000 98%, transparent 100%)";
+const FADE_Y = "linear-gradient(to bottom, transparent 0%, #000 2%, #000 98%, transparent 100%)";
+const POSTER_FADE: React.CSSProperties = {
+  WebkitMaskImage: `${FADE_X}, ${FADE_Y}`, maskImage: `${FADE_X}, ${FADE_Y}`,
+  WebkitMaskComposite: "source-in", maskComposite: "intersect",
+};
 
 export default function Home() {
   usePageMeta({ title: DEFAULT_TITLE, description: DEFAULT_DESC });
@@ -129,6 +138,19 @@ export default function Home() {
               >
                 Fine Pakistani Art
               </span>
+            </motion.div>
+
+            {/* The full logo on its blue background, whole (4:5, never cropped). */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+              className="flex-shrink-0"
+            >
+              {/* Edges feathered into the page: two soft gradient masks (left/right and top/bottom) combined. */}
+              <div style={POSTER_FADE}>
+                <LogoPoster className="w-56 sm:w-64 lg:w-72" />
+              </div>
             </motion.div>
 
             <motion.div

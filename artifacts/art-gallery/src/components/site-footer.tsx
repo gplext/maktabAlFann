@@ -43,8 +43,7 @@ export function SiteFooter() {
       <div className="container mx-auto max-w-7xl px-6 md:px-12 py-16 grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr]">
         <div>
           <Link href="/" aria-label="Maktaba Al-Fann — home" className="inline-flex flex-col items-center leading-none">
-            <LogoMark className="h-20" />
-            <span className="text-[10px] tracking-[0.2em] uppercase text-foreground/60 mt-2">The Art Marketplace</span>
+            <LogoMark className="h-28" />
           </Link>
           <p className="mt-5 text-sm text-foreground/60 leading-relaxed max-w-xs">
             An online gallery of Pakistani art — every work presented with its style, its technique and the story of the artist who made it.

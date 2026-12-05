@@ -58,11 +58,10 @@ export function TopNav() {
         }`}
       >
         <div className="container mx-auto px-6 md:px-10 flex items-center justify-between">
-          <Link href="/" aria-label="Maktaba Al-Fann — home" className="flex flex-col items-center leading-none group">
-            <LogoMark className="h-12 md:h-14 transition-transform duration-300 group-hover:scale-[1.04]" />
-            <span className="text-[9px] tracking-[0.18em] uppercase text-foreground/60 mt-1 group-hover:text-secondary transition-colors">
-              The Art Marketplace
-            </span>
+          {/* On the home page the big logo sits in the title block; the bar's logo appears once you scroll. */}
+          <Link href="/" aria-label="Maktaba Al-Fann — home"
+            className={`flex items-center leading-none group transition-opacity duration-500 ${location === "/" && !scrolled ? "opacity-0 pointer-events-none" : "opacity-100"}`}>
+            <LogoMark className="h-14 md:h-16 transition-transform duration-300 group-hover:scale-[1.04]" />
           </Link>
 
           <nav className="hidden md:flex items-center gap-6 lg:gap-7">
@@ -118,10 +117,7 @@ export function TopNav() {
           >
             <div className="flex-shrink-0 container mx-auto px-6 py-5 flex justify-between items-center border-b border-border/30">
               <Link href="/" onClick={close} aria-label="Maktaba Al-Fann — home" className="flex flex-col items-center leading-none">
-                <LogoMark className="h-12" />
-                <span className="text-[9px] tracking-[0.18em] uppercase text-foreground/60 mt-1">
-                  The Art Marketplace
-                </span>
+                <LogoMark className="h-14" />
               </Link>
               <div className="flex items-center gap-3">
                 <ThemeToggle />
