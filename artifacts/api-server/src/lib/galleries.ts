@@ -2,6 +2,7 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import {
   db, artworksTable, artistsTable, galleriesTable, galleryArtworksTable, artCategoriesTable, artStylesTable,
 } from "@workspace/db";
+import { ON_SHOW } from "./on-show";
 
 /** "Noor Atelier" → "noor-atelier" (used in /gallery/<slug>). */
 export function slugify(name: string): string {
@@ -57,6 +58,7 @@ export async function publicGalleries(): Promise<PublicGallery[]> {
       eq(galleriesTable.status, "approved"),
       eq(artworksTable.status, "approved"),
       eq(artistsTable.isVerified, "approved"),
+      ON_SHOW,
     ))
     .orderBy(asc(galleriesTable.name), asc(galleriesTable.id), desc(galleryArtworksTable.createdAt), desc(artworksTable.id));
 

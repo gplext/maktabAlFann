@@ -2,6 +2,7 @@ import app from "./app";
 import { logger } from "./lib/logger";
 import { ensureArtistLevelColumn } from "./lib/artist-level";
 import { ensureArtistSlideColumn } from "./lib/carousels";
+import { ensureArtworkSoldColumn } from "./lib/orders";
 
 const rawPort = process.env["PORT"];
 
@@ -20,6 +21,7 @@ if (Number.isNaN(port) || port <= 0) {
 // Make sure the artists.level column exists before serving (migration-11, applied here too).
 await ensureArtistLevelColumn().catch((err) => logger.error({ err }, "Could not add the artists.level column"));
 await ensureArtistSlideColumn().catch((err) => logger.error({ err }, "Could not add the artworks.artist_slide column"));
+await ensureArtworkSoldColumn().catch((err) => logger.error({ err }, "Could not add the artworks.is_sold column"));
 
 app.listen(port, (err) => {
   if (err) {

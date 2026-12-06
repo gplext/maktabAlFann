@@ -121,15 +121,26 @@ export async function takeStock(tx: any, lines: { shopItemId: number | null; qua
 export async function artworkAvailability(ids: number[]): Promise<Map<number, "reserved" | "sold">> {
   const out = new Map<number, "reserved" | "sold">();
   if (ids.length === 0) return out;
+  // Marked sold by the gallery (imported or ticked in Admin), whatever our orders say.
+  const marked = await db.select({ id: artworksTable.id }).from(artworksTable)
+    .where(and(inArray(artworksTable.id, ids), eq(artworksTable.isSold, true)));
+  for (const r of marked) out.set(r.id, "sold");
   const rows = await db.select({ id: orderLineItemsTable.artworkId, status: ordersTable.status, paymentStatus: ordersTable.paymentStatus })
     .from(orderLineItemsTable).innerJoin(ordersTable, eq(orderLineItemsTable.orderId, ordersTable.id))
     .where(and(inArray(orderLineItemsTable.artworkId, ids), notInArray(ordersTable.status, RELEASED_STATUSES)));
   for (const r of rows) {
-    if (r.id == null) continue;
+    if (r.id == null || out.get(r.id) === "sold") continue;
     const sold = r.paymentStatus === "paid" || ["delivered", "completed", "paid"].includes(r.status);
     if (sold || !out.has(r.id)) out.set(r.id, sold ? "sold" : "reserved");
   }
   return out;
+}
+
+/** Same as migrations/migration-13-artwork-sold.sql; run on start-up. */
+export async function ensureArtworkSoldColumn(): Promise<unknown> {
+  await db.execute(sql`ALTER TABLE artworks ADD COLUMN IF NOT EXISTS is_sold boolean NOT NULL DEFAULT false`);
+  // migration-14: sold pieces still shown on the site
+  return db.execute(sql`ALTER TABLE artworks ADD COLUMN IF NOT EXISTS show_when_sold boolean NOT NULL DEFAULT false`);
 }
 
 /** Open WhatsApp orders for one phone — capped so nobody can reserve the whole gallery. */

@@ -128,7 +128,7 @@ export default function ArtworkDetail() {
     { label: "Depth", value: artwork.depthCm ? `${artwork.depthCm} cm` : null },
     { label: "Weight", value: artwork.weightGrams ? `${(artwork.weightGrams / 1000).toLocaleString()} kg` : null },
     { label: "Size", value: artwork.sizeLabel },
-    { label: "Year", value: String(artwork.year) },
+    { label: "Year", value: artwork.year ? String(artwork.year) : null },
     { label: "Frame", value: artwork.frameIncluded ? (artwork.frameDescription || "Included") : "Not included" },
   ].filter((r) => r.value);
 
@@ -150,7 +150,7 @@ export default function ArtworkDetail() {
             <p className="text-sm uppercase tracking-widest text-secondary/70 italic mb-3">{artwork.tagline}</p>
           )}
           <span className="text-sm uppercase tracking-widest text-secondary block mb-4">
-            {artwork.nationality} &bull; {artwork.year}
+            {[artwork.nationality, artwork.year || null].filter(Boolean).join(" • ")}
           </span>
           <h1 className="text-4xl md:text-6xl font-display text-primary mb-6 leading-tight">
             {artwork.title}
@@ -203,7 +203,11 @@ export default function ArtworkDetail() {
 
               {/* Price */}
               <div className="mb-6">
-                {artwork.displayPrice ? (
+                {(artwork as any)?.availability === "sold" ? (
+                  <p className="text-center font-display text-2xl text-primary uppercase tracking-widest py-3 border border-primary/30">
+                    Sold
+                  </p>
+                ) : artwork.displayPrice ? (
                   <div className="text-center py-4 border border-secondary/30 bg-secondary/5">
                     <p className="text-[10px] uppercase tracking-widest text-foreground/50 mb-1">Gallery Price</p>
                     <p className="font-display text-3xl text-secondary">

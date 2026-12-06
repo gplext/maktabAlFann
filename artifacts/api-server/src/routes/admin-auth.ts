@@ -65,6 +65,8 @@ router.get("/admin/me", (req, res) => {
 
 const ARTWORK_SELECT = {
   id: artworksTable.id,
+  isSold: artworksTable.isSold,
+  showWhenSold: artworksTable.showWhenSold,
   title: artworksTable.title,
   imageUrl: artworksTable.imageUrl,
   artCategory: artCategoriesTable.name,
@@ -151,6 +153,22 @@ router.patch("/admin/artworks/:id/price", requirePermission("artworks.approve"),
     .set({ displayPrice })
     .where(eq(artworksTable.id, id))
     .returning();
+  if (!updated) return res.status(404).json({ error: "Not found" });
+  return res.json(updated);
+});
+
+// Sold outside our own orders: the site shows it as Sold and it can't be added to a cart.
+// Sold work is hidden from the public lists unless showWhenSold is on (the showcase).
+router.patch("/admin/artworks/:id/sold", requirePermission("artworks.approve"), async (req, res) => {
+  const id = Number(req.params.id);
+  if (isNaN(id)) return res.status(400).json({ error: "Invalid id" });
+  const { isSold, showWhenSold } = req.body ?? {};
+  if (isSold !== undefined && typeof isSold !== "boolean") return res.status(400).json({ error: "isSold must be true or false" });
+  if (showWhenSold !== undefined && typeof showWhenSold !== "boolean") return res.status(400).json({ error: "showWhenSold must be true or false" });
+  if (isSold === undefined && showWhenSold === undefined) return res.status(400).json({ error: "Nothing to change" });
+  const [updated] = await db.update(artworksTable)
+    .set({ ...(isSold !== undefined ? { isSold } : {}), ...(showWhenSold !== undefined ? { showWhenSold } : {}) })
+    .where(eq(artworksTable.id, id)).returning();
   if (!updated) return res.status(404).json({ error: "Not found" });
   return res.json(updated);
 });

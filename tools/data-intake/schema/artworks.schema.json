@@ -219,6 +219,13 @@
         ],
         "description": "true for the best pictures: shown in Stories from Pakistan and as the artist's picture."
       },
+      "showWhenSold": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "Sold artworks are hidden from the site's lists; true keeps this one showing (marked Sold) as one of the gallery's best sold pieces."
+      },
       "artistSlide": {
         "type": [
           "boolean",

@@ -88,7 +88,14 @@ export function SiteFooter() {
 
       <div className="border-t border-border">
         <div className="container mx-auto max-w-7xl px-6 md:px-12 py-6 flex flex-col md:flex-row gap-3 md:items-center md:justify-between text-xs text-foreground/50">
-          <p>© {year} Maktaba Al-Fann. All rights reserved. Artwork images © their artists.</p>
+          <div>
+            {/* Under-construction note: remove with the ConstructionNotice when the site is finished. */}
+            <p className="mb-1.5 text-secondary">
+              This website is under construction. <span className="mx-1 opacity-50">|</span>
+              <span dir="rtl" lang="ur" style={{ fontFamily: "'Noto Nastaliq Urdu', 'Scheherazade New', serif", letterSpacing: "normal" }}>یہ ویب سائٹ زیرِ تعمیر ہے</span>
+            </p>
+            <p>© {year} Maktaba Al-Fann. All rights reserved. Artwork images © their artists.</p>
+          </div>
           <p className="flex gap-5">
             <Link href="/privacy" className="hover:text-primary transition-colors">Privacy</Link>
             <Link href="/terms" className="hover:text-primary transition-colors">Terms</Link>

@@ -1,4 +1,5 @@
-import { useListArtworks, useGetArtworkFilters } from "@workspace/api-client-react";
+import { useListArtworks, useGetArtworkFilters, useGetGalleryStats } from "@workspace/api-client-react";
+import { SoldTag, isSoldArt } from "@/components/sold-tag";
 import { useMemo, useState, useEffect } from "react";
 import { keepPreviousData } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
@@ -174,6 +175,7 @@ export default function ArtCollection() {
           <p className="text-base text-foreground/60 max-w-2xl mx-auto italic">
             Each piece is a portal. Unhurried, immerse yourself in the legacy of a nation.
           </p>
+          <CollectionCounts />
         </header>
 
         {/* ── Search ── */}
@@ -429,13 +431,14 @@ function MosaicGroup({
             alt={hero.title}
             className="w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
           />
+          {isSoldArt(hero) && <SoldTag className="top-4 right-4" />}
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
           <div className="absolute top-4 left-4 bg-background/80 backdrop-blur-sm px-3 py-1.5 border border-border/60">
             <span className="text-[10px] uppercase tracking-[0.25em] text-secondary">{category}</span>
           </div>
           <div className="absolute bottom-0 inset-x-0 p-5 md:p-7">
             <p className="text-[10px] uppercase tracking-[0.2em] text-secondary/80 mb-1">
-              {hero.theme} · {hero.year}
+              {[hero.theme, hero.year || null].filter(Boolean).join(" · ")}
             </p>
             <h3 className="font-display text-xl md:text-2xl text-white leading-tight mb-1">{hero.title}</h3>
             <p className="text-white/55 text-sm italic">by {hero.artistName}</p>
@@ -460,6 +463,7 @@ function MosaicGroup({
                   alt={art.title}
                   className="w-full h-full object-cover grayscale-[15%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
                 />
+                {isSoldArt(art) && <SoldTag />}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-70 group-hover:opacity-90 transition-opacity" />
                 <div className="absolute bottom-0 inset-x-0 p-3">
                   <h4 className="font-display text-sm text-white leading-tight line-clamp-1">{art.title}</h4>
@@ -484,6 +488,7 @@ function MosaicGroup({
                 alt={art.title}
                 className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-600 group-hover:scale-105"
               />
+              {isSoldArt(art) && <SoldTag />}
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent opacity-60 group-hover:opacity-90 transition-opacity" />
               <div className="absolute bottom-0 inset-x-0 p-2.5">
                 <h4 className="font-display text-xs text-white leading-tight line-clamp-2">{art.title}</h4>
@@ -504,6 +509,7 @@ function MosaicGroup({
                 alt={art.title}
                 className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-600 group-hover:scale-105"
               />
+              {isSoldArt(art) && <SoldTag />}
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent opacity-60 group-hover:opacity-90 transition-opacity" />
               <div className="absolute bottom-0 inset-x-0 p-2.5">
                 <h4 className="font-display text-xs text-white line-clamp-2">{art.title}</h4>
@@ -549,6 +555,9 @@ function SearchResultCard({ artwork }: { artwork: Artwork }) {
           className="w-full h-full object-cover grayscale-[15%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        {(artwork as { availability?: string }).availability === "sold" && (
+          <span className="absolute top-2 left-2 bg-primary text-primary-foreground text-[9px] uppercase tracking-widest px-2 py-0.5">Sold</span>
+        )}
         <div className="absolute bottom-0 inset-x-0 p-3 translate-y-1 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-400">
           <p className="text-[10px] uppercase tracking-widest text-secondary truncate">{artwork.artStyle ?? artwork.artCategory}</p>
         </div>
@@ -559,7 +568,9 @@ function SearchResultCard({ artwork }: { artwork: Artwork }) {
         </h4>
         <p className="text-[11px] text-foreground/50 mt-0.5 italic line-clamp-1">{artwork.artistName}</p>
         <p className="text-[10px] text-secondary mt-0.5 uppercase tracking-wide line-clamp-1">{artwork.theme}</p>
-        {artwork.displayPrice != null && (
+        {(artwork as { availability?: string }).availability === "sold" ? (
+          <p className="text-[10px] text-primary mt-1 uppercase tracking-widest">Sold</p>
+        ) : artwork.displayPrice != null && (
           <p className="text-xs text-foreground/80 mt-1 font-medium">{formatMoney(artwork.displayPrice)}</p>
         )}
       </div>
@@ -681,4 +692,18 @@ function LookupFilterGroup({
 /** Display name of the chosen option in a lookup list. */
 function nameOf(list: { id: number; name: string }[], id?: number): string | undefined {
   return id == null ? undefined : list.find((o) => o.id === id)?.name;
+}
+
+/** "545 available · 1,029 sold" under the page title. */
+function CollectionCounts() {
+  const { data: stats } = useGetGalleryStats();
+  if (!stats || stats.availableArtworks == null) return null;
+  const n = (v: number) => v.toLocaleString("en-US");
+  return (
+    <p className="mt-5 text-xs uppercase tracking-[0.25em] text-foreground/70">
+      <span className="text-primary font-bold">{n(stats.availableArtworks)}</span> available
+      <span className="mx-3 text-secondary">·</span>
+      <span className="text-primary font-bold">{n(stats.soldArtworks ?? 0)}</span> sold
+    </p>
+  );
 }

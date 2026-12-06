@@ -1,0 +1,12 @@
+# Home page carousel (in order): 10 available (not sold) paintings that fit the wide carousel frame
+# (picture 1.55:1 or wider, so little is cropped) — chosen by eye as the most beautiful of them.
+ab-1621   # Fareeha Shahid — Autumn Orchard
+ab-2595   # Bin Qulander — Surah Rahman in Crimson
+ab-2546   # Zafar Iqbal — Badshahi Mosque
+ab-2457   # Zulqarnain — Surah Rahman in Gold
+ab-2204   # Ejaz Yousafi — Clouds over the Marsh
+ab-2594   # Bin Qulander — Surah Rahman in Blue
+ab-1258   # Qasim Ali — Riverside at Dawn
+ab-2325   # Abdul Wahid — Surah Rahman in Red and Gold
+ab-2174   # Habibullah Zulfiqar — Surah Yaseen
+ab-1184   # Saffia Mughees — The Watching Eye

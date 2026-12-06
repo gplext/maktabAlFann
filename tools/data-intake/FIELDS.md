@@ -84,6 +84,7 @@ In CSV, put several values in one cell separated by ` | `. True/false: `true` or
 | `price` | number |  | Asking price, numbers only. |
 | `currency` | PKR / USD / GBP / AED / EUR |  |  |
 | `featured` | bool |  | true for the best pictures: shown in Stories from Pakistan and as the artist's picture. |
+| `showWhenSold` | bool |  | Sold artworks are hidden from the site's lists; true keeps this one showing (marked Sold) as one of the gallery's best sold pieces. |
 | `artistSlide` | bool |  | true = the picture used for this artist in the Artists page carousel (a landscape painting). Those artists are shown first. |
 | `heldBy` | string |  | Museum or collection that owns it. |
 | `imageUrl` | url |  |  |

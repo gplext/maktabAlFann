@@ -175,6 +175,8 @@ await db.query("BEGIN");
 // Artist level and artist-carousel slide; the API adds these columns too, but older local databases may not have them yet.
 await db.query(`ALTER TABLE artists ADD COLUMN IF NOT EXISTS level text NOT NULL DEFAULT 'emerging'`);
 await db.query(`ALTER TABLE artworks ADD COLUMN IF NOT EXISTS artist_slide boolean NOT NULL DEFAULT false`);
+await db.query(`ALTER TABLE artworks ADD COLUMN IF NOT EXISTS is_sold boolean NOT NULL DEFAULT false`);
+await db.query(`ALTER TABLE artworks ADD COLUMN IF NOT EXISTS show_when_sold boolean NOT NULL DEFAULT false`);
 try {
   // Lookup tables: name → id (case-insensitive). Optionally create missing ones.
   const LOOKUP = { styles: "art_styles", categories: "art_categories", paintMaterials: "paint_materials", baseTypes: "base_types" };
@@ -251,7 +253,7 @@ try {
     const pkr = w.price != null && (w.currency ?? "PKR") === "PKR" ? w.price : null;
     if (w.price != null && pkr == null) gap(`artworks: price in ${w.currency} not saved (site stores PKR only)`);
     if (w.heldBy) gap("artworks: heldBy (no column; written into the history text)");
-    if (w.availability && w.availability !== "for-sale") gap(`artworks: availability "${w.availability}" (no column)`);
+    if (w.availability && !["for-sale", "sold"].includes(w.availability)) gap(`artworks: availability "${w.availability}" (shown as price on request)`);
     const img = picture(w.imageUrl);
     const noImage = !img;
     if (w.imageUrl && !img) gap("artworks: picture download failed → treated as no picture");
@@ -270,6 +272,10 @@ try {
       // Only when the data says so, so a re-import doesn't undo artworks featured in Admin.
       ...(w.featured != null && w.featured !== "" ? { is_featured: w.featured === true || w.featured === "true" } : {}),
       artist_slide: w.artistSlide === true || w.artistSlide === "true",
+      // Only when the data gives an availability, so a re-import doesn't undo "Sold" ticked in Admin.
+      ...(w.availability ? { is_sold: w.availability === "sold" } : {}),
+      // Sold work is hidden from the site's lists unless it is one of the showcase pieces.
+      ...(w.showWhenSold != null && w.showWhenSold !== "" ? { show_when_sold: w.showWhenSold === true || w.showWhenSold === "true" } : {}),
       width_mm: mm(w.widthCm), height_mm: mm(w.heightCm), depth_mm: mm(w.depthCm),
       frame_included: w.framed ?? false, expected_price: pkr, display_price: w.availability === "for-sale" ? pkr : null, status,
     });

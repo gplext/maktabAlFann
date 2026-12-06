@@ -22,6 +22,7 @@
     "price": null,
     "currency": "PKR",
     "featured": false,
+    "showWhenSold": false,
     "artistSlide": false,
     "heldBy": "Metropolitan Museum of Art",
     "imageUrl": null,

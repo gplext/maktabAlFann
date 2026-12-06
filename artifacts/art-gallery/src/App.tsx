@@ -34,6 +34,7 @@ import MuseumPage from "@/pages/museum";
 const AccountPage = lazy(() => import("@/pages/account"));
 import { TopNav } from "@/components/top-nav";
 import { SiteFooter } from "@/components/site-footer";
+import { ConstructionNotice } from "@/components/construction-notice";
 
 const queryClient = new QueryClient();
 
@@ -107,6 +108,7 @@ function Router() {
         </Suspense>
       </main>
       <SiteFooter />
+      <ConstructionNotice />
     </div>
   );
 }

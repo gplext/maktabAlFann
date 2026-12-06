@@ -1,4 +1,5 @@
 import { sql, type SQL } from "drizzle-orm";
+import { onShowRaw } from "./on-show";
 import { db } from "@workspace/db";
 import { imageSize } from "./image-size";
 
@@ -110,7 +111,7 @@ export async function candidates(kind: CarouselKind, q: Query): Promise<Candidat
   const like = q.search?.trim() ? `%${q.search.trim()}%` : null;
 
   if (kind === "artwork") {
-    where.push(sql`a.status = 'approved' AND ar.is_verified = 'approved' AND a.image_url <> '' AND a.image_url NOT LIKE '%placehold.co%'`);
+    where.push(sql`a.status = 'approved' AND ar.is_verified = 'approved' AND a.image_url <> '' AND a.image_url NOT LIKE '%placehold.co%' AND ${onShowRaw("a")}`);
     if (q.mode === "gallery" && q.galleryId) {
       where.push(sql`(a.id IN (SELECT artwork_id FROM gallery_artworks WHERE gallery_id = ${q.galleryId})
                    OR a.artist_id IN (SELECT artist_id FROM gallery_artists WHERE gallery_id = ${q.galleryId}))`);

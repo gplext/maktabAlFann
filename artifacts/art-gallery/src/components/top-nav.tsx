@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useUser, useClerk, Show } from "@/lib/auth";
 import { myPortal, PORTALS } from "@/lib/portal";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { LogoMark } from "@/components/logo-mark";
+import { LogoLockup } from "@/components/logo-mark";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -53,26 +53,26 @@ export function TopNav() {
       <header
         className={`fixed top-0 left-0 w-full z-50 transition-all duration-400 ${
           scrolled
-            ? "bg-background/93 backdrop-blur-md border-b border-border/50 py-3"
-            : "bg-background/70 backdrop-blur-sm py-4"
+            ? "bg-background/93 backdrop-blur-md border-b border-border/50 py-1.5"
+            : "bg-background/70 backdrop-blur-sm py-2"
         }`}
       >
         <div className="container mx-auto px-6 md:px-10 flex items-center justify-between">
           {/* On the home page the big logo sits in the title block; the bar's logo appears once you scroll. */}
           <Link href="/" aria-label="Maktaba Al-Fann — home"
             className={`flex items-center leading-none group transition-opacity duration-500 ${location === "/" && !scrolled ? "opacity-0 pointer-events-none" : "opacity-100"}`}>
-            <LogoMark className="h-14 md:h-16 transition-transform duration-300 group-hover:scale-[1.04]" />
+            <LogoLockup className="transition-transform duration-300 group-hover:scale-[1.04]" />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6 lg:gap-7">
+          <nav className="hidden lg:flex items-center gap-3 xl:gap-6 2xl:gap-7">
             {links.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
-                className={`relative text-[10px] uppercase tracking-[0.20em] font-display transition-colors group ${
+                className={`relative text-[12px] xl:text-[14px] 2xl:text-[15px] font-bold uppercase tracking-[0.06em] xl:tracking-[0.1em] font-display transition-colors group ${
                   isActive(href)
                     ? "text-primary"
-                    : "text-foreground/55 hover:text-primary"
+                    : "text-foreground/80 hover:text-primary"
                 }`}
               >
                 {label}
@@ -86,7 +86,7 @@ export function TopNav() {
             <Show when="signed-in">
               <button
                 onClick={handleSignOut}
-                className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.20em] font-display text-foreground/55 hover:text-destructive transition-colors"
+                className="inline-flex items-center gap-1.5 text-[12px] xl:text-[14px] 2xl:text-[15px] font-bold uppercase tracking-[0.06em] xl:tracking-[0.1em] font-display text-foreground/80 hover:text-destructive transition-colors"
               >
                 <LogOut size={12} /> Sign Out
               </button>
@@ -94,7 +94,7 @@ export function TopNav() {
             <ThemeToggle />
           </nav>
 
-          <div className="md:hidden flex items-center gap-3">
+          <div className="lg:hidden flex items-center gap-3">
             <ThemeToggle />
             <button
               onClick={() => setIsOpen(true)}
@@ -113,11 +113,11 @@ export function TopNav() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] bg-background/97 backdrop-blur-xl flex flex-col overflow-y-auto md:hidden"
+            className="fixed inset-0 z-[60] bg-background/97 backdrop-blur-xl flex flex-col overflow-y-auto lg:hidden"
           >
             <div className="flex-shrink-0 container mx-auto px-6 py-5 flex justify-between items-center border-b border-border/30">
               <Link href="/" onClick={close} aria-label="Maktaba Al-Fann — home" className="flex flex-col items-center leading-none">
-                <LogoMark className="h-14" />
+                <LogoLockup size="lg" />
               </Link>
               <div className="flex items-center gap-3">
                 <ThemeToggle />

@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
 import { artworkAvailability } from "../lib/orders";
+import { ON_SHOW } from "../lib/on-show";
 import { eq, and, inArray, sql, desc, asc, type SQL } from "drizzle-orm";
 import {
   db,
@@ -37,6 +38,7 @@ const router: IRouter = Router();
 const PUBLIC_ONLY = and(
   eq(artworksTable.status, "approved"),
   eq(artistsTable.isVerified, "approved"),
+  ON_SHOW, // sold work is hidden, except the showcase pieces
 );
 
 /**

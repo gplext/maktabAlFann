@@ -71,8 +71,8 @@ export default function Home() {
   const heroSlides = useMemo<HeroSlide[]>(() => {
     if (loadingCarousel) return [];
     const source = carousel?.items.length
-      ? carousel.items.map((a) => ({ imageUrl: a.slideUrl ?? a.imageUrl, theme: a.theme, style: a.artStyle }))
-      : (carouselFailed ? artworks ?? [] : []).map((a) => ({ imageUrl: a.imageUrl, theme: a.theme, style: a.artType }));
+      ? carousel.items.map((a) => ({ imageUrl: a.slideUrl ?? a.imageUrl, theme: a.theme, style: a.artStyle, id: a.id, title: a.title, artist: a.subtitle }))
+      : (carouselFailed ? artworks ?? [] : []).map((a) => ({ imageUrl: a.imageUrl, theme: a.theme, style: a.artType, id: a.id, title: a.title, artist: a.artistName }));
     const fromArtworks: HeroSlide[] = source
       .filter((a) => a.imageUrl && !a.imageUrl.includes("placehold.co"))
       .map((a) => {
@@ -82,7 +82,7 @@ export default function Home() {
             label: a.style ?? "Fine Art",
             category: a.theme ?? a.style ?? "Pakistani Art",
           };
-        return { imageUrl: a.imageUrl, label: mapped.label, category: mapped.category };
+        return { imageUrl: a.imageUrl, label: mapped.label, category: mapped.category, title: a.title, artist: a.artist, href: `/art/${a.id}` };
       });
     return fromArtworks.length > 0 ? fromArtworks : STATIC_SLIDES;
   }, [carousel, loadingCarousel, carouselFailed, artworks]);
@@ -217,9 +217,9 @@ export default function Home() {
         ) : stats ? (
           <div className="max-w-screen-xl mx-auto px-6 md:px-10 grid grid-cols-2 md:grid-cols-4 gap-y-10 gap-x-4">
             {[
-              { value: stats.totalArtworks,       label: "Artworks" },
+              { value: stats.availableArtworks ?? stats.totalArtworks, label: "Available" },
+              { value: stats.soldArtworks ?? 0,    label: "Sold" },
               { value: stats.totalArtists,         label: "Artists" },
-              { value: stats.countriesRepresented, label: "Countries" },
               { value: stats.artTypes,             label: "Mediums" },
             ].map(({ value, label }, i) => (
               <motion.div

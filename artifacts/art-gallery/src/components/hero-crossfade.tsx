@@ -1,11 +1,16 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Link } from "wouter";
 
 export interface HeroSlide {
   imageUrl: string;
   category: string;
   label?: string;
+  /** The painting's title and artist, shown on the slide; href opens the artwork page. */
+  title?: string;
+  artist?: string;
+  href?: string;
 }
 
 interface Props {
@@ -68,7 +73,7 @@ export function HeroCrossfade({ slides: allSlides, intervalMs = 3000, className 
           <img
             src={active.imageUrl}
             onError={() => setBroken((b) => new Set(b).add(active.imageUrl))}
-            alt={`${active.category} — Pakistani art at Maktaba Al-Fann`}
+            alt={active.title ? `${active.title}${active.artist ? ` by ${active.artist}` : ""}` : `${active.category} — Pakistani art at Maktaba Al-Fann`}
             className="w-full h-full object-cover"
             loading="eager"
           />
@@ -77,8 +82,8 @@ export function HeroCrossfade({ slides: allSlides, intervalMs = 3000, className 
         </motion.div>
       </AnimatePresence>
 
-      {/* Category label — bottom left */}
-      <div className="absolute bottom-6 left-8 z-20 flex flex-col gap-1">
+      {/* Title, artist and category — bottom left */}
+      <div className="absolute bottom-14 left-6 md:left-8 right-20 md:right-auto md:max-w-[55%] z-20 flex flex-col gap-1">
         <AnimatePresence mode="wait">
           <motion.div
             key={current}
@@ -88,11 +93,26 @@ export function HeroCrossfade({ slides: allSlides, intervalMs = 3000, className 
             transition={{ duration: 0.6, ease: "easeOut" }}
           >
             <span className="text-[10px] uppercase tracking-[0.35em] text-secondary/80 block mb-0.5">
-              {active.label ?? "Pakistani Art"}
+              {active.title ? active.category : (active.label ?? "Pakistani Art")}
             </span>
-            <span className="font-display text-base md:text-lg text-white/90">
-              {active.category}
-            </span>
+            {active.title ? (
+              <>
+                {active.href ? (
+                  <Link href={active.href} className="block font-display text-xl md:text-3xl text-white leading-tight drop-shadow-md hover:text-secondary transition-colors">
+                    {active.title}
+                  </Link>
+                ) : (
+                  <span className="block font-display text-xl md:text-3xl text-white leading-tight drop-shadow-md">{active.title}</span>
+                )}
+                {active.artist && (
+                  <span className="block mt-1 text-sm md:text-base italic text-white/80 drop-shadow">by {active.artist}</span>
+                )}
+              </>
+            ) : (
+              <span className="font-display text-base md:text-lg text-white/90">
+                {active.category}
+              </span>
+            )}
           </motion.div>
         </AnimatePresence>
       </div>
@@ -113,7 +133,7 @@ export function HeroCrossfade({ slides: allSlides, intervalMs = 3000, className 
 
       {/* Slide markers — bottom right: close together, each bar 24–40 px wide with a 40 px tall click area.
           Phones use the arrows instead: ten 40 px markers wouldn't fit across the screen. */}
-      <div className="absolute bottom-5 right-6 z-20 hidden md:flex items-center">
+      <div className="absolute bottom-12 right-6 z-20 hidden md:flex items-center">
         {slides.map((_, i) => (
           <button
             key={i}

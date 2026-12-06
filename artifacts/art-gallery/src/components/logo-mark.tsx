@@ -22,3 +22,27 @@ export function LogoPoster({ className = "" }: { className?: string }) {
     </picture>
   );
 }
+
+/**
+ * LogoLockup – the logo built for small sizes (navigation bar): the calligraphy emblem as a picture,
+ * with "Maktaba Al-Fann" and "The Art Marketplace" set as real text below it, in the same order as the
+ * logo, so the two written lines stay sharp and readable in light and dark themes.
+ */
+export function LogoLockup({ className = "", size = "md" }: { className?: string; size?: "md" | "lg" }) {
+  const big = size === "lg";
+  return (
+    <span className={`inline-flex flex-col items-center leading-none select-none ${className}`}>
+      <picture>
+        <source srcSet="/images/logo-emblem.webp" type="image/webp" />
+        <img src="/images/logo-emblem.png" alt="" width={511} height={300} decoding="async" draggable={false}
+          className={`w-auto ${big ? "h-16" : "h-12 lg:h-[3.75rem]"}`} />
+      </picture>
+      <span className={`mt-1 font-display font-bold uppercase whitespace-nowrap text-foreground tracking-[0.14em] ${big ? "text-xl" : "text-[14px] lg:text-[16px]"}`}>
+        Maktaba Al-Fann
+      </span>
+      <span className={`mt-1 font-display font-bold uppercase whitespace-nowrap text-secondary tracking-[0.26em] ${big ? "text-[10px]" : "text-[8px] lg:text-[9px]"}`}>
+        The Art Marketplace
+      </span>
+    </span>
+  );
+}

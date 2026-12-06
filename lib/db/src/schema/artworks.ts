@@ -62,6 +62,10 @@ export const artworksTable = pgTable("artworks", {
   isFeatured: boolean("is_featured").notNull().default(false),
   /** The picture used for this artist in the Artists page carousel (see migration-12). */
   artistSlide: boolean("artist_slide").notNull().default(false),
+  /** Sold outside our own orders (e.g. imported as sold, or ticked in Admin). See migration-13. */
+  isSold: boolean("is_sold").notNull().default(false),
+  /** A sold artwork still shown on the public site (the gallery's best sold pieces, see migration-14). Other sold work is hidden. */
+  showWhenSold: boolean("show_when_sold").notNull().default(false),
   timeline: jsonb("timeline").notNull().default([]),
   status: text("status").notNull().default("approved"),
   submittedByUserId: text("submitted_by_user_id"),

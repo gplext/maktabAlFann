@@ -1,0 +1,20 @@
+[
+ {
+  "key": "art-bliss-gallery",
+  "name": "Art Bliss Gallery",
+  "city": "Lahore",
+  "country": "Pakistan",
+  "address": "674 Shadman 1, Lahore 54610",
+  "description": "Art Bliss established with experience of more than 7 years in the world of art. Art bliss established focusing the essence of spreading original art beyond boundaries, having vision of becoming the biggest online gallery. Providing the original, authentic artwork to art devotees worldwide. Art Bliss as an entity always strives to bring the best talent to its viewers considering changing trends. The era of traditional art blending with modern age to bring to the eye is one of our main focus. Our global approach for inward and outward of art traffic differentiates us from other galleries. Original | Authentic | Best price guaranteed | 100% money back gurantee | Free Shipping worldwide Free Shipping Worldwide Our diligence simplifies the ways of shipping with the ease of sitting back at your couch and wait to hear “your parcel delivered” in other words we deliver smiles at your face. Art Bliss sends number of shipments every month safely delivered through our reliable vendors.",
+  "websiteUrl": "https://www.artblissgallery.com",
+  "email": "info@artblissgallery.com",
+  "phone": "+92 301 8400264",
+  "logoUrl": "https://www.artblissgallery.com/images/logo.png",
+  "isPartner": true,
+  "dataSource": "partner-gallery",
+  "sources": [
+   "https://www.artblissgallery.com/about",
+   "https://www.artblissgallery.com/contact"
+  ]
+ }
+]

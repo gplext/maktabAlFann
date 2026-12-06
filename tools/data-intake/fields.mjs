@@ -95,6 +95,7 @@ export const ENTITIES = {
       { name: "price", type: "number", min: 0, example: "", doc: "Asking price, numbers only." },
       { name: "currency", type: "enum", values: ["PKR", "USD", "GBP", "AED", "EUR"], example: "PKR" },
       { name: "featured", type: "bool", example: "false", doc: "true for the best pictures: shown in Stories from Pakistan and as the artist's picture." },
+      { name: "showWhenSold", type: "bool", example: "false", doc: "Sold artworks are hidden from the site's lists; true keeps this one showing (marked Sold) as one of the gallery's best sold pieces." },
       { name: "artistSlide", type: "bool", example: "false", doc: "true = the picture used for this artist in the Artists page carousel (a landscape painting). Those artists are shown first." },
       { name: "heldBy", type: "string", example: "Metropolitan Museum of Art", doc: "Museum or collection that owns it." },
       { name: "imageUrl", type: "url", example: "" },

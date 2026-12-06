@@ -71,6 +71,9 @@ export const GetGalleryStatsResponse = z.object({
   countriesRepresented: z.number().int(),
   artTypes: z.number().int(),
   featuredCount: z.number().int(),
+  /** Public artworks not sold / sold (sold ones are mostly hidden from the lists). */
+  availableArtworks: z.number().int().optional(),
+  soldArtworks: z.number().int().optional(),
 });
 export type GetGalleryStatsResponse = z.infer<typeof GetGalleryStatsResponse>;
 
@@ -320,6 +323,7 @@ export const ArtistArtwork = z.object({
   thumbnailUrl: z.string(),
   shortDescription: z.string(),
   isFeatured: z.boolean(),
+  isSold: z.boolean().optional(),
 });
 export type ArtistArtwork = z.infer<typeof ArtistArtwork>;
 
@@ -329,6 +333,9 @@ export const GetArtistResponse = ArtistSummary.extend({
   awards: z.string(),
   exhibitions: z.string(),
   artworks: z.array(ArtistArtwork).default([]),
+  /** All of the artist's approved works: still available, and sold (most sold work isn't listed). */
+  availableCount: z.number().int().optional(),
+  soldCount: z.number().int().optional(),
 });
 export type GetArtistResponse = z.infer<typeof GetArtistResponse>;
 

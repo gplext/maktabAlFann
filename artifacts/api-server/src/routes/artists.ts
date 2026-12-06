@@ -15,6 +15,7 @@ import {
   GetArtistResponse,
 } from "@workspace/api-zod";
 import { formatZodError } from "../lib/validation";
+import { ON_SHOW } from "../lib/on-show";
 import { ARTIST_LEVELS, LEVEL_LABELS } from "../lib/artist-level";
 
 /** The artist's best public artwork picture, shown when there is no real portrait. */
@@ -182,12 +183,22 @@ router.get("/artists/:id", async (req, res): Promise<void> => {
       thumbnailUrl: artworksTable.thumbnailUrl,
       shortDescription: artworksTable.shortDescription,
       isFeatured: artworksTable.isFeatured,
+      isSold: artworksTable.isSold,
     })
     .from(artworksTable)
     .innerJoin(artistsTable, eq(artworksTable.artistId, artistsTable.id))
     .innerJoin(artCategoriesTable, eq(artworksTable.artCategoryId, artCategoriesTable.id))
     .leftJoin(artStylesTable, eq(artworksTable.artStyleId, artStylesTable.id))
     .leftJoin(sizesTable, eq(artworksTable.sizeId, sizesTable.id))
+    .where(and(eq(artworksTable.artistId, params.data.id), eq(artworksTable.status, "approved"), ON_SHOW));
+
+  // How many of the artist's works are available and how many have sold (all of them, shown or not).
+  const [counts] = await db
+    .select({
+      available: sql<number>`count(*) filter (where ${artworksTable.isSold} = false)::int`,
+      sold: sql<number>`count(*) filter (where ${artworksTable.isSold} = true)::int`,
+    })
+    .from(artworksTable)
     .where(and(eq(artworksTable.artistId, params.data.id), eq(artworksTable.status, "approved")));
 
   res.json(
@@ -195,6 +206,8 @@ router.get("/artists/:id", async (req, res): Promise<void> => {
       ...artist,
       // artType is a deprecated alias of artStyle — see api-zod.
       artworks: artworkRows.map((a) => ({ ...a, artType: a.artStyle })),
+      availableCount: counts?.available ?? 0,
+      soldCount: counts?.sold ?? 0,
     }),
   );
 });

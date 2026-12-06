@@ -1,0 +1,17 @@
+# The 15 sold artworks still shown on the site (marked Sold). All other sold work is hidden from the lists.
+# Nine of them are in the home carousel; three are by master artists whose work has all sold.
+ab-1010   # A Q Arif — Domes and Minarets in Amber Light (carousel)
+ab-1016   # Bin Qulander — Calligraphy on Saffron (carousel)
+ab-1072   # Sarfraz Musawir — Journey through the Mist (carousel)
+ab-1037   # Mashkoor Raza Khan — Horse and Sun (carousel)
+ab-1349   # Bandah Ali — Two Dancers in Colour (carousel)
+ab-1175   # Wajid Yaqoot — Mustard Field Landscape (carousel)
+ab-1005   # Amir Kamal — Three Dervishes in Black and Gold (carousel)
+ab-1071   # Sarfraz Musawir — Wazir Khan Mosque (carousel)
+ab-2517   # Abdul Wahid — Surah Rahman (carousel)
+ab-1012   # Ustad Bashir Ahmed — Two Mughal Nobles (master)
+ab-1041   # Saeed Akhtar — Master Sketch (master)
+ab-1021   # Khalid Saeed Butt — Lovers beneath the Branch (master)
+ab-1425   # Arsallah — Dervish in Black and White
+ab-2563   # Shazly Khan — Blossoming Friendships over a Cup
+ab-2748   # Warsi — Red Lady Sitting over Black

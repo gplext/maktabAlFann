@@ -26,7 +26,7 @@ type Enquiry = {
 type PendingArtwork = {
   id: number; title: string; imageUrl: string; artType: string; year: number;
   shortDescription: string; status: string; artistName: string;
-  expectedPrice: number | null; displayPrice: number | null;
+  expectedPrice: number | null; displayPrice: number | null; isSold?: boolean; showWhenSold?: boolean;
 };
 
 type ShopItemData = {
@@ -2169,7 +2169,28 @@ function ArtworkReviewCard({
   const [editingPrice, setEditingPrice] = useState(false);
   const [priceInput, setPriceInput] = useState(art.displayPrice != null ? String(art.displayPrice) : "");
   const [saving, setSaving] = useState(false);
+  const [sold, setSold] = useState(!!art.isSold);
+  const [showSold, setShowSold] = useState(!!art.showWhenSold);
+  const toggleShowSold = async () => {
+    const res = await fetch(`/api/admin/artworks/${art.id}/sold`, {
+      method: "PATCH", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ showWhenSold: !showSold }),
+    });
+    if (res.ok) { setShowSold(!showSold); toast({ title: !showSold ? "Shown on the site as a sold piece." : "Hidden from the site's lists." }); }
+    else toast({ title: "Error", description: "Could not update.", variant: "destructive" });
+  };
   const { toast } = useToast();
+
+  const toggleSold = async () => {
+    const res = await fetch(`/api/admin/artworks/${art.id}/sold`, {
+      method: "PATCH", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isSold: !sold }),
+    });
+    if (res.ok) { setSold(!sold); toast({ title: !sold ? "Marked as sold." : "Marked as available." }); }
+    else toast({ title: "Error", description: "Could not update.", variant: "destructive" });
+  };
 
   const savePrice = async () => {
     setSaving(true);
@@ -2220,6 +2241,15 @@ function ArtworkReviewCard({
         <h3 className="font-display text-lg text-primary mb-1 truncate">{art.title}</h3>
         <p className="text-xs text-foreground/50 uppercase tracking-widest mb-1">by {art.artistName} · {art.artType} · {art.year}</p>
         <p className="text-sm text-foreground/60 line-clamp-2 mb-4 italic">{art.shortDescription}</p>
+
+        <label className="flex items-center gap-2 mb-3 text-[10px] uppercase tracking-widest text-foreground/60 cursor-pointer">
+          <input type="checkbox" checked={sold} onChange={toggleSold} className="w-3.5 h-3.5" /> Sold
+        </label>
+        {sold && (
+          <label className="flex items-center gap-2 -mt-1 mb-3 text-[10px] uppercase tracking-widest text-foreground/60 cursor-pointer" title="Sold work is hidden from the site's lists unless this is ticked">
+            <input type="checkbox" checked={showSold} onChange={toggleShowSold} className="w-3.5 h-3.5" /> Keep showing on the site
+          </label>
+        )}
 
         {/* Price section */}
         <div className="mb-4 border border-border bg-background/50 p-3">

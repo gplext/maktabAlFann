@@ -4,6 +4,7 @@ import { Loader2, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import { ArtistImage, realPortrait } from "@/components/artist-image";
 import { usePageMeta, clip, SITE_NAME } from "@/lib/seo";
+import { SoldTag } from "@/components/sold-tag";
 
 type AdminPortfolioItem = { url: string; label?: string };
 
@@ -98,11 +99,23 @@ export default function ArtistProfile() {
           </div>
         </div>
 
-        {artist.artworks && artist.artworks.length > 0 && (
+        {((artist.artworks?.length ?? 0) > 0 || (artist.soldCount ?? 0) > 0) && (
           <div className="pt-24 border-t border-border">
             <div className="text-center mb-16">
               <h2 className="text-4xl font-display text-primary mb-4">Works in Gallery</h2>
               <div className="w-16 h-[1px] bg-secondary mx-auto"></div>
+              {(artist.availableCount != null || artist.soldCount != null) && (
+                <p className="mt-5 text-xs uppercase tracking-[0.25em] text-foreground/70">
+                  <span className="text-primary font-bold">{artist.availableCount ?? 0}</span> available
+                  <span className="mx-3 text-secondary">·</span>
+                  <span className="text-primary font-bold">{artist.soldCount ?? 0}</span> sold
+                </p>
+              )}
+              {(artist.availableCount ?? 0) === 0 && (artist.soldCount ?? 0) > 0 && (
+                <p className="mt-4 text-sm italic text-foreground/60 max-w-xl mx-auto">
+                  All of {artist.name}'s works with us have found their collectors. Contact us to ask about new work.
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -116,7 +129,8 @@ export default function ArtistProfile() {
                 >
                   <Link href={`/art/${artwork.id}`} className="group block">
                     <div className="bg-card p-4 border border-border">
-                      <div className="aspect-[4/3] overflow-hidden mb-6">
+                      <div className="aspect-[4/3] overflow-hidden mb-6 relative">
+                        {artwork.isSold && <SoldTag />}
                         <img loading="lazy" decoding="async" 
                           src={artwork.imageUrl} 
                           alt={artwork.title}
@@ -125,7 +139,7 @@ export default function ArtistProfile() {
                       </div>
                       <div className="text-center">
                         <h3 className="text-xl font-display text-primary group-hover:text-secondary transition-colors">{artwork.title}</h3>
-                        <p className="text-sm text-muted-foreground mt-2">{artwork.year} &bull; {artwork.artType}</p>
+                        <p className="text-sm text-muted-foreground mt-2">{[artwork.year || null, artwork.artType].filter(Boolean).join(" • ")}</p>
                       </div>
                     </div>
                   </Link>

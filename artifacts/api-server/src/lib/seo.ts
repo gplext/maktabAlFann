@@ -13,6 +13,7 @@ import type { Request } from "express";
 import { db, artworksTable, artistsTable, artCategoriesTable, artStylesTable } from "@workspace/db";
 import { and, eq, desc, sql } from "drizzle-orm";
 import { artworkAvailability } from "./orders";
+import { ON_SHOW } from "./on-show";
 import { publicGalleries } from "./galleries";
 
 const SITE_NAME = "Maktaba Al-Fann";
@@ -325,7 +326,7 @@ export async function sitemapXml(req: Request): Promise<string> {
     .select({ id: artworksTable.id, updatedAt: artworksTable.updatedAt })
     .from(artworksTable)
     .innerJoin(artistsTable, eq(artworksTable.artistId, artistsTable.id))
-    .where(and(eq(artworksTable.status, "approved"), eq(artistsTable.isVerified, "approved")))
+    .where(and(eq(artworksTable.status, "approved"), eq(artistsTable.isVerified, "approved"), ON_SHOW))
     .orderBy(desc(artworksTable.updatedAt));
   const artists = await db
     .select({ id: artistsTable.id, updatedAt: artistsTable.updatedAt })

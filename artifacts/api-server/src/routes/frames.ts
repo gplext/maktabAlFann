@@ -1,5 +1,6 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { eq, asc, sql } from "drizzle-orm";
+import { onShowRaw } from "../lib/on-show";
 import {
   db, frameProfilesTable, surfaceFinishesTable, shopItemsTable, artworksTable, toMoney,
   type FrameProfile, type ShopItem,
@@ -78,7 +79,7 @@ router.get("/frames/preview-paintings", async (_req, res) => {
         FROM artworks a
         JOIN artists ar ON ar.id = a.artist_id AND ar.is_verified = 'approved'
         JOIN art_categories c ON c.id = a.art_category_id AND lower(c.name) = 'paintings'
-        WHERE a.status = 'approved' AND a.image_url <> '' AND a.image_url NOT LIKE '%placehold.co%'
+        WHERE a.status = 'approved' AND a.image_url <> '' AND a.image_url NOT LIKE '%placehold.co%' AND ${onShowRaw("a")}
           AND a.width_cm > 0 AND a.height_cm > 0 AND a.width_cm::float / a.height_cm BETWEEN 1.2 AND 1.8
         ORDER BY a.artist_id, a.artist_slide DESC, coalesce(a.display_price, a.expected_price, 0) DESC
       ) best
