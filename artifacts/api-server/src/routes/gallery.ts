@@ -11,6 +11,7 @@ const router: IRouter = Router();
  * Without it the page kept spinning while the browser retried a "not found".
  */
 const DEFAULT_ABOUT = {
+  id: 0,
   name: "Maktaba Al-Fann",
   founded: 2023,
   mission:
