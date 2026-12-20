@@ -15,7 +15,7 @@ export function slugify(name: string): string {
 
 export type PublicGalleryArtwork = {
   id: number; title: string; imageUrl: string; year: number; theme: string;
-  artistName: string; artCategory: string; artStyle: string | null; displayPrice: number | null;
+  artistName: string; artCategory: string; artStyle: string | null; displayPrice: number | null; isSold: boolean;
 };
 export type PublicGallery = {
   id: number; slug: string; name: string; description: string; city: string; country: string;
@@ -47,6 +47,7 @@ export async function publicGalleries(): Promise<PublicGallery[]> {
       artCategory: artCategoriesTable.name,
       artStyle: artStylesTable.name,
       displayPrice: artworksTable.displayPrice,
+      isSold: artworksTable.isSold,
     })
     .from(galleryArtworksTable)
     .innerJoin(galleriesTable, eq(galleryArtworksTable.galleryId, galleriesTable.id))
@@ -60,7 +61,7 @@ export async function publicGalleries(): Promise<PublicGallery[]> {
       eq(artistsTable.isVerified, "approved"),
       ON_SHOW,
     ))
-    .orderBy(asc(galleriesTable.name), asc(galleriesTable.id), desc(galleryArtworksTable.createdAt), desc(artworksTable.id));
+    .orderBy(asc(galleriesTable.name), asc(galleriesTable.id), asc(artworksTable.isSold), desc(galleryArtworksTable.createdAt), desc(artworksTable.id)); // sold showcase last
 
   const galleries = new Map<number, PublicGallery>();
   const usedSlugs = new Set<string>();
@@ -77,7 +78,7 @@ export async function publicGalleries(): Promise<PublicGallery[]> {
     galleries.get(r.galleryId)!.artworks.push({
       id: r.id, title: r.title, imageUrl: r.thumbnailUrl || r.imageUrl, year: r.year, theme: r.theme,
       artistName: r.artistName, artCategory: r.artCategory, artStyle: r.artStyle,
-      displayPrice: r.displayPrice == null ? null : Number(r.displayPrice),
+      displayPrice: r.displayPrice == null ? null : Number(r.displayPrice), isSold: r.isSold,
     });
   }
   return [...galleries.values()];

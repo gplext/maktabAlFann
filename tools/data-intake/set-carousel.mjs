@@ -20,7 +20,7 @@ const batch = opt("--batch");
 let keys = (opt("--keys") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 if (opt("--keys-file")) keys = fs.readFileSync(path.resolve(opt("--keys-file")), "utf8").split(/\r?\n/).map((l) => l.replace(/#.*/, "").trim()).filter(Boolean);
 if (!batch || keys.length === 0) { console.error("Usage: node set-carousel.mjs --carousel home-hero --batch <batch> --keys k1,k2,... [--apply]"); process.exit(2); }
-if (!["home-hero", "artists-featured"].includes(carousel)) { console.error(`Unknown carousel "${carousel}"`); process.exit(2); }
+if (!["home-hero", "artists-featured", "artworks-top"].includes(carousel)) { console.error(`Unknown carousel "${carousel}"`); process.exit(2); }
 
 let url = process.env.DATABASE_URL;
 if (!url && fs.existsSync(path.join(root, ".env"))) {
@@ -36,7 +36,7 @@ const { Client } = loadPackage(root, "pg");
 const db = new Client({ connectionString: url });
 await db.connect();
 try {
-  const entity = carousel === "home-hero" ? "artworks" : "artists";
+  const entity = carousel === "artists-featured" ? "artists" : "artworks";
   const rows = (await db.query("SELECT key, db_id FROM data_import_keys WHERE batch = $1 AND entity = $2 AND key = ANY($3)", [batch, entity, keys])).rows;
   const byKey = new Map(rows.map((r) => [r.key, Number(r.db_id)]));
   const missing = keys.filter((k) => !byKey.has(k));

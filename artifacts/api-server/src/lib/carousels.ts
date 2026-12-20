@@ -1,5 +1,5 @@
 import { sql, type SQL } from "drizzle-orm";
-import { onShowRaw } from "./on-show";
+import { availableRaw } from "./on-show";
 import { db } from "@workspace/db";
 import { imageSize } from "./image-size";
 
@@ -50,6 +50,18 @@ export const CAROUSELS: CarouselDef[] = [
     sizing: "Full width · 68% of screen height (min 460 px, max 680 px)",
     defaults: { mode: "popularity", poolSize: 15, showCount: 5 },
     // Each artist is shown with one of their landscape paintings; artists without one are left out.
+    landscapePaintingsOnly: true,
+  },
+  {
+    // Not a moving carousel: the first 10 works (in this order) at the top of the Artworks page,
+    // before "Show More". The first one is the big picture of the mosaic.
+    key: "artworks-top",
+    name: "Artworks page — top 10 paintings",
+    page: "/art",
+    kind: "artwork",
+    frame: { width: 870, height: 440 },
+    sizing: "Big picture of the Artworks page (about 870 × 440 px), then 9 smaller tiles",
+    defaults: { mode: "popularity", poolSize: 15, showCount: 10 },
     landscapePaintingsOnly: true,
   },
 ];
@@ -111,7 +123,7 @@ export async function candidates(kind: CarouselKind, q: Query): Promise<Candidat
   const like = q.search?.trim() ? `%${q.search.trim()}%` : null;
 
   if (kind === "artwork") {
-    where.push(sql`a.status = 'approved' AND ar.is_verified = 'approved' AND a.image_url <> '' AND a.image_url NOT LIKE '%placehold.co%' AND ${onShowRaw("a")}`);
+    where.push(sql`a.status = 'approved' AND ar.is_verified = 'approved' AND a.image_url <> '' AND a.image_url NOT LIKE '%placehold.co%' AND ${availableRaw("a")}`);
     if (q.mode === "gallery" && q.galleryId) {
       where.push(sql`(a.id IN (SELECT artwork_id FROM gallery_artworks WHERE gallery_id = ${q.galleryId})
                    OR a.artist_id IN (SELECT artist_id FROM gallery_artists WHERE gallery_id = ${q.galleryId}))`);

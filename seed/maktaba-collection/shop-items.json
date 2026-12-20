@@ -1,0 +1,22 @@
+[
+ {
+  "key": "repro-golden-hoops",
+  "name": "Golden Hoops — Reproduction",
+  "type": "Reproductions",
+  "description": "Reproduction on canvas of a contemporary portrait: a figure in a flowing saffron robe and gold hoop earrings against a slate-grey ground, with a sprig of orange berries. Square format, about 91 x 91 cm, in a slim gold floater frame.",
+  "imageUrl": "local:images/repro-golden-hoops.jpg",
+  "price": 45000,
+  "stock": 1,
+  "status": "active"
+ },
+ {
+  "key": "repro-zebra-amber",
+  "name": "Zebra in Amber — Reproduction",
+  "type": "Reproductions",
+  "description": "Reproduction on canvas of a contemporary animal painting: a zebra's head on a bright amber ground, its stripes running down the canvas like dripping paint. Square format, about 91 x 91 cm, in a slim gold floater frame.",
+  "imageUrl": "local:images/repro-zebra-amber.jpg",
+  "price": 45000,
+  "stock": 1,
+  "status": "active"
+ }
+]

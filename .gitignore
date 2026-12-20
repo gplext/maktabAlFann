@@ -29,3 +29,7 @@ deploy/one-off/
 # reports written when checking / importing seed data
 seed/**/validation-report.*
 seed/**/import-report.txt
+# 100 test frames, local testing only
+seed/frames-test-100/
+# scratch sheets
+Claude outputs/

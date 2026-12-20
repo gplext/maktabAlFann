@@ -16,8 +16,13 @@ import { Link } from "wouter";
 import { useCartSession } from "@/hooks/useCartSession";
 import { useToast } from "@/hooks/use-toast";
 import { formatMoney } from "@/lib/money";
+import { EnquireButton } from "@/components/enquire-dialog";
+import { FramedThumb } from "@/components/framed-thumb";
 import Timeline from "@/components/timeline";
 import { usePageMeta, clip, SITE_NAME } from "@/lib/seo";
+
+/** Shop items of type "Frames" (any capitalisation). */
+const isFrameType = (t: string) => /^frames?$/i.test(t.trim());
 
 export default function ArtworkDetail() {
   const { id } = useParams<{ id: string }>();
@@ -35,6 +40,8 @@ export default function ArtworkDetail() {
   } : null);
 
   const [selectedAddonIds, setSelectedAddonIds] = useState<number[]>([]);
+  // The frame chosen on this page (added to the collection with the artwork, shown in 3D).
+  const [frameId, setFrameId] = useState<number | null>(null);
 
   const sessionId = useCartSession();
   const addToCart = useAddToCart();
@@ -45,13 +52,22 @@ export default function ArtworkDetail() {
   const { data: frameData } = useQuery<{ frames: { compatible: boolean; spec: FrameOption["spec"] & { shopItemId: number; name: string; price: number } }[] }>({
     queryKey: ["/artworks/compatible-frames", Number(id)],
     queryFn: async () => { const r = await fetch(`/api/artworks/${id}/compatible-frames`); if (!r.ok) throw new Error("frames"); return r.json(); },
-    enabled: viewer !== null,
+    enabled: !!id,
     staleTime: 60_000,
   });
+  // Frames that fit this artwork; our frames from photos of real frames first.
   const frameOptions = useMemo<FrameOption[]>(
-    () => (frameData?.frames ?? []).filter((f) => f.compatible).map((f) => ({ id: f.spec.shopItemId, name: f.spec.name, price: f.spec.price, spec: f.spec })),
+    () => (frameData?.frames ?? []).filter((f) => f.compatible)
+      .map((f) => ({ id: f.spec.shopItemId, name: f.spec.name, price: f.spec.price, spec: f.spec }))
+      .sort((a, b) => Number(b.spec.look?.finish === "photo") - Number(a.spec.look?.finish === "photo")),
     [frameData],
   );
+  const chosenFrame = frameOptions.find((f) => f.id === frameId) ?? null;
+  // The page shows 6 frames (the chosen one always among them); all of them are in the 3D view.
+  const shownFrames = useMemo(() => {
+    const first = frameOptions.slice(0, 6);
+    return chosenFrame && !first.includes(chosenFrame) ? [...first.slice(0, 5), chosenFrame] : first;
+  }, [frameOptions, chosenFrame]);
 
   const toggleAddon = (addonId: number) => {
     setSelectedAddonIds((prev) =>
@@ -59,23 +75,32 @@ export default function ArtworkDetail() {
     );
   };
 
-  const handleEnquire = () => {
+  const handleEnquire = () => addToCollection(chosenFrame);
+  /** Adds the artwork with a frame (or none) and the ticked add-ons — from the page or the 3D view. */
+  const addToCollection = (frame: FrameOption | null) => {
     if (!artwork || !sessionId) return;
-    const selectedAddons = (addons ?? []).filter((a) => selectedAddonIds.includes(a.id));
-    const notesValue = selectedAddons.length > 0
-      ? JSON.stringify({ addons: selectedAddons.map((a) => ({ id: a.id, name: a.name })) })
-      : undefined;
+    const chosenFrame = frame;
+    const selectedAddons = (addons ?? []).filter((a) => selectedAddonIds.includes(a.id) && !isFrameType(a.type));
+    // Same format the cart uses (Your Collection → frame and add-ons per artwork).
+    const picked = [
+      ...(chosenFrame ? [{ shopItemId: chosenFrame.id, name: chosenFrame.name, price: chosenFrame.price, type: "Frames" }] : []),
+      ...selectedAddons.map((a) => ({ shopItemId: a.id, name: a.name, price: Number(a.price), type: a.type })),
+    ];
+    const notesValue = picked.length > 0 ? JSON.stringify({ selectedAddons: picked }) : undefined;
     addToCart.mutate(
       { data: { artworkId: artwork.id, sessionId, notes: notesValue } },
       {
         onSuccess: () => {
           toast({
             title: "Added to Collection",
-            description: selectedAddons.length > 0
+            description: chosenFrame
+              ? `Artwork with the ${chosenFrame.name}${selectedAddons.length ? ` and ${selectedAddons.length} add-on${selectedAddons.length > 1 ? "s" : ""}` : ""} added.`
+              : selectedAddons.length > 0
               ? `Artwork + ${selectedAddons.length} add-on${selectedAddons.length > 1 ? "s" : ""} added.`
               : "This artwork has been added to your enquiry list.",
           });
           setSelectedAddonIds([]);
+          setViewer(null);
         },
       }
     );
@@ -84,6 +109,8 @@ export default function ArtworkDetail() {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const imgY = useTransform(scrollYProgress, [0, 1], [-50, 50]);
+  // The artwork's shape, for the frame previews.
+  const artAspect = artwork?.widthCm && artwork?.heightCm ? `${artwork.widthCm} / ${artwork.heightCm}` : "4 / 3";
 
   if (isLoading) {
     return (
@@ -186,7 +213,13 @@ export default function ArtworkDetail() {
           artistName={artwork.artistName}
           artMm={artwork.widthCm && artwork.heightCm ? { widthMm: artwork.widthCm * 10, heightMm: artwork.heightCm * 10, depthMm: 20 } : null}
           frames={frameOptions}
+          initialFrameId={frameId}
           initialMode={viewer ?? "closeup"}
+          onFrameChange={setFrameId}
+          onAddToCollection={(id) => addToCollection(frameOptions.find((f) => f.id === id) ?? null)}
+          adding={addToCart.isPending}
+          enquiry={{ artworkId: artwork.id, title: artwork.title, artistName: artwork.artistName, imageUrl: artwork.imageUrl }}
+          addDisabledReason={((artwork as any)?.availability ?? "available") !== "available" ? ((artwork as any).availability === "sold" ? "Sold" : "Reserved") : null}
         />
 
         {/* ── Two-column body ── */}
@@ -221,15 +254,59 @@ export default function ArtworkDetail() {
                 )}
               </div>
 
-              {/* Add-ons */}
-              {addons && addons.length > 0 && (
+              {/* Frames: this artwork shown in each frame that fits it */}
+              {frameOptions.length > 0 && (
+                <div className="mb-6">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-foreground/50"><Frame size={13} className="text-secondary" /> Choose a frame</span>
+                    <button type="button" onClick={() => setViewer("closeup")} className="text-[10px] uppercase tracking-widest text-secondary hover:underline">View in 3D</button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Frame">
+                    {shownFrames.map((f) => {
+                      const active = f.id === frameId;
+                      const look = f.spec.look;
+                      return (
+                        <button key={f.id} type="button" role="radio" aria-checked={active} onClick={() => setFrameId(f.id)}
+                          title={`${f.name} — ${formatMoney(f.price)}`}
+                          className={`text-left border p-1 transition-colors ${active ? "border-secondary bg-secondary/5" : "border-border hover:border-secondary/50"}`}>
+                          {look ? (
+                            <FramedThumb className="w-full aspect-square" imageUrl={artwork.imageUrl} aspect={artAspect}
+                              look={{ finish: look.finish ?? "custom", colourHex: look.colourHex, textureUrl: look.textureUrl, faceWidthMm: f.spec.faceWidthMm ?? 40 }}
+                              mount={!f.spec.matWidthMm ? "none" : f.spec.matColourHex.toUpperCase() === "#ECE2CB" ? "cream" : "white"} glass={f.spec.glazing !== "none"} />
+                          ) : <div className="w-full aspect-square bg-[#E7E3DC]" />}
+                          <span className="block mt-1 text-[10px] leading-tight text-primary line-clamp-2">{f.name}</span>
+                          <span className="block text-[10px] text-foreground/50">+ {formatMoney(f.price)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-2 text-[10px] uppercase tracking-widest">
+                    <button type="button" onClick={() => setFrameId(null)} className={frameId === null ? "text-secondary" : "text-foreground/50 hover:text-secondary"}>
+                      {frameId === null ? "✓ No frame" : "No frame"}
+                    </button>
+                    {frameOptions.length > shownFrames.length && (
+                      <button type="button" onClick={() => setViewer("closeup")} className="text-secondary hover:underline">
+                        See all {frameOptions.length} frames in 3D →
+                      </button>
+                    )}
+                  </div>
+                  {chosenFrame?.spec.outer && (
+                    <p className="mt-2 text-[10px] text-foreground/50 text-center">
+                      Made to measure · framed size {Math.round(chosenFrame.spec.outer.widthMm / 10)} × {Math.round(chosenFrame.spec.outer.heightMm / 10)} cm
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Add-ons (frames are chosen above) */}
+              {addons && addons.some((a) => !isFrameType(a.type)) && (
                 <div className="mb-6">
                   <div className="flex items-center gap-2 mb-3">
                     <Package size={13} className="text-secondary" />
                     <span className="text-[10px] uppercase tracking-widest text-foreground/50">Enhance Your Purchase</span>
                   </div>
                   <div className="space-y-2">
-                    {addons.map((addon) => {
+                    {addons.filter((a) => !isFrameType(a.type)).map((addon) => {
                       const isChecked = selectedAddonIds.includes(addon.id);
                       return (
                         <label key={addon.id}
@@ -258,6 +335,7 @@ export default function ArtworkDetail() {
                   {(artwork as any).availability === "sold" ? "This artwork has found its collector" : "Reserved — in another collector's order"}
                 </p>
               )}
+              {/* Every artwork: Add to Collection + Enquire (works without a price are quoted from Your Collection or by enquiry). */}
               <button
                 onClick={handleEnquire}
                 disabled={addToCart.isPending || ((artwork as any)?.availability ?? "available") !== "available"}
@@ -265,6 +343,11 @@ export default function ArtworkDetail() {
               >
                 {addToCart.isPending ? "Adding..." : (artwork as any)?.availability === "sold" ? "Sold" : (artwork as any)?.availability === "reserved" ? "Reserved" : "Add to Collection"}
               </button>
+              <div className="mt-3">
+                <EnquireButton label="Enquire Now"
+                  items={[{ artworkId: artwork.id, title: artwork.title, artistName: artwork.artistName, imageUrl: artwork.imageUrl,
+                    frame: chosenFrame ? { shopItemId: chosenFrame.id, name: chosenFrame.name, price: chosenFrame.price } : null }]} />
+              </div>
 
               {/* How to buy */}
               <div className="mt-5 pt-5 border-t border-border">
@@ -272,12 +355,21 @@ export default function ArtworkDetail() {
                   <Info size={12} className="text-secondary mt-0.5 flex-shrink-0" />
                   <span className="text-[10px] uppercase tracking-widest text-foreground/50">How to Purchase</span>
                 </div>
+                {artwork.displayPrice ? (
                 <p className="text-xs text-foreground/55 leading-relaxed">
                   Press <span className="text-foreground/80 font-medium">"Add to Collection"</span> to add to cart.
                   Relevant frame and supply items can be included with this artwork.
                   The item can then be purchased from the <Link href="/cart" className="text-secondary underline underline-offset-2">Your Collection</Link> menu.
                   Note that depending on supplier, artwork availability might need to be confirmed.
+                  Have a question first? Press <span className="text-foreground/80 font-medium">"Enquire Now"</span> to ask us.
                 </p>
+                ) : (
+                <p className="text-xs text-foreground/55 leading-relaxed">
+                  The price of this work is given on request. Press <span className="text-foreground/80 font-medium">"Add to Collection"</span> to
+                  keep it in <Link href="/cart" className="text-secondary underline underline-offset-2">Your Collection</Link>, or <span className="text-foreground/80 font-medium">"Enquire Now"</span> and
+                  our team will send you the price and details.
+                </p>
+                )}
               </div>
             </div>
 

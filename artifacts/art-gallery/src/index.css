@@ -138,6 +138,28 @@
   --ring: 42 50% 50%;
 }
 
+/* Light "parchment" panels (e.g. My Gallery's stone wall) keep light-mode colours in dark mode,
+   so their text stays dark and readable on the cream background. */
+.dark .parchment {
+  --background: 40 33% 96%;
+  --foreground: 20 20% 20%;
+  --border: 30 15% 85%;
+  --card: 45 40% 98%;
+  --card-foreground: 20 20% 20%;
+  --card-border: 30 15% 85%;
+  --popover: 45 40% 98%;
+  --popover-foreground: 20 20% 20%;
+  --popover-border: 30 15% 85%;
+  --primary: 350 50% 30%;
+  --primary-foreground: 45 40% 98%;
+  --secondary: 42 60% 45%;
+  --secondary-foreground: 45 40% 98%;
+  --input: 30 15% 85%;
+  --ring: 42 60% 45%;
+  color: hsl(var(--foreground));
+}
+
+
 @layer base {
   * {
     @apply border-border;

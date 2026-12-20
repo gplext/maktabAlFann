@@ -9,6 +9,7 @@ import {
   ChevronRight, LayoutGrid, List, ArrowLeft, LogOut,
 } from "lucide-react";
 import { formatMoney } from "@/lib/money";
+import { EnquiriesList } from "@/components/my-enquiries";
 
 /* ─── Types ──────────────────────────────────────────────────────────────── */
 type LineItem = {
@@ -36,11 +37,15 @@ const STATUS: Record<string, { label: string; icon: React.ReactNode; cls: string
 };
 
 /* ─── Collected artworks ─────────────────────────────────────────────────── */
+/** An order's artworks belong to the buyer once it is paid (marked paid in Admin, or paid by card) or completed. */
+const isOwned = (o: Order) =>
+  !["cancelled", "refunded"].includes(o.status) && (o.paymentStatus === "paid" || ["paid", "completed"].includes(o.status));
+
 function useCollectedArtworks(orders: Order[]) {
-  // Deduplicate artworks from all orders; prefer ones with an artworkId
+  // Deduplicate artworks from paid / completed orders only; prefer ones with an artworkId
   const seen = new Set<string>();
   const artworks: LineItem[] = [];
-  for (const o of orders) {
+  for (const o of orders.filter(isOwned)) {
     for (const li of o.items) {
       if (!li.imageUrl) continue;
       const key = li.artworkId != null ? `a-${li.artworkId}` : `t-${li.title}`;
@@ -113,7 +118,7 @@ function GalleryWall({ artworks }: { artworks: LineItem[] }) {
         </svg>
         <h3 className="font-display text-2xl text-primary/60 mb-3">Your walls await their first masterpiece</h3>
         <p className="text-sm text-foreground/40 max-w-xs mx-auto mb-8">
-          Begin your collection by browsing our curated selection of Pakistani fine art.
+          Artworks appear here once your order is paid. Begin your collection by browsing our curated selection of Pakistani fine art.
         </p>
         <Link href="/art">
           <span className="inline-block text-[10px] uppercase tracking-[0.28em] font-display bg-primary text-primary-foreground px-8 py-3 hover:bg-primary/90 transition-colors">
@@ -136,7 +141,7 @@ function GalleryWall({ artworks }: { artworks: LineItem[] }) {
           <span className="text-amber-600/60 text-lg" style={{ fontFamily: "'Scheherazade New', serif" }}>✦</span>
           <div className="h-px w-20 bg-amber-600/40" />
         </div>
-        <p className="text-foreground/40 text-xs mt-4 tracking-widest uppercase">
+        <p className="text-foreground/65 text-xs mt-4 tracking-widest uppercase">
           {artworks.length} {artworks.length === 1 ? "Work" : "Works"} Acquired
         </p>
       </div>
@@ -324,8 +329,31 @@ function CollectorSignedOut() {
 }
 
 /* ─── Main page ─────────────────────────────────────────────────────────────── */
+/** Result banner after returning from the card payment page (?paid=, ?payment=failed|pending|cancelled). */
+function PaymentNotice() {
+  const [q] = useState(() => new URLSearchParams(window.location.search));
+  const [hidden, setHidden] = useState(false);
+  const paid = q.get("paid");
+  const status = q.get("payment");
+  const ref = (id: string | null) => (id && /^\d+$/.test(id) ? ` #${Number(id) + 10000}` : "");
+  if (hidden || (!paid && !status)) return null;
+  const msg = paid
+    ? { tone: "border-emerald-300 bg-emerald-50 text-emerald-900", text: `Payment received for order${ref(paid)}. Thank you!` }
+    : status === "pending"
+      ? { tone: "border-amber-300 bg-amber-50 text-amber-900", text: `Your payment for order${ref(q.get("order"))} is being confirmed by the bank. We'll update the order shortly — please don't pay again.` }
+      : { tone: "border-red-300 bg-red-50 text-red-900", text: `The card payment for order${ref(q.get("order"))} didn't go through. No money was taken; you can try again from your orders below.` };
+  return (
+    <div className={`fixed top-24 left-1/2 -translate-x-1/2 z-40 w-[min(92vw,640px)] border p-4 text-sm shadow-sm flex gap-4 items-start ${msg.tone}`} role="status">
+      <p className="flex-1">{msg.text}</p>
+      <button onClick={() => setHidden(true)} className="text-xs underline">Close</button>
+    </div>
+  );
+}
+
 export default function CollectorPortal() {
-  const [tab, setTab] = useState<"gallery" | "orders">("gallery");
+  // ?tab=orders opens My Orders directly (e.g. from the My Museum page).
+  const [tab, setTab] = useState<"gallery" | "orders">(() =>
+    new URLSearchParams(window.location.search).get("tab") === "orders" ? "orders" : "gallery");
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const { user } = useUser();
@@ -357,12 +385,13 @@ export default function CollectorPortal() {
   return (
     <div className="min-h-screen bg-background">
       <TopNav />
+      <PaymentNotice />
 
       {/* ── Italian Villa Hero ───────────────────────────────────────────── */}
       <div className="relative pt-24 overflow-hidden">
         {/* Warm stone wall texture */}
         <div
-          className="relative"
+          className="relative parchment"
           style={{
             background: "linear-gradient(180deg, #f5efe0 0%, #ede4cc 50%, #f5efe0 100%)",
             minHeight: "320px",
@@ -421,7 +450,7 @@ export default function CollectorPortal() {
             </h1>
 
             {user && (
-              <p className="text-sm text-foreground/50 mb-2">
+              <p className="text-sm text-foreground/70 mb-2">
                 Welcome back,{" "}
                 <span className="font-display text-primary">
                   {user.firstName ?? user.primaryEmailAddress?.emailAddress?.split("@")[0] ?? "Collector"}
@@ -440,19 +469,19 @@ export default function CollectorPortal() {
               <div className="flex gap-8 mt-6">
                 <div className="text-center">
                   <p className="font-display text-2xl text-primary">{collected.length}</p>
-                  <p className="text-[9px] uppercase tracking-widest text-foreground/40">Works</p>
+                  <p className="text-[9px] uppercase tracking-widest text-foreground/65">Works</p>
                 </div>
                 <div className="w-px bg-amber-700/20" />
                 <div className="text-center">
                   <p className="font-display text-2xl text-primary">{orders.length}</p>
-                  <p className="text-[9px] uppercase tracking-widest text-foreground/40">Orders</p>
+                  <p className="text-[9px] uppercase tracking-widest text-foreground/65">Orders</p>
                 </div>
                 <div className="w-px bg-amber-700/20" />
                 <div className="text-center">
                   <p className="font-display text-2xl text-primary">
-                    {formatMoney(orders.reduce((s, o) => s + o.totalAmount, 0))}
+                    {formatMoney(orders.filter(isOwned).reduce((s, o) => s + o.totalAmount, 0))}
                   </p>
-                  <p className="text-[9px] uppercase tracking-widest text-foreground/40">Invested</p>
+                  <p className="text-[9px] uppercase tracking-widest text-foreground/65">Invested</p>
                 </div>
               </div>
             )}
@@ -516,7 +545,7 @@ export default function CollectorPortal() {
         ) : tab === "gallery" ? (
           /* Gallery wall — warm stone background */
           <div
-            className="relative py-16"
+            className="relative py-16 parchment"
             style={{
               background: `
                 linear-gradient(180deg, #f0e8d0 0%, #ede0c0 40%, #f5ead8 100%)
@@ -532,6 +561,7 @@ export default function CollectorPortal() {
         ) : (
           <div className="py-16 bg-background">
             <OrdersList orders={orders} onChange={() => void load()} />
+            <EnquiriesList />
           </div>
         )}
       </div>

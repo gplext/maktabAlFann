@@ -1,0 +1,102 @@
+[
+ {
+  "key": "service-printing",
+  "name": "Printing Services",
+  "type": "Services",
+  "description": "Museum-quality fine-art printing (giclée) on canvas or archival paper, in any size up to 150 cm. Print any artwork from our collection (with the artist's permission), your own painting, or a photograph — colour-matched to the original and ready to frame or gallery-wrapped on a wooden stretcher. Prices depend on size and material; send an enquiry for a quote.",
+  "imageUrl": "local:images/service-printing.jpg",
+  "price": 0,
+  "stock": 0,
+  "status": "active"
+ },
+ {
+  "key": "service-framing",
+  "name": "Framing Services",
+  "type": "Services",
+  "description": "Custom framing for paintings, prints, calligraphy and miniatures: a wide choice of wood and gold-leaf mouldings, acid-free mounts, glass or acrylic, floating frames for canvases, and the hanging hardware fitted and ready for your wall. Bring your artwork to us or order framing with any piece from the gallery; send an enquiry for a quote.",
+  "imageUrl": "local:images/service-framing.jpg",
+  "price": 0,
+  "stock": 0,
+  "status": "active"
+ },
+ {
+  "key": "ai-lahore-at-dusk",
+  "name": "Lahore at Dusk",
+  "type": "AI Art",
+  "imageUrl": "local:images/ai-lahore-at-dusk.jpg",
+  "price": 12000,
+  "stock": 10,
+  "status": "active",
+  "description": "AI art — a Mughal mosque with domes and minarets glowing against a violet and amber sunset, mirrored in the river. Fine-art print on canvas, 90 × 60 cm."
+ },
+ {
+  "key": "ai-mughal-star-garden",
+  "name": "Mughal Star Garden",
+  "type": "AI Art",
+  "imageUrl": "local:images/ai-mughal-star-garden.jpg",
+  "price": 10000,
+  "stock": 10,
+  "status": "active",
+  "description": "AI art — an eight-pointed star pattern in lapis blue, ivory, gold and terracotta, inspired by the tilework of Lahore's Mughal monuments. Fine-art print on canvas, 60 × 60 cm."
+ },
+ {
+  "key": "ai-truck-art-bloom",
+  "name": "Truck Art Bloom",
+  "type": "AI Art",
+  "imageUrl": "local:images/ai-truck-art-bloom.jpg",
+  "price": 10000,
+  "stock": 10,
+  "status": "active",
+  "description": "AI art — a radiant mandala of petals and dots in the bold pinks, yellows and greens of Pakistani truck art. Fine-art print on canvas, 60 × 60 cm."
+ },
+ {
+  "key": "ai-sufi-whirl",
+  "name": "Sufi Whirl",
+  "type": "AI Art",
+  "imageUrl": "local:images/ai-sufi-whirl.jpg",
+  "price": 10000,
+  "stock": 10,
+  "status": "active",
+  "description": "AI art — a whirling dervish in a white flowing robe, circled by golden traces of motion on deep crimson. Fine-art print on canvas, 60 × 60 cm."
+ },
+ {
+  "key": "ai-kashmir-valley-mist",
+  "name": "Kashmir Valley Mist",
+  "type": "AI Art",
+  "imageUrl": "local:images/ai-kashmir-valley-mist.jpg",
+  "price": 12000,
+  "stock": 10,
+  "status": "active",
+  "description": "AI art — layered blue mountain ranges and snowy peaks fading into morning mist above a forest of pines. Fine-art print on canvas, 90 × 60 cm."
+ },
+ {
+  "key": "ai-thar-dunes",
+  "name": "Thar Dunes",
+  "type": "AI Art",
+  "imageUrl": "local:images/ai-thar-dunes.jpg",
+  "price": 12000,
+  "stock": 10,
+  "status": "active",
+  "description": "AI art — a camel caravan crossing the golden dunes of the Thar desert under a pale sun. Fine-art print on canvas, 90 × 60 cm."
+ },
+ {
+  "key": "ai-peacock-dream",
+  "name": "Peacock Dream",
+  "type": "AI Art",
+  "imageUrl": "local:images/ai-peacock-dream.jpg",
+  "price": 10000,
+  "stock": 10,
+  "status": "active",
+  "description": "AI art — a fan of peacock feathers in emerald, turquoise, gold and deep blue. Fine-art print on canvas, 60 × 60 cm."
+ },
+ {
+  "key": "ai-indus-flow",
+  "name": "Indus Flow",
+  "type": "AI Art",
+  "imageUrl": "local:images/ai-indus-flow.jpg",
+  "price": 10000,
+  "stock": 10,
+  "status": "active",
+  "description": "AI art — thousands of fine lines in teal, gold and coral flowing like the currents of the Indus. Fine-art print on canvas, 60 × 60 cm."
+ }
+]

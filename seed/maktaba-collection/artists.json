@@ -1,0 +1,85 @@
+[
+ {
+  "key": "maktaba-al-fann-collection",
+  "name": "Maktaba Al-Fann Collection",
+  "country": "Pakistan",
+  "basedIn": "Lahore",
+  "style": "Contemporary",
+  "shortBio": "Paintings from the Maktaba Al-Fann collection whose artist we have not yet identified.",
+  "biography": "These paintings belong to the Maktaba Al-Fann collection in Lahore. We have not yet confirmed who painted them, so they are shown here together rather than under an artist's name.\n\nIf you recognise a painter's hand in any of these works, please get in touch with us. When an attribution is confirmed, the work moves to that artist's page.",
+  "influences": "",
+  "dataSource": "staff",
+  "notes": "Holding profile for unattributed works. Reassign artworks to the real artist once confirmed.",
+  "galleryKeys": [
+   "maktaba-al-fann"
+  ]
+ },
+ {
+  "key": "salman-farooqi",
+  "name": "Salman Farooqi",
+  "country": "Pakistan",
+  "basedIn": "Karachi",
+  "birthYear": 1976,
+  "birthPlace": "Karachi",
+  "gender": "male",
+  "style": "Cubism",
+  "level": "master",
+  "shortBio": "Karachi painter known for bright, cubism-inspired cityscapes and stylised forests.",
+  "biography": "Salman Farooqi was born in Karachi in 1976 and graduated from the Karachi School of Art. He began training as a teenager under the painter Iqbal Mehdi.\n\nHe describes his work as belonging to \"the school of cubism\": cityscapes and landscapes broken into geometric planes of bright colour, usually in acrylic on canvas, with an optimistic, light-filled mood. He has exhibited in group and solo shows in Pakistan and abroad, and has painted murals and commissions in Pakistan and Ireland.",
+  "education": "Karachi School of Art",
+  "influences": "Cubism; his teacher Iqbal Mehdi",
+  "galleryKeys": [
+   "maktaba-al-fann"
+  ],
+  "dataSource": "web",
+  "sources": [
+   "https://gallery6islamabad.com/pages/artist/salman-farooqi-1",
+   "https://magtheweekly.com/detail/8852-salman-farooqi",
+   "https://karachiartdirectory.com/?p=1494"
+  ]
+ },
+ {
+  "key": "mansoor-aye",
+  "name": "Mansur Aye",
+  "country": "Pakistan",
+  "basedIn": "Karachi",
+  "birthYear": 1941,
+  "deathYear": 2008,
+  "birthPlace": "Delhi",
+  "gender": "male",
+  "style": "Contemporary",
+  "level": "master",
+  "shortBio": "Self-taught Karachi modernist (1941–2008), famous for his moon-faced women.",
+  "biography": "Mansur Aye was born in Delhi in 1941 and lived and worked in Karachi until his death in April 2008. Self-taught, he followed no school of art and worked across pencil, ink, watercolour, acrylic and oil for more than four decades.\n\nHis trademark was the \"moon-faced\" woman, drawn with loose, spontaneous lines, alongside portraits, musicians and still life. He held more than twenty solo exhibitions, the last at Indus Gallery, Karachi, in 2007, and Gallery6 in Islamabad held a retrospective of his work from 1962 to 2008 in 2014.",
+  "education": "Self-taught",
+  "influences": "",
+  "galleryKeys": [
+   "maktaba-al-fann"
+  ],
+  "dataSource": "web",
+  "sources": [
+   "https://www.dawn.com/news/298156",
+   "https://gallery6islamabad.com/pages/artist/mansur-aye",
+   "https://tribune.com.pk/story/662910/in-retrospect-paying-homage-to-a-forgotten-artist"
+  ],
+  "otherNames": [
+   "Mansoor Aye"
+  ]
+ },
+ {
+  "key": "ahmed-ali",
+  "name": "Ahmed Ali",
+  "country": "Pakistan",
+  "gender": "male",
+  "style": "Contemporary",
+  "level": "emerging",
+  "shortBio": "Pakistani painter whose work in the Maktaba Al-Fann collection is painted on printed packaging.",
+  "biography": "Ahmed Ali's work in the Maktaba Al-Fann collection, Black Horse (2003), is painted in ink and acrylic directly onto opened-out medicine cartons, setting a classic subject against the printed material of everyday life.\n\nMore about the artist will be added here.",
+  "influences": "",
+  "galleryKeys": [
+   "maktaba-al-fann"
+  ],
+  "dataSource": "staff",
+  "notes": "Identified from the signature 'Ahmed Ali 2003'; no further details yet."
+ }
+]

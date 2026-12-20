@@ -15,7 +15,7 @@ import { formatMoney } from "@/lib/money";
 import AdminLogin from "@/pages/admin-login";
 import { ARTIST_LEVEL_OPTIONS } from "@/lib/artist-levels";
 
-type EnquiryItem = { artworkId: number; title: string; artistName: string; imageUrl?: string };
+type EnquiryItem = { artworkId: number; shopItemId?: number; title: string; artistName: string; imageUrl?: string; frame?: { shopItemId: number; name: string; price?: number } | null };
 
 type Enquiry = {
   id: number; userId: string; userEmail: string; userName: string;
@@ -57,7 +57,7 @@ type GalleryCommission = {
 
 const EMPTY_COMMISSION_FORM = { artworkTitle: "", artworkId: "", salePrice: "", commissionRate: "30", notes: "" };
 
-const SHOP_TYPES = ["Stationary", "Frames", "Hanging Support"] as const;
+const SHOP_TYPES = ["Reproductions", "AI Art", "Services", "Stationary", "Frames", "Hanging Support", "Digital"] as const;
 
 type Tab = "enquiries" | "artworks" | "artists" | "shop" | "details" | "orders" | "galleries" | "frames" | "carousels";
 
@@ -698,7 +698,7 @@ export default function Admin() {
                           <span className="text-xs text-foreground/40 uppercase tracking-widest">#{enq.id} · {new Date(enq.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</span>
                         </div>
                         <h3 className="font-display text-xl text-primary">{enq.userName || enq.userEmail}</h3>
-                        <p className="text-sm text-foreground/60">{enq.userEmail}</p>
+                        <p className="text-sm text-foreground/60">{enq.userEmail}{enq.userId.startsWith("guest:") ? " · guest (not signed in)" : ""}</p>
                       </div>
                       <div className="flex gap-2 flex-shrink-0 flex-wrap">
                         {enq.status !== "pending"   && <button onClick={() => updateEnquiry(enq.id, "pending")}   className="text-xs px-3 py-1.5 border border-border text-foreground/60 hover:text-foreground uppercase tracking-widest transition-colors">Pending</button>}
@@ -708,12 +708,13 @@ export default function Admin() {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
                       {(enq.items as EnquiryItem[]).map((item) => (
-                        <Link key={item.artworkId} href={`/art/${item.artworkId}`}
+                        <Link key={item.shopItemId ? `s${item.shopItemId}` : item.artworkId} href={item.shopItemId ? `/shop?item=${item.shopItemId}` : `/art/${item.artworkId}`}
                           className="flex items-center gap-3 bg-background border border-border p-3 hover:border-primary/40 transition-colors group">
                           {item.imageUrl && <img loading="lazy" decoding="async" src={item.imageUrl} alt={item.title} className="w-12 h-12 object-cover flex-shrink-0" />}
                           <div className="min-w-0">
                             <p className="font-display text-sm text-foreground truncate group-hover:text-primary transition-colors">{item.title}</p>
-                            <p className="text-xs text-foreground/50 truncate">by {item.artistName}</p>
+                            <p className="text-xs text-foreground/50 truncate">{item.shopItemId ? `Shop · ${item.artistName}` : `by ${item.artistName}`}</p>
+                            {item.frame && <p className="text-xs text-secondary truncate">Frame: {item.frame.name}{item.frame.price ? ` · Rs ${Number(item.frame.price).toLocaleString()}` : ""}</p>}
                           </div>
                           <ExternalLink size={12} className="ml-auto flex-shrink-0 text-foreground/30 group-hover:text-primary transition-colors" />
                         </Link>
@@ -2101,23 +2102,23 @@ export default function Admin() {
                         {o.channel === "whatsapp" && o.status === "pending_purchase" && (
                           <a href="/staff" className="text-xs text-foreground/60 underline hover:text-primary">Confirm in Staff console (needs the delivery address)</a>
                         )}
-                        {o.paymentMethod === "cod" && o.status === "delivered" && o.paymentStatus !== "paid" && (
+                        {((o.paymentMethod === "cod" && o.status === "delivered") || (o.paymentMethod === "bank_transfer" && !["cancelled", "refunded"].includes(o.status))) && o.paymentStatus !== "paid" && (
                           <button disabled={orderStatusSaving === o.id}
                             onClick={async () => {
                               setOrderStatusSaving(o.id);
                               const res = await fetch(`/api/staff/orders/${o.id}/payment`, {
                                 method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({ method: "cod" }),
+                                body: JSON.stringify({ method: o.paymentMethod === "cod" ? "cod" : "bank_transfer" }),
                               });
                               const data = await res.json().catch(() => ({}));
                               if (res.ok) {
                                 setAdminOrders((prev) => prev.map((x) => x.id === o.id ? { ...x, ...data, items: x.items } : x));
-                                toast({ title: `Cash recorded for order #${o.id + 10000}.` });
+                                toast({ title: `Payment recorded for order #${o.id + 10000}.` });
                               } else { toast({ title: data.error ?? "Error", variant: "destructive" }); }
                               setOrderStatusSaving(null);
                             }}
                             className="px-3 py-1.5 text-xs uppercase tracking-widest border text-emerald-700 bg-emerald-50 border-emerald-200 hover:opacity-80 disabled:opacity-40">
-                            Cash received
+                            {o.paymentMethod === "cod" ? "Cash received" : "Bank transfer received"}
                           </button>
                         )}
                         <button

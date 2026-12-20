@@ -79,13 +79,21 @@ function publicUser(a: AuthAccount) {
   };
 }
 
-/** New session id on every sign-in (prevents session fixation). */
-function startSession(req: Request, res: Response, a: AuthAccount) {
+/** "Remember me": stay signed in on this browser for a year. */
+const REMEMBER_MS = 1000 * 60 * 60 * 24 * 365;
+
+/**
+ * New session id on every sign-in (prevents session fixation).
+ * remember = true keeps the sign-in for a year; false ends it when the browser is closed.
+ */
+function startSession(req: Request, res: Response, a: AuthAccount, remember = true) {
   req.session.regenerate((err) => {
     if (err) {
       res.status(500).json({ error: "Session error" });
       return;
     }
+    if (remember) req.session.cookie.maxAge = REMEMBER_MS;
+    else req.session.cookie.expires = null; // browser-session cookie
     req.session.userId = a.id;
     req.session.userRole = a.role;
     // Old admin console access for admins and managers.
@@ -148,7 +156,7 @@ router.post("/auth/register", signupLimit, async (req, res) => {
 
 // ── Sign in ───────────────────────────────────────────────────────────────────
 router.post("/auth/login", loginLimit, async (req, res) => {
-  const { identifier, password } = req.body ?? {};
+  const { identifier, password, remember } = req.body ?? {};
   const id = parseIdentifier(identifier);
   if (!id || typeof password !== "string" || password.length > 128) {
     return res.status(400).json({ error: GENERIC_LOGIN_ERROR });
@@ -177,7 +185,7 @@ router.post("/auth/login", loginLimit, async (req, res) => {
     .set({ failedLogins: 0, lockedUntil: null, lastLoginAt: new Date() })
     .where(eq(authAccountsTable.id, a.id)).returning();
   await logEvent(req, "login", a.id);
-  return startSession(req, res, fresh!);
+  return startSession(req, res, fresh!, remember !== false);
 });
 
 router.post("/auth/logout", (req, res) => {

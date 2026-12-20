@@ -54,7 +54,7 @@ function Choice({ options, value, onChange, render }: { options: Opt[]; value: s
 const faceOf = (width: string) => (width === "thin" ? 20 : width === "wide" ? 70 : 40);
 /** An older frame keeps its own moulding width until a new width is picked. */
 const faceFor = (d: Draft, frame: { width: string; look?: Frame["look"] }) =>
-  d.finish === "custom" && frame.look && d.width === frame.width ? frame.look.faceWidthMm : faceOf(d.width);
+  (d.finish === "custom" || d.finish === "photo") && frame.look && d.width === frame.width ? frame.look.faceWidthMm : faceOf(d.width);
 
 function previewSpec(f: Draft, look: Frame["look"] | null, art: { widthMm: number; heightMm: number }, faceMm?: number): FrameSpec3D {
   const face = faceMm ?? faceOf(f.width);
@@ -65,7 +65,7 @@ function previewSpec(f: Draft, look: Frame["look"] | null, art: { widthMm: numbe
     artwork: { ...art, depthMm: 20 }, matWidthMm: mat, matColourHex: f.mount === "cream" ? "#ECE2CB" : "#F6F4EE", lipMm: lip,
     faceWidthMm: face, frameDepthMm: depth, glazing: f.glass ? "glass" : "none", opening,
     outer: { widthMm: opening.widthMm + 2 * face, heightMm: opening.heightMm + 2 * face, depthMm: depth },
-    look: f.finish === "custom" && look ? { ...look, finish: "custom" } : { finish: f.finish, colourHex: "#000000", metalness: 0, roughness: 0.5, profileShape: f.finish === "gold" ? "ornate" : f.finish === "walnut" ? "rounded" : f.finish === "silver" ? "bevel" : "flat", textureUrl: null },
+    look: (f.finish === "custom" || f.finish === "photo") && look ? { ...look, finish: f.finish } : { finish: f.finish, colourHex: "#000000", metalness: 0, roughness: 0.5, profileShape: f.finish === "gold" ? "ornate" : f.finish === "walnut" ? "rounded" : f.finish === "silver" ? "bevel" : "flat", textureUrl: null },
   };
 }
 
@@ -78,7 +78,8 @@ function FrameCard({ frame, options, painting, onSaved, onDeleted, onPreview }: 
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   useEffect(() => setD(frame), [frame]);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => { setD((x) => ({ ...x, [k]: v })); setMsg(null); };
-  const finishes = frame.finish === "custom" ? [...options.finishes, { value: "custom", label: "Current look" }] : options.finishes;
+  const finishes = frame.finish === "custom" ? [...options.finishes, { value: "custom", label: "Current look" }]
+    : frame.finish === "photo" ? [...options.finishes, { value: "photo", label: "Photo of our frame" }] : options.finishes;
 
   const save = async () => {
     setBusy(true); setMsg(null);

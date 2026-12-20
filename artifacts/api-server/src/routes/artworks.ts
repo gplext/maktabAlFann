@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { artworkAvailability } from "../lib/orders";
-import { ON_SHOW } from "../lib/on-show";
+import { ON_SHOW, AVAILABLE } from "../lib/on-show";
 import { eq, and, inArray, sql, desc, asc, type SQL } from "drizzle-orm";
 import {
   db,
@@ -27,6 +27,7 @@ import {
   GetArtworkFiltersResponse,
 } from "@workspace/api-zod";
 import { formatZodError } from "../lib/validation";
+import { carouselIds } from "./carousels";
 import { artworkSearch, didYouMean, searchWords } from "../lib/search";
 
 const router: IRouter = Router();
@@ -38,7 +39,7 @@ const router: IRouter = Router();
 const PUBLIC_ONLY = and(
   eq(artworksTable.status, "approved"),
   eq(artistsTable.isVerified, "approved"),
-  ON_SHOW, // sold work is hidden, except the showcase pieces
+  ON_SHOW, // sold work is hidden, except the showcase pieces (listed last)
 );
 
 /**
@@ -128,14 +129,19 @@ router.get("/artworks", async (req, res): Promise<void> => {
   if (baseTypeId != null) conditions.push(eq(artworksTable.baseTypeId, baseTypeId));
   if (paintMaterialId != null) conditions.push(eq(artworksTable.paintMaterialId, paintMaterialId));
 
+  // Default view (no search, no sort): the chosen top 10 paintings (Admin → Carousels → "Artworks page — top 10") come first.
+  const top = !search && !sort ? (await carouselIds("artworks-top").catch(() => [] as number[])).filter((n) => Number.isInteger(n)) : [];
+  const topFirst = top.length ? [sql`array_position(${sql.raw(`ARRAY[${top.join(",")}]::int[]`)}, ${artworksTable.id}) ASC NULLS LAST`] : [];
+
   const rows = await cardQuery()
     .where(and(...conditions))
     // Best match first when searching; then a fixed order, so pages (limit/offset) never repeat or skip a work.
-    .orderBy(...(
+    // Sold showcase pieces always come after the available work.
+    .orderBy(asc(artworksTable.isSold), ...(
       sort === "price_asc" ? [sql`${artworksTable.displayPrice} ASC NULLS LAST`, asc(artworksTable.id)]
       : sort === "price_desc" ? [sql`${artworksTable.displayPrice} DESC NULLS LAST`, asc(artworksTable.id)]
       : sort === "newest" ? [desc(artworksTable.id)]
-      : search ? [desc(search.rank), asc(artworksTable.id)] : [asc(artworksTable.id)]))
+      : search ? [desc(search.rank), asc(artworksTable.id)] : [...topFirst, asc(artworksTable.id)]))
     .limit(limit ?? 100)
     .offset(offset ?? 0);
 
@@ -189,7 +195,7 @@ router.get("/artworks/suggest", async (req, res): Promise<void> => {
   const like = `%${q.trim().replace(/[%_\\]/g, "\\$&")}%`;
 
   const [artworks, artists, styles, categories] = await Promise.all([
-    cardQuery().where(and(PUBLIC_ONLY, search.where)).orderBy(desc(search.rank), asc(artworksTable.id)).limit(6),
+    cardQuery().where(and(PUBLIC_ONLY, search.where)).orderBy(asc(artworksTable.isSold), desc(search.rank), asc(artworksTable.id)).limit(6),
     db.select({ id: artistsTable.id, name: artistsTable.name, photoUrl: artistsTable.photoUrl })
       .from(artistsTable)
       .where(and(eq(artistsTable.isVerified, "approved"), sql`${artistsTable.name} ILIKE ${like}`,
@@ -213,7 +219,7 @@ router.get("/artworks/suggest", async (req, res): Promise<void> => {
 
 router.get("/artworks/featured", async (_req, res): Promise<void> => {
   const rows = await cardQuery()
-    .where(and(PUBLIC_ONLY, eq(artworksTable.isFeatured, true)))
+    .where(and(PUBLIC_ONLY, AVAILABLE, eq(artworksTable.isFeatured, true)))
     .limit(6);
 
   // "Stories from Pakistan" needs a few artworks. When Admin hasn't featured enough,
@@ -223,7 +229,7 @@ router.get("/artworks/featured", async (_req, res): Promise<void> => {
     const have = new Set(rows.map((r) => r.id));
     const artists = new Set(rows.map((r) => r.artistId));
     const recent = await cardQuery()
-      .where(and(PUBLIC_ONLY, sql`${artworksTable.imageUrl} <> ''`, sql`${artworksTable.shortDescription} <> ''`))
+      .where(and(PUBLIC_ONLY, AVAILABLE, sql`${artworksTable.imageUrl} <> ''`, sql`${artworksTable.shortDescription} <> ''`))
       .orderBy(desc(artworksTable.id))
       .limit(60);
     for (const r of recent) {

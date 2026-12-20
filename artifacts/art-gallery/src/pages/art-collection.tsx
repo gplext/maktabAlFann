@@ -1,4 +1,4 @@
-import { useListArtworks, useGetArtworkFilters, useGetGalleryStats } from "@workspace/api-client-react";
+import { useListArtworks, useGetArtworkFilters } from "@workspace/api-client-react";
 import { SoldTag, isSoldArt } from "@/components/sold-tag";
 import { useMemo, useState, useEffect } from "react";
 import { keepPreviousData } from "@tanstack/react-query";
@@ -175,7 +175,6 @@ export default function ArtCollection() {
           <p className="text-base text-foreground/60 max-w-2xl mx-auto italic">
             Each piece is a portal. Unhurried, immerse yourself in the legacy of a nation.
           </p>
-          <CollectionCounts />
         </header>
 
         {/* ── Search ── */}
@@ -399,6 +398,11 @@ function MosaicGroup({
   const strip = artworks.slice(3, 7);
   const rest = artworks.slice(7);
   const [showRest, setShowRest] = useState(false);
+  // The first 10 works of a group are always shown (7 in the mosaic + 3 below); the rest open with "Show More".
+  // On the default view the first 10 are the chosen top paintings (Admin → Carousels → "Artworks page — top 10").
+  const ALWAYS = 3;
+  const shownRest = showRest ? rest : rest.slice(0, ALWAYS);
+  const hiddenCount = Math.max(0, rest.length - ALWAYS);
 
   return (
     <motion.section
@@ -500,9 +504,9 @@ function MosaicGroup({
       )}
 
       {/* Additional artworks (show more) */}
-      {rest.length > 0 && showRest && (
+      {shownRest.length > 0 && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
-          {rest.map((art) => (
+          {shownRest.map((art) => (
             <Link key={art.id} href={`/art/${art.id}`} className="block group overflow-hidden bg-card border border-border relative h-[140px] md:h-[160px]">
               <img loading="lazy" decoding="async"
                 src={art.imageUrl}
@@ -520,7 +524,7 @@ function MosaicGroup({
         </div>
       )}
 
-      {rest.length > 0 && (
+      {hiddenCount > 0 && (
         <div className="mt-5 flex justify-center">
           <button
             onClick={() => setShowRest((v) => !v)}
@@ -531,7 +535,7 @@ function MosaicGroup({
             ) : (
               <>
                 <span>Show More</span>
-                <span className="text-secondary group-hover:text-primary-foreground transition-colors">+{rest.length}</span>
+                <span className="text-secondary group-hover:text-primary-foreground transition-colors">+{hiddenCount}</span>
               </>
             )}
             <div className="w-4 h-px bg-current" />
@@ -694,16 +698,3 @@ function nameOf(list: { id: number; name: string }[], id?: number): string | und
   return id == null ? undefined : list.find((o) => o.id === id)?.name;
 }
 
-/** "545 available · 1,029 sold" under the page title. */
-function CollectionCounts() {
-  const { data: stats } = useGetGalleryStats();
-  if (!stats || stats.availableArtworks == null) return null;
-  const n = (v: number) => v.toLocaleString("en-US");
-  return (
-    <p className="mt-5 text-xs uppercase tracking-[0.25em] text-foreground/70">
-      <span className="text-primary font-bold">{n(stats.availableArtworks)}</span> available
-      <span className="mx-3 text-secondary">·</span>
-      <span className="text-primary font-bold">{n(stats.soldArtworks ?? 0)}</span> sold
-    </p>
-  );
-}

@@ -1,0 +1,12 @@
+# Artworks page — top 10 paintings (in order): shown first, before "Show More".
+# Landscapes and Lahore monuments, available (not sold), wide pictures; the first one is the big picture.
+ab-2660   # M Siddique — Badshahi Mosque
+ab-2864   # Zafar Iqbal — Wazir Khan Mosque
+ab-1288   # Qasim Ali — Clouds over the River
+ab-2893   # Tariq Gill — Sunehri Mosque Lahore
+ab-1621   # Fareeha Shahid — Autumn Orchard
+ab-2896   # Anjum — Wazir Khan Mosque Street
+ab-1176   # Qasim Ali — Valley House among the Poplars
+ab-2296   # M R Rahi — Orange Tree Lake Landscape
+ab-1733   # Abid — Autumn Woods
+ab-2546   # Zafar Iqbal — Badshahi Mosque

@@ -1,13 +1,15 @@
 import { useGetCart, getGetCartQueryKey, useRemoveFromCart } from "@workspace/api-client-react";
-import { useCartSession } from "@/hooks/useCartSession";
+import { useCartSession, HISTORY_CLAIMED } from "@/hooks/useCartSession";
 import { Loader2, Trash2, Package, CheckSquare, Square, Clock, Truck, CheckCircle, Box, Plus, X, ChevronDown, Check } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useUser } from "@/lib/auth";
-import { CheckoutPanel, OrderPayActions, type PlacedOrder } from "@/components/checkout-panel";
+import { EnquireButton } from "@/components/enquire-dialog";
+import { CheckoutPanel, type PlacedOrder } from "@/components/checkout-panel";
 import { useState, useEffect, useCallback } from "react";
-import FrameViewerModal from "@/components/FrameViewerModal";
+import FrameViewerModal, { type FrameOption } from "@/components/FrameViewerModal";
+import { FramedThumb } from "@/components/framed-thumb";
 import type { FrameSpec3D, ArtSizeMm } from "@/components/FrameViewer3D";
 import { formatMoney, sumMoney } from "@/lib/money";
 
@@ -66,7 +68,9 @@ export default function Cart() {
   const [ordersLoading, setOrdersLoading] = useState(false);
   // `size` is now a bucket code (L, M, ...) with no measurements in it, so the
   // 3D viewer is fed `dimensions` (e.g. `24" x 36"`) to work out the aspect ratio.
-  const [viewer3D, setViewer3D] = useState<{ imageUrl: string; title: string; artistName: string; size?: string | null; artMm?: ArtSizeMm | null; spec?: FrameSpec3D | null; frameName?: string | null } | null>(null);
+  const [viewer3D, setViewer3D] = useState<{ imageUrl: string; title: string; artistName: string; size?: string | null; artMm?: ArtSizeMm | null; spec?: FrameSpec3D | null; frameName?: string | null;
+    /** "See all frames": every frame for this artwork; "OK — Select this frame" sets it in the cart. */
+    frames?: FrameOption[]; initialFrameId?: number | null; onPick?: (id: number | null) => void } | null>(null);
 
   // ── Inline order form (for unauthenticated collectors) ────────────────────
 
@@ -96,6 +100,11 @@ export default function Cart() {
   }, [sessionId, user?.id]);
 
   useEffect(() => { loadOrders(); }, [loadOrders]);
+  useEffect(() => {
+    const reload = () => { void loadOrders(); };
+    window.addEventListener(HISTORY_CLAIMED, reload);
+    return () => window.removeEventListener(HISTORY_CLAIMED, reload);
+  }, [loadOrders]);
 
   // Fetch per-artwork frame info + available add-ons whenever the cart changes
   useEffect(() => {
@@ -149,6 +158,9 @@ export default function Cart() {
   };
 
   const selectedItems = cart?.items.filter((i) => selectedIds.has(i.artworkId)) ?? [];
+  // Works without a price (price on request) can only be enquired about, not ordered.
+  const unpricedSelected = selectedItems.filter((i) => !(Number(i.displayPrice) > 0));
+  const canOrder = selectedItems.length > 0 && unpricedSelected.length === 0;
 
   // Shown to the user before they commit. The server recomputes this from the
   // catalogue when the order is placed — this figure is a preview, never the
@@ -223,7 +235,7 @@ export default function Cart() {
             <Clock size={15} className="text-amber-700 flex-shrink-0" />
             <p className="text-sm text-amber-800">
               You have <strong>{pendingOrdersCount}</strong> pending order{pendingOrdersCount > 1 ? "s" : ""} awaiting payment —
-              <button onClick={() => document.getElementById("order-summary")?.scrollIntoView({ behavior: "smooth" })} className="underline ml-1 hover:text-amber-900">view below</button>
+              <Link href="/collector?tab=orders" className="underline ml-1 hover:text-amber-900">view in My Orders</Link>
             </p>
           </div>
         )}
@@ -337,7 +349,13 @@ export default function Cart() {
                       const addonData = addonDataMap[item.artworkId];
                       const frameAddon = selectedAddons.find((a) => isFrame(a.type));
                       const otherAddons = selectedAddons.filter((a) => !isFrame(a.type));
-                      const availableFrames = addonData?.availableAddons.filter((a) => isFrame(a.type)) ?? [];
+                      const availableFrames = (addonData?.availableAddons.filter((a) => isFrame(a.type)) ?? [])
+                        .sort((a, b) => Number(b.frameSpec?.look?.finish === "photo") - Number(a.frameSpec?.look?.finish === "photo"));
+                      const firstTen = availableFrames.slice(0, 10);
+                      const picked = availableFrames.find((a) => a.id === frameAddon?.shopItemId);
+                      const shortFrames = picked && !firstTen.includes(picked) ? [...firstTen.slice(0, 9), picked] : firstTen;
+                      const frameOptions: FrameOption[] = availableFrames.filter((a) => a.frameSpec)
+                        .map((a) => ({ id: a.id, name: a.name, price: a.price, spec: a.frameSpec! }));
                       const availableOthers = addonData?.availableAddons.filter((a) => !isFrame(a.type)) ?? [];
                       const unselectedOthers = availableOthers.filter((a) => !otherAddons.some((s) => s.shopItemId === a.id));
                       const isSaving = savingAddons.has(item.artworkId);
@@ -418,22 +436,40 @@ export default function Cart() {
                                               {!frameAddon && <Check size={11} className="text-secondary flex-shrink-0" />}
                                             </button>
                                           )}
-                                          {availableFrames.map((f) => (
+                                          {/* 10 frames here (ours from photos first, the chosen one always shown); all of them in the 3D view */}
+                                          {shortFrames.map((f) => (
                                             <button key={f.id} onClick={() => selectFrame(f)}
                                               className={`w-full flex items-center justify-between px-3 py-2.5 hover:bg-foreground/5 transition text-left ${frameAddon?.shopItemId === f.id ? "bg-secondary/5" : ""}`}>
-                                              <div className="min-w-0 pr-4">
-                                                <span className="text-foreground/80">{f.name}</span>
-                                                {f.description && <span className="ml-2 text-[9px] text-foreground/40 italic">{f.description}</span>}
+                                              {f.frameSpec?.look && (
+                                                // The artwork in this frame.
+                                                <FramedThumb className="w-16 h-16 flex-shrink-0 mr-3" imageUrl={item.imageUrl}
+                                                  aspect={item.widthCm && item.heightCm ? `${item.widthCm} / ${item.heightCm}` : "4 / 3"}
+                                                  look={{ finish: f.frameSpec.look.finish ?? "custom", colourHex: f.frameSpec.look.colourHex, textureUrl: f.frameSpec.look.textureUrl, faceWidthMm: f.frameSpec.faceWidthMm ?? 40 }}
+                                                  mount={!f.frameSpec.matWidthMm ? "none" : f.frameSpec.matColourHex.toUpperCase() === "#ECE2CB" ? "cream" : "white"} />
+                                              )}
+                                              <div className="min-w-0 pr-4 flex-1">
+                                                <span className="block text-sm md:text-base font-display text-foreground/90 leading-snug">{f.name}</span>
                                                 {f.frameSpec?.outer
-                                                  ? <span className="block text-[10px] text-foreground/50">Final size {sizeText(f.frameSpec.outer)}{f.frameSpec.madeToMeasure ? " · made to measure" : ""}{f.frameSpec.glazing !== "none" ? ` · ${f.frameSpec.glazing.replace("_", "-")}` : ""}</span>
-                                                  : !f.measured && <span className="block text-[10px] text-foreground/40">Size not checked</span>}
+                                                  ? <span className="block text-xs text-foreground/55 mt-0.5">Final size {sizeText(f.frameSpec.outer)}{f.frameSpec.madeToMeasure ? " · made to measure" : ""}{f.frameSpec.glazing !== "none" ? ` · ${f.frameSpec.glazing.replace("_", "-")}` : ""}</span>
+                                                  : !f.measured && <span className="block text-xs text-foreground/40">Size not checked</span>}
                                               </div>
                                               <div className="flex items-center gap-2 flex-shrink-0">
-                                                <span className="text-secondary font-display">{formatMoney(f.price)}</span>
-                                                {frameAddon?.shopItemId === f.id && <Check size={11} className="text-secondary" />}
+                                                <span className="text-secondary font-display text-base">{formatMoney(f.price)}</span>
+                                                {frameAddon?.shopItemId === f.id && <Check size={14} className="text-secondary" />}
                                               </div>
                                             </button>
                                           ))}
+                                          {availableFrames.length > shortFrames.length && (
+                                            <button onClick={() => setViewer3D({
+                                                imageUrl: item.imageUrl, title: item.title, artistName: item.artistName,
+                                                artMm: item.widthCm && item.heightCm ? { widthMm: item.widthCm * 10, heightMm: item.heightCm * 10, depthMm: 20 } : null,
+                                                frames: frameOptions, initialFrameId: frameAddon?.shopItemId ?? null,
+                                                onPick: (id) => selectFrame(availableFrames.find((a) => a.id === id) ?? null),
+                                              })}
+                                              className="w-full px-3 py-3 hover:bg-foreground/5 transition text-secondary text-sm font-display text-left">
+                                              See all {availableFrames.length} frames in 3D →
+                                            </button>
+                                          )}
                                           {(addonData?.frameIncluded || frameAddon) && (
                                             <button onClick={() => selectFrame(null)}
                                               className="w-full flex items-center px-3 py-2 hover:bg-foreground/5 transition text-foreground/40 text-[10px] uppercase tracking-widest">
@@ -497,7 +533,7 @@ export default function Cart() {
 
                 {selectedItems.length === 0 ? (
                   <p className="text-sm text-foreground/50 italic mb-6">
-                    Select artworks from your collection to place an order.
+                    Select artworks to place an order. Works without a price can be enquired about below.
                   </p>
                 ) : (
                   <div className="space-y-1.5 mb-4">
@@ -521,12 +557,28 @@ export default function Cart() {
                   </div>
                 )}
 
-                <CheckoutPanel
-                  sessionId={sessionId}
-                  items={buildOrderItems}
-                  disabled={selectedItems.length === 0}
-                  onPlaced={handleOrderPlaced}
-                />
+                {canOrder ? (
+                  <CheckoutPanel
+                    sessionId={sessionId}
+                    items={buildOrderItems}
+                    disabled={false}
+                    onPlaced={handleOrderPlaced}
+                  />
+                ) : unpricedSelected.length > 0 && (
+                  <p className="text-sm text-foreground/70 border border-secondary/40 bg-secondary/5 p-3 mb-2">
+                    {unpricedSelected.length === 1 ? `"${unpricedSelected[0]!.title}" has` : `${unpricedSelected.length} of the selected works have`} no listed price.
+                    Send us an enquiry and we'll give you the price{selectedItems.length > unpricedSelected.length ? ", or untick it to order the rest" : ""}.
+                  </p>
+                )}
+                <div className={canOrder ? "mt-6 pt-6 border-t border-border" : "mt-4"}>
+                  {canOrder && <p className="text-xs text-foreground/50 mb-3">Not ready to order? Ask us anything about your selection first.</p>}
+                  <EnquireButton label="Enquire Now"
+                    items={(selectedItems.length ? selectedItems : cart.items).map((i) => {
+                      const f = parseSelectedAddons(i.notes).find((a) => isFrame(a.type));
+                      return { artworkId: i.artworkId, title: i.title, artistName: i.artistName, imageUrl: i.imageUrl,
+                        frame: f ? { shopItemId: f.shopItemId, name: f.name, price: f.price } : null };
+                    })} />
+                </div>
               </div>
             </div>
           </div>
@@ -543,67 +595,35 @@ export default function Cart() {
           artMm={viewer3D?.artMm}
           spec={viewer3D?.spec}
           frameName={viewer3D?.frameName}
+          frames={viewer3D?.frames}
+          initialFrameId={viewer3D?.initialFrameId ?? null}
+          onConfirmFrame={viewer3D?.onPick}
         />
 
-        {/* ── Order History ──────────────────────────────────────────────────── */}
-        {(orders.length > 0 || ordersLoading) && (
-          <div id="order-summary" className="mt-20">
-            <div className="mb-8">
-              <p className="text-xs uppercase tracking-widest text-secondary mb-2">Your Purchase History</p>
-              <h2 className="font-display text-3xl text-primary">Orders</h2>
-              <div className="w-16 h-px bg-secondary mt-3" />
-            </div>
-            {ordersLoading ? (
-              <div className="flex justify-center py-12"><Loader2 className="animate-spin text-primary/40 w-8 h-8" /></div>
-            ) : (
-              <div className="space-y-6">
-                {orders.map((order) => {
-                  const meta = STATUS_META[order.status] ?? STATUS_META["pending_purchase"]!;
-                  return (
-                    <div key={order.id} className="bg-card border border-border p-6">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-border">
-                        <div>
-                          <p className="font-display text-lg text-primary">Order {fmtOrderRef(order.id)}</p>
-                          <p className="text-xs uppercase tracking-widest text-foreground/40 mt-0.5">{new Date(order.createdAt).toLocaleDateString("en-AE", { year: "numeric", month: "long", day: "numeric" })}</p>
-                        </div>
-                        <div className="flex items-center gap-4">
-                          <span className="font-display text-secondary text-lg">{formatMoney(order.totalAmount, { currency: order.currency })}</span>
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border uppercase tracking-widest ${meta.cls}`}>
-                            {meta.icon}{meta.label}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="space-y-3">
-                        {order.items.map((li) => (
-                          <div key={li.id} className="flex items-center gap-4">
-                            {li.imageUrl && (
-                              <div className="w-12 h-12 overflow-hidden bg-background flex-shrink-0">
-                                <img loading="lazy" decoding="async" src={li.imageUrl} alt={li.title} className="w-full h-full object-cover" />
-                              </div>
-                            )}
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm font-display text-primary truncate">{li.title}</p>
-                              <p className="text-xs text-foreground/50">{formatMoney(li.unitPrice, { currency: order.currency })} × {li.quantity}</p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                      <OrderPayActions order={order as any} onChange={() => void loadOrders()} />
-                      {order.status === "pending_purchase" && (
-                        <div className="mt-4 pt-4 border-t border-border bg-amber-50/50 -mx-6 -mb-6 px-6 py-4">
-                          <p className="text-xs text-amber-800 leading-relaxed">
-                            Awaiting payment — our team will contact you with payment details. Quote reference <strong>Order {fmtOrderRef(order.id)}</strong>.
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-
+        {/* Orders and enquiries live in My Portal → My Orders; the cart only links there. */}
+        <div className="mt-20 max-w-3xl mx-auto text-center border border-border bg-card p-8">
+          <h2 className="font-display text-2xl text-primary mb-3">Your orders &amp; enquiries</h2>
+          {user ? (
+            <>
+              <p className="text-sm text-foreground/60 mb-5">See the status of your orders, pay, and follow your enquiries in My Portal.</p>
+              <Link href="/collector?tab=orders"
+                className="inline-block px-8 py-3 border border-primary text-primary text-[10px] uppercase tracking-[0.25em] font-display hover:bg-primary hover:text-primary-foreground">
+                Go to My Orders
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-foreground/60 mb-5">
+                For your privacy, orders and enquiries are shown only after you sign in.
+                Anything you ordered or asked about on this browser appears in My Portal → My Orders once you sign in or create an account.
+              </p>
+              <Link href={`/sign-in?after=${encodeURIComponent("/collector?tab=orders")}`}
+                className="inline-block px-8 py-3 border border-primary text-primary text-[10px] uppercase tracking-[0.25em] font-display hover:bg-primary hover:text-primary-foreground">
+                Sign in
+              </Link>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

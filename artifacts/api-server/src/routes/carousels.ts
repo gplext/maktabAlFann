@@ -69,6 +69,14 @@ async function defaultIds(def: CarouselDef): Promise<number[]> {
   return ids;
 }
 
+/** The ids a carousel shows now (saved in Admin, or the default choice), in order. */
+export async function carouselIds(key: string): Promise<number[]> {
+  const def = carouselDef(key);
+  if (!def) return [];
+  const row = await savedRow(def.key);
+  return row && row.items.length > 0 ? row.items.slice(0, row.showCount) : await defaultIds(def);
+}
+
 /** Public: the images a carousel shows, in order. */
 router.get("/carousels/:key", async (req, res) => {
   const def = withDef(req, res);

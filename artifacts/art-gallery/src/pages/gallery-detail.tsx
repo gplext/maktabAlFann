@@ -51,7 +51,7 @@ export default function GalleryDetail() {
         {(() => {
           // Top paintings: the most valuable first (by price), then the rest; up to 12.
           const paintings = g.artworks
-            .filter((a) => a.artCategory === "Paintings" && a.imageUrl && !a.imageUrl.includes("placehold.co"))
+            .filter((a) => !a.isSold && a.artCategory === "Paintings" && a.imageUrl && !a.imageUrl.includes("placehold.co"))
             .sort((x, y) => (y.displayPrice ?? -1) - (x.displayPrice ?? -1) || x.id - y.id)
             .slice(0, 12)
             .map((a) => ({ id: a.id, title: a.title, artistName: a.artistName, imageUrl: a.imageUrl, artType: a.artStyle }));

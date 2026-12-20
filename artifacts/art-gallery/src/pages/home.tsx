@@ -217,10 +217,10 @@ export default function Home() {
         ) : stats ? (
           <div className="max-w-screen-xl mx-auto px-6 md:px-10 grid grid-cols-2 md:grid-cols-4 gap-y-10 gap-x-4">
             {[
-              { value: stats.availableArtworks ?? stats.totalArtworks, label: "Available" },
-              { value: stats.soldArtworks ?? 0,    label: "Sold" },
-              { value: stats.totalArtists,         label: "Artists" },
-              { value: stats.artTypes,             label: "Mediums" },
+              { value: stats.availableArtworks ?? stats.totalArtworks, label: "Available Art" },
+              { value: stats.soldArtworks ?? 0,                        label: "Sold Art" },
+              { value: stats.totalArtists,                             label: "Artists" },
+              { value: stats.artTypes,                                 label: "Mediums" },
             ].map(({ value, label }, i) => (
               <motion.div
                 key={label}

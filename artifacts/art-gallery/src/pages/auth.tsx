@@ -24,7 +24,7 @@ const SIGNUP_ROLES = [
 
 function Shell({ subtitle, children }: { subtitle: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-[80dvh] items-center justify-center bg-background px-4 py-16">
+    <div className="flex min-h-[80dvh] items-center justify-center bg-background px-4 pt-36 pb-16">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="font-display text-3xl text-primary tracking-widest mb-1">Maktaba Al-Fann</h1>
@@ -79,17 +79,22 @@ function goHome(setLocation: (p: string) => void, user: { id: string; role: stri
   setLocation(portalOf(after) || after === "/" ? myPortal(user) : after);
 }
 
+const LOGIN_ID_KEY = "maktaba_login_id";
+
 export function SignInPage() {
   const [, setLocation] = useLocation();
   const { refresh } = useAuth();
-  const [identifier, setIdentifier] = useState("");
+  // Remember me also keeps the email/phone on this browser, so it is filled in next time.
+  const [identifier, setIdentifier] = useState(() => { try { return localStorage.getItem(LOGIN_ID_KEY) ?? ""; } catch { return ""; } });
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(true);
   const { busy, error, run } = useSubmit();
 
   return (
     <Shell subtitle="Sign in with your email or phone number">
       <form className="space-y-4" onSubmit={(e) => run(e, async () => {
-        const res = await authFetch("login", { identifier, password });
+        const res = await authFetch("login", { identifier, password, remember });
+        try { if (remember) localStorage.setItem(LOGIN_ID_KEY, identifier.trim()); else localStorage.removeItem(LOGIN_ID_KEY); } catch { /* storage blocked */ }
         await refresh();
         goHome(setLocation, res.user);
       })}>
@@ -99,6 +104,10 @@ export function SignInPage() {
         <Field label="Password">
           <PasswordInput autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </Field>
+        <label className="flex items-center gap-2 text-sm text-foreground/70 cursor-pointer select-none">
+          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="w-4 h-4 accent-primary" />
+          Remember me
+        </label>
         <ErrorText error={error} />
         <SubmitButton busy={busy}>Sign in</SubmitButton>
       </form>

@@ -1,7 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Maximize2, X, ZoomIn, ZoomOut, LayoutGrid, Box } from "lucide-react";
+import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Maximize2, X, ZoomIn, ZoomOut, LayoutGrid, Box, Lock, MessageCircle, CreditCard, Loader2, ArrowLeft } from "lucide-react";
 import { useUser } from "@/lib/auth";
+import { useContact, whatsappLink } from "@/lib/contact";
+import { formatMoney } from "@/lib/money";
 import { computeSlots, type MoveInput, type MuseumArtwork, type Preset } from "@/components/museum/layout";
 
 /** Buyer portal: My Museum — walk through a museum where your purchased paintings hang. */
@@ -9,6 +11,16 @@ const MuseumScene = lazy(() => import("@/components/museum/MuseumScene"));
 
 type Museum = { code: string; name: string; description: string; preset: Preset };
 type Layout = { museumCode: string; wallColor: string | null; slots: Record<string, number> } | null;
+type Access = { active: boolean; price: number; card: boolean; pending: { orderId: number; ref: string; paymentStatus: string } | null };
+
+/** Back to the buyer portal (My Gallery), shown on every museum screen. */
+function BackToPortal({ className = "" }: { className?: string }) {
+  return (
+    <Link href="/collector" className={`inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-foreground/60 hover:text-primary transition-colors ${className}`}>
+      <ArrowLeft size={14} /> Back to My Gallery
+    </Link>
+  );
+}
 
 const btn = "px-3 py-1.5 text-[11px] uppercase tracking-widest border border-border hover:border-secondary hover:text-secondary transition disabled:opacity-40";
 
@@ -82,6 +94,7 @@ export default function MuseumPage() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [inspect, setInspect] = useState<MuseumArtwork | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const [access, setAccess] = useState<Access | null>(null);
   const move = useRef<MoveInput>({ forward: 0, turn: 0 });
   const reducedMotion = useMemo(() => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false, []);
 
@@ -90,8 +103,9 @@ export default function MuseumPage() {
     Promise.all([
       fetch("/api/museum/museums").then((r) => r.json()),
       fetch("/api/museum/me", { credentials: "include" }).then((r) => r.json()),
-    ]).then(([ms, me]: [Museum[], { artworks: MuseumArtwork[]; layout: Layout }]) => {
+    ]).then(([ms, me]: [Museum[], { artworks: MuseumArtwork[]; layout: Layout; access?: Access }]) => {
       setMuseums(ms);
+      setAccess(me.access ?? null);
       setArtworks(me.artworks ?? []);
       setSavedLayout(me.layout);
       const code = me.layout?.museumCode ?? ms[0]?.code ?? "";
@@ -142,21 +156,38 @@ export default function MuseumPage() {
   if (!loaded) return <p className="pt-36 p-24 text-center text-foreground/50">Opening your museum…</p>;
   if (artworks.length === 0) {
     return (
-      <div className="max-w-xl mx-auto px-4 pt-36 pb-24 text-center space-y-4">
-        <h1 className="font-display text-4xl text-primary">My Museum</h1>
-        <p className="text-foreground/60">Your museum opens once your first purchase is paid or delivered. Every piece you collect will hang here.</p>
-        <Link href="/art" className="inline-block px-6 py-3 border border-primary text-primary uppercase tracking-widest text-sm">Explore the collection</Link>
+      <div className="max-w-2xl mx-auto px-4 pt-32 pb-24 text-center">
+        <div className="text-left mb-8"><BackToPortal /></div>
+        <p className="text-[10px] uppercase tracking-[0.35em] text-secondary mb-3">Your private museum</p>
+        <h1 className="font-display text-4xl md:text-5xl text-primary mb-4">A Museum Made for Your Collection</h1>
+        <p className="inline-block mb-6 px-4 py-1.5 border border-secondary/50 bg-secondary/10 text-secondary text-[11px] uppercase tracking-[0.25em]">
+          Paid feature{access ? ` · ${formatMoney(access.price)} one-time` : ""}
+        </p>
+        <p className="text-foreground/70 leading-relaxed mb-4">
+          Imagine walking through your own gallery — a Mughal-inspired hall, a bright white cube or a candle-lit room —
+          with every painting you own hanging on its walls, ready to be viewed up close.
+        </p>
+        <p className="text-foreground/60 text-sm leading-relaxed mb-8">
+          Your walls are still empty. Once your first artwork purchase is paid, it takes its place here.
+          The 3D museum is a paid feature — unlock it{access ? ` for ${formatMoney(access.price)}, one time only,` : " with a one-time payment"} and it stays open on your account.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Link href="/art" className="inline-block px-6 py-3 bg-primary text-primary-foreground uppercase tracking-widest text-sm hover:bg-primary/90">Find your first painting</Link>
+          <Link href="/collector?tab=orders" className="inline-block px-6 py-3 border border-primary text-primary uppercase tracking-widest text-sm hover:bg-primary hover:text-primary-foreground">My orders</Link>
+        </div>
       </div>
     );
   }
+  if (access && !access.active) return <LockedMuseum artworks={artworks} access={access} onChange={setAccess} />;
 
   const preset = museum?.preset;
   const wallsLabel: Record<string, string> = { N: "North wall", E: "East wall", S: "South wall", W: "West wall" };
 
   return (
-    <div className="flex flex-col h-[100dvh] pt-16 min-h-[580px]">
+    <div className="flex flex-col h-[100dvh] pt-24 min-h-[580px]">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-border bg-background">
+        <BackToPortal className="mr-3 border border-border px-3 py-1.5 hover:border-primary" />
         <h1 className="font-display text-2xl text-primary mr-3">My Museum</h1>
         <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Choose a museum">
           {museums.map((m) => (
@@ -257,6 +288,95 @@ export default function MuseumPage() {
         </div>
       </div>
       {inspect && <Inspect art={inspect} onClose={() => setInspect(null)} />}
+    </div>
+  );
+}
+
+/** Not unlocked yet: a blurred preview of the buyer's paintings, the price, and ways to unlock. */
+function LockedMuseum({ artworks, access, onChange }: { artworks: MuseumArtwork[]; access: Access; onChange: (a: Access) => void }) {
+  const { data: contact } = useContact();
+  const [busy, setBusy] = useState<"card" | "request" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const price = formatMoney(access.price);
+  const post = async (path: string) => {
+    const res = await fetch(`/api/museum/access/${path}`, { method: "POST", credentials: "include" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error ?? "Something went wrong. Please try again.");
+    return data;
+  };
+  const payByCard = async () => {
+    setBusy("card"); setError(null);
+    try { const { url } = await post("pay"); window.location.href = url; } catch (e: any) { setError(e.message); setBusy(null); }
+  };
+  const request = async () => {
+    setBusy("request"); setError(null);
+    try { onChange(await post("request")); } catch (e: any) { setError(e.message); } finally { setBusy(null); }
+  };
+  const waText = access.pending
+    ? `Assalam o Alaikum, I'd like to unlock My Museum (3D). I'm paying ${price} for ${access.pending.ref}.`
+    : `Assalam o Alaikum, I'd like to unlock My Museum (3D) for ${price}.`;
+  const outline = "w-full py-3 border border-border text-[11px] uppercase tracking-[0.22em] font-display hover:border-primary hover:text-primary transition flex items-center justify-center gap-2 disabled:opacity-50";
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 pt-32 pb-24">
+      <div className="mb-6"><BackToPortal /></div>
+      <div className="text-center mb-10">
+        <p className="text-[10px] uppercase tracking-[0.35em] text-secondary mb-3">Premium feature</p>
+        <h1 className="font-display text-4xl md:text-5xl text-primary mb-3">My Museum (3D)</h1>
+        <p className="text-foreground/65 max-w-xl mx-auto">Walk through your own 3D museum — choose a hall, hang the paintings you've collected, and view each one up close.</p>
+      </div>
+      <div className="grid md:grid-cols-5 gap-8 items-stretch">
+        {/* Preview: the buyer's own paintings on a museum wall, blurred until unlocked */}
+        <div className="md:col-span-3 relative overflow-hidden border border-border min-h-[320px]"
+          style={{ background: "linear-gradient(180deg, #e8d9c0 0%, #e8d9c0 68%, #9c5a3c 68%, #7d4630 100%)" }}>
+          <div className="absolute inset-0 flex items-center justify-center gap-6 px-8 pb-16" style={{ filter: "blur(3px)" }}>
+            {artworks.slice(0, 3).map((a) => (
+              <div key={a.id} className="bg-[#3b2a1a] p-1.5 shadow-xl" style={{ width: `${Math.min(30, 90 / Math.min(3, artworks.length))}%` }}>
+                <img src={a.imageUrl} alt="" className="w-full aspect-[4/5] object-cover" />
+              </div>
+            ))}
+          </div>
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/25 text-white text-center p-6">
+            <Lock size={34} className="mb-3" />
+            <p className="font-display text-xl">Your paintings are waiting on the walls</p>
+            <p className="text-xs text-white/80 mt-1">{artworks.length} {artworks.length === 1 ? "painting" : "paintings"} ready to hang</p>
+          </div>
+        </div>
+
+        <div className="md:col-span-2 bg-card border border-border p-6 flex flex-col">
+          <p className="text-[10px] uppercase tracking-widest text-foreground/50">Unlock</p>
+          <p className="font-display text-4xl text-secondary my-2">{price}</p>
+          <p className="text-sm text-foreground/65 mb-5">One-time payment — your 3D museum stays open on this account.</p>
+
+          {access.pending ? (
+            <div className="text-sm border border-amber-300 bg-amber-50 text-amber-900 p-3 mb-4">
+              Waiting for payment of <strong>{price}</strong> for <strong>{access.pending.ref}</strong>.
+              Pay by bank transfer quoting that reference, or message us on WhatsApp. We unlock your museum as soon as the payment is confirmed.
+            </div>
+          ) : null}
+
+          <div className="space-y-3 mt-auto">
+            {access.card && (
+              <button type="button" onClick={payByCard} disabled={!!busy}
+                className="w-full py-3.5 bg-primary text-primary-foreground text-[11px] uppercase tracking-[0.22em] font-display hover:bg-primary/90 transition flex items-center justify-center gap-2 disabled:opacity-60">
+                {busy === "card" ? <Loader2 size={14} className="animate-spin" /> : <CreditCard size={15} />} Pay {price} by card
+              </button>
+            )}
+            {!access.pending && (
+              <button type="button" onClick={request} disabled={!!busy}
+                className={access.card ? outline : "w-full py-3.5 bg-primary text-primary-foreground text-[11px] uppercase tracking-[0.22em] font-display hover:bg-primary/90 transition flex items-center justify-center gap-2 disabled:opacity-60"}>
+                {busy === "request" && <Loader2 size={14} className="animate-spin" />} Request access (bank transfer)
+              </button>
+            )}
+            {contact?.whatsapp && (
+              <a href={whatsappLink(contact.whatsapp, waText)} target="_blank" rel="noopener noreferrer" className={outline}>
+                <MessageCircle size={14} /> Pay / ask on WhatsApp
+              </a>
+            )}
+            {error && <p className="text-xs text-red-700">{error}</p>}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

@@ -17,6 +17,7 @@
 //   --prune               also delete records this batch imported earlier that are no longer in the data
 //   --no-download         keep picture links pointing at the source website instead of copying the files
 //
+// Pictures given as "local:images/x.jpg" (a file inside the data folder) are copied the same way.
 // Pictures given as http(s) links are downloaded once into the local uploads folder
 // (UPLOAD_DIR, or <project>/uploads) — the same place the site's own uploads go — and served
 // from /api/storage/objects/uploads/<id>. Already-downloaded pictures are reused.
@@ -126,6 +127,22 @@ if (!flag("--no-download")) {
   if (remoteUrls.length) console.log(`Pictures: ${remoteUrls.length} to ${apply ? "download (or reuse)" : "download on --apply"} into ${UPLOADS}`);
   await Promise.all(Array.from({ length: 8 }, worker));
 }
+// Pictures shipped inside the data folder ("local:images/x.jpg"): copied into uploads, named by content.
+const localUrls = [...new Set([...data.artists.map((a) => a.photoUrl), ...data.galleries.map((g) => g.logoUrl), ...data.artworks.map((w) => w.imageUrl)].filter((u) => /^local:/.test(u ?? "")))];
+const MIME = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
+for (const u of localUrls) {
+  const src = path.resolve(dir, u.slice(6));
+  const buf = fs.readFileSync(src);
+  const id = idFor(`local:${createHash("sha1").update(buf).digest("hex")}`), file = path.join(UPLOADS, id);
+  pictureIds.set(u, `/api/storage/objects/uploads/${id}`);
+  if (!apply || fs.existsSync(file)) continue;
+  fs.mkdirSync(UPLOADS, { recursive: true });
+  fs.writeFileSync(file, buf);
+  // Already cropped by hand, so trimmed: true keeps the automatic border trim off.
+  fs.writeFileSync(`${file}.json`, JSON.stringify({ contentType: MIME[path.extname(src).toLowerCase()] ?? "image/jpeg", size: buf.length, uploadedAt: new Date().toISOString(), source: u, trimmed: true }));
+}
+if (localUrls.length) console.log(`Pictures: ${localUrls.length} from the data folder`);
+
 // Gallery photos often sit in a white or grey box (e.g. 800 x 600 for every work). Trim that
 // border so the picture's shape is the artwork's shape (cards, carousels and size checks rely on it).
 let sharp = null;
@@ -154,7 +171,7 @@ if (apply && !flag("--no-download")) {
   }
 }
 
-const picture = (u) => (!u ? "" : /^https?:\/\//.test(u) ? (flag("--no-download") ? u : pictureIds.get(u) ?? "") : u);
+const picture = (u) => (!u ? "" : /^local:/.test(u) ? pictureIds.get(u) ?? "" : /^https?:\/\//.test(u) ? (flag("--no-download") ? u : pictureIds.get(u) ?? "") : u);
 
 // Invented test values stay out of a real database unless --allow-made-up is given on purpose.
 const invented = Object.values(data).flat().filter((r) => r.madeUpFields?.length).length;

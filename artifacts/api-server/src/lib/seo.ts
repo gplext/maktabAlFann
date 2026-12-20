@@ -54,9 +54,9 @@ const STATIC_PAGES: Record<string, { title: string; description: string }> = {
       "Discover specialty works by Pakistani creators: sculpture and traditional handicraft, each with the story of its making.",
   },
   "/shop": {
-    title: "Frames, Hanging Supports & Art Supplies | Maktaba Al-Fann",
+    title: "Reproductions, AI Art & Services | Maktaba Al-Fann",
     description:
-      "Frames, hanging supports and art supplies chosen to fit and protect the artworks in the Maktaba Al-Fann collection.",
+      "Reproductions of Pakistani paintings, AI art prints, and our printing and framing services — from the Maktaba Al-Fann gallery shop.",
   },
   "/about": {
     title: "Our Story — Maktaba Al-Fann, Lahore",

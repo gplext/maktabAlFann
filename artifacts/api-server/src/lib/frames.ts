@@ -17,6 +17,8 @@ import { eq, inArray } from "drizzle-orm";
  *   opening = artwork + 2 × mount − 2 × lip      (the lip hides 5 mm of the artwork's edge)
  *   outer   = opening + 2 × frame width
  * Frames made before this (e.g. "Wide Frame", "Brown Croc Leather Frame") keep their own look.
+ * Photo frames (moulding material "photo", from seed/frames): the texture is a photo of the real frame alone,
+ * mitred, with an empty centre; the moulding takes 15% of each side. Shown as finish "photo".
  */
 
 export const FINISHES = {
@@ -43,9 +45,11 @@ export type MountKey = keyof typeof MOUNTS;
 
 const LIP_MM = 5;
 
-/** Which preset a saved frame matches ("custom" = an older frame with its own look, kept as it is). */
-export function finishOf(p: Pick<FrameProfile, "colourHex"> | null): FinishKey | "custom" {
+export type FrameFinish = FinishKey | "custom" | "photo";
+/** Which preset a saved frame matches ("custom" = an older frame with its own look; "photo" = drawn from a photo of a real frame). */
+export function finishOf(p: (Pick<FrameProfile, "colourHex"> & Partial<Pick<FrameProfile, "material" | "textureUrl">>) | null): FrameFinish {
   if (!p) return "custom";
+  if (p.material === "photo" && p.textureUrl) return "photo";
   const hit = (Object.keys(FINISHES) as FinishKey[]).find((k) => FINISHES[k].colourHex.toLowerCase() === p.colourHex.toLowerCase());
   return hit ?? "custom";
 }
@@ -73,7 +77,7 @@ export type FrameSpec = {
   glazing: string; backing: string;
   opening: { widthMm: number; heightMm: number } | null;
   outer: { widthMm: number; heightMm: number; depthMm: number } | null;
-  look: { finish: FinishKey | "custom"; colourHex: string; metalness: number; roughness: number; profileShape: string; textureUrl: string | null } | null;
+  look: { finish: FrameFinish; colourHex: string; metalness: number; roughness: number; profileShape: string; textureUrl: string | null } | null;
   price: number;
 };
 export type FrameEvaluation = { compatible: boolean; measured: boolean; reasons: string[]; spec: FrameSpec };

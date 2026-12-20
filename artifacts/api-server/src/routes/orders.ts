@@ -6,9 +6,10 @@ import { requirePermission, type StaffContext } from "../lib/permissions";
 import { parseIdentifier } from "./auth";
 import {
   ArtworkUnavailableError, applyTransition, assertArtworksAvailable, checkPaymentMethod, openWhatsappOrders, takeStock, recordCommissions,
-  newWhatsappRef, startCardPayment, startOrderScheduler, stripeEnabled, transitionProblem,
+  newWhatsappRef, startCardPayment, startOrderScheduler, cardEnabled, cardProvider, markPaymentPaid, transitionProblem,
   whatsappLink, type OrderStatus,
 } from "../lib/orders";
+import { finishUblPayment, ublRedirectPage } from "../lib/ubl";
 import { eq, desc, and, isNull, inArray } from "drizzle-orm";
 import { getUserId } from "../lib/auth";
 import {
@@ -43,6 +44,7 @@ router.param("id", (req, res, next, value) => {
 startOrderScheduler();
 
 const orderLimit = rateLimit({ name: "orders-create", limit: 20, windowMs: 60 * 60_000 });
+const ublReturnLimit = rateLimit({ name: "ubl-return", limit: 60, windowMs: 60 * 60_000 });
 
 /**
  * Original artworks are unique — an order line for one can only ever be a
@@ -60,7 +62,7 @@ const MAX_ARTWORK_QUANTITY = 1;
  */
 /** Which checkout options are switched on (keys present in .env), so the cart can hide the rest. */
 router.get("/orders/checkout-options", (_req, res) => {
-  res.json({ card: stripeEnabled(), whatsapp: Boolean(whatsappLink("")) });
+  res.json({ card: cardEnabled(), cardProvider: cardProvider(), whatsapp: Boolean(whatsappLink("")) });
 });
 
 router.post("/orders", orderLimit, async (req, res) => {
@@ -99,7 +101,7 @@ router.post("/orders", orderLimit, async (req, res) => {
   if (region === "international" && channel === "web" && (!parsed.data.shippingAddress?.trim() || !parsed.data.shippingCountry?.trim())) {
     return res.status(400).json({ error: "Enter your full delivery address and country." });
   }
-  if (region === "international" && channel === "web" && !stripeEnabled()) {
+  if (region === "international" && channel === "web" && !cardEnabled()) {
     return res.status(503).json({ error: "Card payments are not available yet. Please order through WhatsApp." });
   }
 
@@ -336,19 +338,14 @@ router.get("/orders", async (req, res) => {
       .where(and(eq(ordersTable.sessionId, sessionId), isNull(ordersTable.userId)));
   }
 
-  const orders = userId
-    ? await db
-        .select()
-        .from(ordersTable)
-        .where(eq(ordersTable.userId, userId))
-        .orderBy(desc(ordersTable.createdAt))
-    // Guest: only unclaimed orders, so orders already claimed by an account
-    // never leak through on a shared browser.
-    : await db
-        .select()
-        .from(ordersTable)
-        .where(and(eq(ordersTable.sessionId, sessionId!), isNull(ordersTable.userId)))
-        .orderBy(desc(ordersTable.createdAt));
+  // Orders are shown only to a signed-in buyer. A guest's orders (e.g. WhatsApp orders) stay
+  // in the system and move to their account when they sign in on the same browser (above).
+  if (!userId) return res.json([]);
+  const orders = await db
+    .select()
+    .from(ordersTable)
+    .where(eq(ordersTable.userId, userId))
+    .orderBy(desc(ordersTable.createdAt));
 
   return res.json(await attachLineItems(orders));
 });
@@ -372,15 +369,44 @@ router.post("/orders/:id/pay", orderLimit, async (req, res) => {
   if (order.region === "local" && order.status !== "delivered") {
     return res.status(409).json({ error: "Card payment opens once your order is delivered." });
   }
-  if (!stripeEnabled()) return res.status(503).json({ error: "Card payments are not available yet." });
+  if (!cardEnabled()) return res.status(503).json({ error: "Card payments are not available yet." });
   try {
-    const url = await startCardPayment(order, `${req.protocol}://${req.get("host")}`);
+    const origin = (process.env.SITE_URL ?? "").replace(/\/$/, "") || `${req.protocol}://${req.get("host")}`;
+    const url = await startCardPayment(order, origin);
     return res.json({ url });
   } catch (err: any) {
-    req.log?.error({ err, orderId: order.id }, "Stripe checkout failed");
+    req.log?.error({ err, orderId: order.id }, "Card checkout failed");
     return res.status(502).json({ error: "Could not start card payment. Please try again." });
   }
 });
+
+/* ── UBL card gateway ───────────────────────────────────────────────────────
+ * /go     – auto-submits the TransactionID to UBL's card page (UBL requires a POST).
+ * /return – UBL sends the buyer back here (POST, sometimes GET). The result is never
+ *           taken from the request: we ask UBL (Finalization) and record what it says.
+ */
+router.get("/payments/ubl/go", (req, res) => {
+  const page = ublRedirectPage(String(req.query.t ?? ""), String(req.query.p ?? ""));
+  if (!page) return res.status(400).send("Invalid payment link.");
+  res.setHeader("Cache-Control", "no-store");
+  return res.type("html").send(page);
+});
+
+const ublReturn = async (req: any, res: any) => {
+  const transactionId = String(req.body?.TransactionID ?? req.query?.TransactionID ?? "").trim();
+  if (!/^[A-Za-z0-9-]{1,64}$/.test(transactionId)) return res.redirect(303, "/collector?payment=failed");
+  try {
+    const r = await finishUblPayment(transactionId, (paymentId, orderId) => markPaymentPaid(paymentId, orderId, "ubl"));
+    if (r.outcome === "paid") return res.redirect(303, `/collector?paid=${r.orderId}`);
+    if (r.outcome === "pending") return res.redirect(303, `/collector?payment=pending&order=${r.orderId}`);
+    return res.redirect(303, `/collector?payment=failed${r.orderId ? `&order=${r.orderId}` : ""}`);
+  } catch (err) {
+    req.log?.error({ err, transactionId }, "UBL finalization failed");
+    return res.redirect(303, "/collector?payment=pending");
+  }
+};
+router.post("/payments/ubl/return", ublReturnLimit, ublReturn);
+router.get("/payments/ubl/return", ublReturnLimit, ublReturn);
 
 router.post("/orders/:id/confirm-delivery", async (req, res) => {
   const order = await ownOrder(req, Number(req.params.id));

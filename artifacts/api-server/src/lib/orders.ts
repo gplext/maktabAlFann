@@ -6,13 +6,14 @@ import {
 import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { createTask } from "./tasks";
 import { logger } from "./logger";
+import { ublEnabled, startUblPayment } from "./ubl";
 
 /**
  * Checkout rules in one place.
  *
  *  Local buyers:   cash on delivery (or bank transfer); card is offered only
  *                  after the order is delivered.
- *  International:  card (Stripe) before shipping.
+ *  International:  card (UBL gateway, or Stripe if configured) before shipping.
  *  Both:           signed-in web checkout, or WhatsApp (order is created with a
  *                  reference and finished in the chat by staff).
  */
@@ -201,8 +202,29 @@ export function whatsappLink(text: string): string | null {
   return number ? `https://wa.me/${number}?text=${encodeURIComponent(text)}` : null;
 }
 
-// ── Stripe (REST, no SDK) ────────────────────────────────────────────────────
+// ── Card payments ────────────────────────────────────────────────────────────
 export const stripeEnabled = () => Boolean(process.env.STRIPE_SECRET_KEY);
+/** Card checkout is offered when a card gateway is configured (UBL first, then Stripe). */
+export const cardEnabled = () => ublEnabled() || stripeEnabled();
+export const cardProvider = (): "ubl" | "stripe" | null => (ublEnabled() ? "ubl" : stripeEnabled() ? "stripe" : null);
+
+/** Starts a card payment with the configured gateway; returns the URL to send the buyer to. */
+export async function startCardPayment(order: Order, origin: string): Promise<string> {
+  if (ublEnabled()) return startUblPayment(order, origin);
+  return startStripePayment(order, origin);
+}
+
+/** Records a confirmed card payment: payment + order paid, commissions, delivered → completed. */
+export async function markPaymentPaid(paymentId: number, orderId: number, actor: string) {
+  const now = new Date();
+  await db.update(paymentsTable).set({ status: "paid", paidAt: now }).where(eq(paymentsTable.id, paymentId));
+  const [order] = await db.update(ordersTable).set({ paymentStatus: "paid", paidAt: now, updatedAt: now })
+    .where(eq(ordersTable.id, orderId)).returning();
+  await recordCommissions(orderId);
+  if (order?.status === "delivered") await applyTransition(order, "completed", actor);
+}
+
+// ── Stripe (REST, no SDK) ────────────────────────────────────────────────────
 
 async function stripePost(path: string, params: Record<string, string>, idempotencyKey: string) {
   const res = await fetch(`https://api.stripe.com/v1/${path}`, {
@@ -220,7 +242,7 @@ async function stripePost(path: string, params: Record<string, string>, idempote
 }
 
 /** Creates a Stripe Checkout session for the order's server-side total. */
-export async function startCardPayment(order: Order, origin: string): Promise<string> {
+async function startStripePayment(order: Order, origin: string): Promise<string> {
   const amountMinor = Math.round(Number(order.totalAmount) * 100);
   const currency = order.currency.toLowerCase();
   const window10m = Math.floor(Date.now() / 600_000);
@@ -280,12 +302,7 @@ export async function handleStripeEvent(event: any) {
       await db.update(paymentsTable).set({ status: "failed" }).where(eq(paymentsTable.id, payment.id));
       return;
     }
-    const now = new Date();
-    await db.update(paymentsTable).set({ status: "paid", paidAt: now }).where(eq(paymentsTable.id, payment.id));
-    const [order] = await db.update(ordersTable).set({ paymentStatus: "paid", paidAt: now, updatedAt: now })
-      .where(eq(ordersTable.id, payment.orderId)).returning();
-    await recordCommissions(payment.orderId);
-    if (order?.status === "delivered") await applyTransition(order, "completed", "stripe");
+    await markPaymentPaid(payment.id, payment.orderId, "stripe");
     logger.info({ orderId: payment.orderId }, "Card payment received");
   } else if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
     await db.update(paymentsTable).set({ status: event.type.endsWith("expired") ? "expired" : "failed" }).where(eq(paymentsTable.id, payment.id));

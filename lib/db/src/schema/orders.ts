@@ -75,8 +75,8 @@ export const orderLineItemsTable = pgTable("order_line_items", {
 export const paymentsTable = pgTable("payments", {
   id: serial("id").primaryKey(),
   orderId: integer("order_id").notNull().references(() => ordersTable.id, { onDelete: "cascade" }),
-  provider: text("provider").notNull(),             // stripe | cod | bank_transfer
-  providerRef: text("provider_ref").unique(),       // Stripe Checkout session id
+  provider: text("provider").notNull(),             // ubl | stripe | cod | bank_transfer
+  providerRef: text("provider_ref").unique(),       // UBL TransactionID / Stripe Checkout session id
   amount: money("amount").notNull(),
   currency: char("currency", { length: 3 }).notNull().default(BASE_CURRENCY),
   status: text("status").notNull().default("pending"), // pending | paid | expired | failed | refunded

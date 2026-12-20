@@ -7,6 +7,7 @@ import * as THREE from "three";
  * Drag to look, WASD/arrows to walk, click a painting to walk up to it.
  */
 import { EYE, computeSlots, type MoveInput, type MuseumArtwork, type Preset, type Slot } from "./layout";
+import { FramedPainting, framedSize } from "../three/framed-painting";
 
 /** Real size in metres from cm, else from the image's aspect ratio; kept hangable. */
 function paintingSize(art: MuseumArtwork, aspect: number): [number, number] {
@@ -52,15 +53,24 @@ function Painting({ art, slot, light, selected, onSelect }: {
   useEffect(() => () => { tex?.dispose(); }, [tex]);
 
   const [w, h] = paintingSize(art, aspect);
+  // Bought with a frame: hang it in that frame, scaled like the painting itself.
+  const spec = art.frameSpec?.look && art.frameSpec.artwork && art.frameSpec.opening ? art.frameSpec : null;
+  const k = spec ? w / (spec.artwork!.widthMm / 1000) : 1;
+  const [fw, fh] = spec ? framedSize(spec.artwork!, spec).map((v) => v * k) as [number, number, number] : [w + 0.14, h + 0.14, 0];
   const frameColor = light === "night" || light === "warm" ? "#8a6a35" : "#2f2219";
   const click = (e: ThreeEvent<MouseEvent>) => {
     if (e.delta > 6) return; // was a drag, not a click
     e.stopPropagation();
-    onSelect(Math.max(w, h));
+    onSelect(Math.max(fw, fh));
   };
 
   return (
     <group position={slot.position} rotation-y={slot.rotationY}>
+      {spec ? (
+        <group scale={k} onClick={click}>
+          <FramedPainting imageUrl={art.imageUrl} art={spec.artwork!} spec={spec} />
+        </group>
+      ) : (<>
       <mesh position={[0, 0, -0.012]} onClick={click}>
         <boxGeometry args={[w + 0.14, h + 0.14, 0.05]} />
         <meshStandardMaterial color={selected ? "#b5532d" : frameColor} roughness={0.55} metalness={light === "night" ? 0.4 : 0.1} />
@@ -74,8 +84,11 @@ function Painting({ art, slot, light, selected, onSelect }: {
           ? <meshStandardMaterial key="art" map={tex} roughness={0.85} />
           : <meshStandardMaterial key="placeholder" color="#d8d2c6" />}
       </mesh>
+      </>)}
+      {/* selected: a thin accent bar under the frame */}
+      {spec && selected && <mesh position={[0, -fh / 2 - 0.04, 0.01]}><planeGeometry args={[fw, 0.015]} /><meshStandardMaterial color="#b5532d" /></mesh>}
       {/* small wall label */}
-      <mesh position={[w / 2 + 0.25, -h / 2 + 0.06, 0.01]}>
+      <mesh position={[fw / 2 + 0.18, -h / 2 + 0.06, 0.01]}>
         <planeGeometry args={[0.22, 0.1]} />
         <meshStandardMaterial color={light === "night" ? "#3a3842" : "#ffffff"} />
       </mesh>

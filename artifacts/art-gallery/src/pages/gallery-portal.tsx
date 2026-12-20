@@ -585,7 +585,7 @@ export default function GalleryPortal({ onSwitchMode, hasArtistProfile }: Galler
   return (
     <div className="flex min-h-screen bg-background">
       {/* ─── Sidebar ─── */}
-      <aside className="w-56 fixed top-16 bottom-0 left-0 z-40 bg-card border-r border-border flex flex-col">
+      <aside className="w-56 fixed top-[108px] bottom-0 left-0 z-40 bg-card border-r border-border flex flex-col">
         <div className="p-5 border-b border-border">
           {gallery.logoUrl ? (
             <img loading="lazy" decoding="async" src={gallery.logoUrl} alt={gallery.name} className="w-14 h-14 object-cover border border-border mb-3" />
@@ -634,7 +634,7 @@ export default function GalleryPortal({ onSwitchMode, hasArtistProfile }: Galler
       </aside>
 
       {/* ─── Main ─── */}
-      <main className="ml-56 flex-1 pt-24 pb-20 px-8 md:px-12">
+      <main className="ml-56 flex-1 pt-36 pb-20 px-8 md:px-12">
 
         {/* ── Profile Tab ── */}
         {tab === "profile" && (

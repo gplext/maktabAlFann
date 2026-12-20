@@ -54,11 +54,11 @@ function woodGrain(base: string, dark: string, seed: number) {
   return t;
 }
 
-type Finish = "gold" | "black" | "white" | "walnut" | "natural" | "silver" | "custom";
+type Finish = "gold" | "black" | "white" | "walnut" | "natural" | "silver" | "custom" | "photo";
 const WOOD: Partial<Record<Finish, [string, string, number]>> = { walnut: ["#5E3B22", "#2E1A0C", 3], natural: ["#C79C66", "#8A6337", 11] };
 
 /** Material for the moulding. Texture coordinates run along each side (metres), so wood grain follows the bars. */
-function useFrameMaterial(look: NonNullable<FrameSpec3D["look"]>, customTexture: THREE.Texture | null) {
+function useFrameMaterial(look: NonNullable<FrameSpec3D["look"]>, customTexture: THREE.Texture | null, face = 0.04) {
   return useMemo(() => {
     const finish = (look.finish ?? "custom") as Finish;
     const mk = (p: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysicalMaterial(p);
@@ -74,16 +74,25 @@ function useFrameMaterial(look: NonNullable<FrameSpec3D["look"]>, customTexture:
         m = mk({ map: woodGrain(base, dark, seed), metalness: 0, roughness: finish === "walnut" ? 0.48 : 0.6, clearcoat: finish === "walnut" ? 0.2 : 0, clearcoatRoughness: 0.5 });
         break;
       }
+      // A photo of the real moulding (already lit): little shine of its own.
+      case "photo": m = mk({ color: customTexture ? "#ffffff" : look.colourHex, map: customTexture ?? null, metalness: 0.1, roughness: 0.55 }); break;
       default: m = mk({ color: customTexture ? "#ffffff" : look.colourHex, map: customTexture ?? null, metalness: look.metalness, roughness: Math.max(0.3, look.roughness) });
     }
-    if (m.map) {
+    if (m.map && finish === "photo") {
+      // The strip runs along each bar (mirrored where it repeats) and spans the whole profile across.
+      const t = m.map.clone(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      t.wrapS = THREE.MirroredRepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping;
+      const img = t.image as { width: number; height: number } | undefined;
+      const stripLen = face * (img?.width && img?.height ? img.width / img.height : 5);
+      t.repeat.set(1 / stripLen, 1); t.needsUpdate = true; m.map = t;
+    } else if (m.map) {
       const wood = finish === "walnut" || finish === "natural";
       const t = m.map.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
       // Wood grain: one tile per 60 cm along the bar, 8 cm across; a material photo (e.g. croc leather) every 15 cm.
       t.repeat.set(wood ? 1 / 0.6 : 1 / 0.15, wood ? 1 / 0.08 : 1 / 0.15); t.needsUpdate = true; m.map = t;
     }
     return m;
-  }, [look.finish, look.colourHex, look.metalness, look.roughness, customTexture]);
+  }, [look.finish, look.colourHex, look.metalness, look.roughness, customTexture, face]);
 }
 
 // ── Moulding geometry ────────────────────────────────────────────────────────
@@ -127,13 +136,17 @@ function profile(shape: string, b: number, D: number): P[][] {
  * Sweeps the cross-section along the four sides; each side ends in a 45° mitre so the corners meet exactly,
  * like a real cut-and-joined frame. Smooth normals inside each chain keep reflections gliding, not striping.
  */
-function mouldingGeometry(w: number, h: number, b: number, D: number, shape: string) {
+function mouldingGeometry(w: number, h: number, b: number, D: number, shape: string, normV = false) {
   const X = w / 2, Y = h / 2;
   const sides: { a: P; bpt: P; n: P }[] = [
     { a: [-X, Y], bpt: [X, Y], n: [0, -1] }, { a: [X, Y], bpt: [X, -Y], n: [-1, 0] },
     { a: [X, -Y], bpt: [-X, -Y], n: [0, 1] }, { a: [-X, -Y], bpt: [-X, Y], n: [1, 0] },
   ];
   const chains = profile(shape, b, D);
+  // Total length of the cross-section (photo strips stretch across it: outer edge = top of the photo).
+  let total = 0;
+  for (const c of chains) for (let i = 1; i < c.length; i++) total += Math.hypot(c[i]![0] - c[i - 1]![0], c[i]![1] - c[i - 1]![1]);
+  const vOf = (arc: number) => (normV && total > 0 ? 1 - arc / total : arc);
   const pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [];
   for (const { a, bpt, n } of sides) {
     const len = Math.hypot(bpt[0] - a[0], bpt[1] - a[1]);
@@ -153,7 +166,7 @@ function mouldingGeometry(w: number, h: number, b: number, D: number, shape: str
         const s1: P = [bpt[0] + n[0] * u - t[0] * u, bpt[1] + n[1] * u - t[1] * u];
         pos.push(s0[0], s0[1], z, s1[0], s1[1], z);
         nor.push(nx, ny, nz, nx, ny, nz);
-        uv.push(u, arcLen, len - u, arcLen);
+        uv.push(u, vOf(arcLen), len - u, vOf(arcLen));
       });
       for (let i = 0; i < chain.length - 1; i++) {
         const p0 = base + i * 2, p1 = p0 + 1, q0 = p0 + 2, q1 = p0 + 3;
@@ -233,10 +246,26 @@ function CustomTexture({ url, children }: { url: string; children: (t: THREE.Tex
   return <>{children(t)}</>;
 }
 
+/** Photo frames: a straight piece of the moulding, cut from the top side of the frame photo (15% band, corners left out). */
+function PhotoStrip({ url, children }: { url: string; children: (t: THREE.Texture) => ReactNode }) {
+  const t = useLoader(THREE.TextureLoader, url);
+  const strip = useMemo(() => {
+    const img = t.image as HTMLImageElement;
+    const W = img.width, H = img.height, sx = Math.round(W * 0.15), sh = Math.max(1, Math.round(H * 0.15));
+    const c = document.createElement("canvas"); c.width = W - 2 * sx; c.height = sh;
+    c.getContext("2d")!.drawImage(img, sx, 0, c.width, sh, 0, 0, c.width, sh);
+    const ct = new THREE.CanvasTexture(c); ct.colorSpace = THREE.SRGBColorSpace;
+    return ct;
+  }, [t]);
+  useEffect(() => () => strip.dispose(), [strip]);
+  return <>{children(strip)}</>;
+}
+
 function Moulding({ spec, outerW, outerH, face, D, customTexture }: { spec: FrameSpec3D; outerW: number; outerH: number; face: number; D: number; customTexture: THREE.Texture | null }) {
   const look = spec.look!;
-  const material = useFrameMaterial(look, customTexture);
-  const geometry = useMemo(() => mouldingGeometry(outerW, outerH, face, D, look.profileShape), [outerW, outerH, face, D, look.profileShape]);
+  const photo = look.finish === "photo" && !!customTexture;
+  const material = useFrameMaterial(look, customTexture, face);
+  const geometry = useMemo(() => mouldingGeometry(outerW, outerH, face, D, look.profileShape, photo), [outerW, outerH, face, D, look.profileShape, photo]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   // Casts the frame's shadow on the wall; doesn't receive shadows (that caused flickering stripes on the bars).
   return <mesh geometry={geometry} material={material} castShadow />;
@@ -272,7 +301,11 @@ export function FramedPainting({ imageUrl, art, spec }: { imageUrl: string; art:
 
   return (
     <group>
-      {look.textureUrl && look.finish === "custom" ? (
+      {look.textureUrl && look.finish === "photo" ? (
+        <Safe fallback={moulding(null)}>
+          <Suspense fallback={moulding(null)}><PhotoStrip url={look.textureUrl}>{(t) => moulding(t)}</PhotoStrip></Suspense>
+        </Safe>
+      ) : look.textureUrl && look.finish === "custom" ? (
         <Safe fallback={moulding(null)}>
           <Suspense fallback={moulding(null)}><CustomTexture url={look.textureUrl}>{(t) => moulding(t)}</CustomTexture></Suspense>
         </Safe>

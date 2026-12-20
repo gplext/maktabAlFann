@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, and, gte, lte, ilike, sql, type SQL } from "drizzle-orm";
+import { eq, and, asc, gte, lte, ilike, sql, type SQL } from "drizzle-orm";
 import {
   db,
   artistsTable,
@@ -190,7 +190,8 @@ router.get("/artists/:id", async (req, res): Promise<void> => {
     .innerJoin(artCategoriesTable, eq(artworksTable.artCategoryId, artCategoriesTable.id))
     .leftJoin(artStylesTable, eq(artworksTable.artStyleId, artStylesTable.id))
     .leftJoin(sizesTable, eq(artworksTable.sizeId, sizesTable.id))
-    .where(and(eq(artworksTable.artistId, params.data.id), eq(artworksTable.status, "approved"), ON_SHOW));
+    .where(and(eq(artworksTable.artistId, params.data.id), eq(artworksTable.status, "approved"), ON_SHOW))
+    .orderBy(asc(artworksTable.isSold), asc(artworksTable.id)); // sold showcase pieces last
 
   // How many of the artist's works are available and how many have sold (all of them, shown or not).
   const [counts] = await db

@@ -1,3 +1,4 @@
+import type { FrameSpec3D } from "../three/framed-painting";
 /** Museum layout maths shared by the page and the 3D scene (no three.js here, so the page stays light). */
 export type Preset = {
   width: number; depth: number; height: number;
@@ -7,6 +8,8 @@ export type Preset = {
 export type MuseumArtwork = {
   id: number; title: string; imageUrl: string; artistName: string; year: number | null;
   medium: string; dimensions: string; widthCm: number | null; heightCm: number | null;
+  /** The frame bought with the artwork (frozen at order time), if any: the museum hangs it framed. */
+  frameSpec?: FrameSpec3D | null;
 };
 export type Slot = { id: string; position: [number, number, number]; rotationY: number };
 export type MoveInput = { forward: number; turn: number };

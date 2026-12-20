@@ -117,7 +117,10 @@ for (const [entity, ent] of Object.entries(ENTITIES)) {
         const hit = f.values.find((x) => x.toLowerCase() === String(v).toLowerCase());
         add("ERROR", entity, r, f.name, `"${v}" is not allowed. Use one of: ${f.values.join(", ")}${hit ? ` (did you mean "${hit}"?)` : ""}`);
       }
-      if (f.type === "url") {
+      if (f.type === "url" && /^local:/.test(v)) {
+        // A picture shipped with the data: "local:images/x.jpg", relative to the data folder.
+        if (!fs.existsSync(path.resolve(dir, v.slice(6)))) add("ERROR", entity, r, f.name, `"${v}": file not found in the data folder`);
+      } else if (f.type === "url") {
         try { const u = new URL(v); if (!/^https?:$/.test(u.protocol)) throw 0; }
         catch { add("ERROR", entity, r, f.name, `"${v}" is not a valid http(s) link`); }
       }

@@ -8,7 +8,7 @@ import { authFetch, useAuth } from "@/lib/auth";
  * 3) details + payment. Prices are never sent — the server totals the order.
  *
  *  Local:          cash on delivery or bank transfer; card after delivery.
- *  International:  card (Stripe) before shipping, or WhatsApp.
+ *  International:  card (UBL secure payment page) before shipping, or WhatsApp.
  */
 type OrderItem = { artworkId?: number | null; shopItemId?: number | null; quantity: number; forArtworkId?: number };
 export type PlacedOrder = { id: number; totalAmount: number; whatsappRef?: string | null; whatsappUrl?: string | null };
@@ -49,7 +49,7 @@ export function CheckoutPanel({ sessionId, items, disabled, onPlaced }: {
   const [f, setF] = useState({ name: user?.fullName ?? "", identifier: "", password: "", phone: user?.phone ?? "", address: "", city: "", country: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(() => { const n = carriedNotice; carriedNotice = null; return n; });
-  // Card (Stripe) and WhatsApp only work once their keys are in .env.
+  // Card (UBL or Stripe) and WhatsApp only work once their keys are in .env.
   const [options, setOptions] = useState<{ card: boolean; whatsapp: boolean }>({ card: true, whatsapp: true });
   useEffect(() => {
     fetch("/api/orders/checkout-options").then((r) => (r.ok ? r.json() : null)).then((o) => o && setOptions(o)).catch(() => undefined);
@@ -185,7 +185,7 @@ export function CheckoutPanel({ sessionId, items, disabled, onPlaced }: {
               {options.whatsapp ? " Please choose “Buy on WhatsApp” instead." : " Please contact us to order."}
             </p>
           ) : (
-            <p className="text-xs text-foreground/60 border border-border p-3">You'll pay securely by card (Stripe) on the next screen. Import duties in your country may apply.</p>
+            <p className="text-xs text-foreground/60 border border-border p-3">You'll pay securely by Visa or Mastercard on the bank's payment page (UBL) on the next screen. Import duties in your country may apply.</p>
           ))}
           {path === "whatsapp" && (
             <p className="text-xs text-foreground/60 border border-border p-3">We'll reserve the artwork and open WhatsApp with your order reference. Our team confirms delivery and payment ({region === "local" ? "cash on delivery" : "card link"}) in the chat. Unconfirmed WhatsApp orders are released after 48 hours.</p>

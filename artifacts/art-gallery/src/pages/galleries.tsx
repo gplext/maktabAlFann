@@ -4,10 +4,11 @@ import { Link } from "wouter";
 import { Loader2, MapPin, ExternalLink, Search, X } from "lucide-react";
 import { usePageMeta, SITE_NAME } from "@/lib/seo";
 import { formatMoney } from "@/lib/money";
+import { SoldTag } from "@/components/sold-tag";
 
 export type GalleryArtwork = {
   id: number; title: string; imageUrl: string; year: number; theme: string;
-  artistName: string; artCategory: string; artStyle: string | null; displayPrice: number | null;
+  artistName: string; artCategory: string; artStyle: string | null; displayPrice: number | null; isSold?: boolean;
 };
 export type Gallery = {
   id: number; slug: string; name: string; description: string; city: string; country: string;
@@ -18,7 +19,8 @@ export type Gallery = {
 export function GalleryArtworkCard({ a }: { a: GalleryArtwork }) {
   return (
     <Link href={`/art/${a.id}`} className="block group">
-      <div className="aspect-[3/4] overflow-hidden bg-card border border-border">
+      <div className="relative aspect-[3/4] overflow-hidden bg-card border border-border">
+        {a.isSold && <SoldTag />}
         <img src={a.imageUrl} alt={a.title} loading="lazy" decoding="async"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
       </div>
@@ -26,7 +28,8 @@ export function GalleryArtworkCard({ a }: { a: GalleryArtwork }) {
         <h3 className="text-sm font-display text-foreground group-hover:text-primary transition-colors line-clamp-1">{a.title}</h3>
         <p className="text-xs text-foreground/60 italic line-clamp-1">{a.artistName}{a.year ? ` · ${a.year}` : ""}</p>
         <p className="text-[11px] text-secondary uppercase tracking-wide line-clamp-1">{a.artStyle ?? a.artCategory}</p>
-        {a.displayPrice != null && <p className="text-xs text-foreground/80 mt-0.5">{formatMoney(a.displayPrice)}</p>}
+        {a.isSold ? <p className="text-[11px] text-primary uppercase tracking-widest mt-0.5">Sold</p>
+          : a.displayPrice != null && <p className="text-xs text-foreground/80 mt-0.5">{formatMoney(a.displayPrice)}</p>}
       </div>
     </Link>
   );

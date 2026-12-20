@@ -674,7 +674,7 @@ export default function ArtistPortal() {
         ) : (
           <div className="flex min-h-screen bg-background">
             {/* ─── Sidebar ─── */}
-            <aside className="w-56 fixed top-16 bottom-0 left-0 z-40 bg-card border-r border-border flex flex-col">
+            <aside className="w-56 fixed top-[108px] bottom-0 left-0 z-40 bg-card border-r border-border flex flex-col">
               <div className="p-5 border-b border-border">
                 {profile ? (
                   <>
@@ -733,7 +733,7 @@ export default function ArtistPortal() {
             </aside>
 
             {/* ─── Main ─── */}
-            <main className="ml-56 flex-1 pt-24 pb-20 px-8 md:px-12">
+            <main className="ml-56 flex-1 pt-36 pb-20 px-8 md:px-12">
 
               {/* Under-review banner for flagged artists */}
               {profile && profile.isVerified === "flagged" && (

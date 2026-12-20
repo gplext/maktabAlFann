@@ -1,6 +1,6 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { eq, asc, sql } from "drizzle-orm";
-import { onShowRaw } from "../lib/on-show";
+import { availableRaw } from "../lib/on-show";
 import {
   db, frameProfilesTable, surfaceFinishesTable, shopItemsTable, artworksTable, toMoney,
   type FrameProfile, type ShopItem,
@@ -8,7 +8,7 @@ import {
 import { requireAdminSession } from "./admin-auth";
 import {
   framesForArtworks, isFrameType, finishOf, widthOf, mountOf, profileFor,
-  FINISHES, WIDTHS, MOUNTS, type FinishKey, type WidthKey, type MountKey,
+  FINISHES, WIDTHS, MOUNTS, type FinishKey, type WidthKey, type MountKey, type FrameFinish,
 } from "../lib/frames";
 
 /**
@@ -43,9 +43,9 @@ router.get("/artworks/:id/compatible-frames", async (req, res) => {
 
 // ── Simple frames (Admin, and the public list for the shop) ──────────────────
 type SimpleFrame = {
-  id: number; name: string; finish: FinishKey | "custom"; width: WidthKey; mount: MountKey; glass: boolean;
+  id: number; name: string; finish: FrameFinish; width: WidthKey; mount: MountKey; glass: boolean;
   price: number; active: boolean; imageUrl: string;
-  look: { finish: FinishKey | "custom"; colourHex: string; metalness: number; roughness: number; profileShape: string; textureUrl: string | null; faceWidthMm: number };
+  look: { finish: FrameFinish; colourHex: string; metalness: number; roughness: number; profileShape: string; textureUrl: string | null; faceWidthMm: number };
 };
 const toSimple = (i: ShopItem, p: FrameProfile): SimpleFrame => ({
   id: i.id, name: i.name, finish: finishOf(p), width: widthOf(p), mount: mountOf(i), glass: i.glazing !== "none",
@@ -79,7 +79,7 @@ router.get("/frames/preview-paintings", async (_req, res) => {
         FROM artworks a
         JOIN artists ar ON ar.id = a.artist_id AND ar.is_verified = 'approved'
         JOIN art_categories c ON c.id = a.art_category_id AND lower(c.name) = 'paintings'
-        WHERE a.status = 'approved' AND a.image_url <> '' AND a.image_url NOT LIKE '%placehold.co%' AND ${onShowRaw("a")}
+        WHERE a.status = 'approved' AND a.image_url <> '' AND a.image_url NOT LIKE '%placehold.co%' AND ${availableRaw("a")}
           AND a.width_cm > 0 AND a.height_cm > 0 AND a.width_cm::float / a.height_cm BETWEEN 1.2 AND 1.8
         ORDER BY a.artist_id, a.artist_slide DESC, coalesce(a.display_price, a.expected_price, 0) DESC
       ) best
@@ -149,11 +149,13 @@ router.patch("/admin/frames/:id", requireAdminSession, wrap(async (req, res) => 
   const b = req.body ?? {};
   const [item] = await db.select().from(shopItemsTable).where(eq(shopItemsTable.id, id));
   if (!item || !isFrameType(item.type)) return void res.status(404).json({ error: "Frame not found." });
-  const finish = b.finish === "custom" ? undefined : pick(b.finish, Object.keys(FINISHES) as FinishKey[], "Finish");
-  const width = pick(b.width, Object.keys(WIDTHS) as WidthKey[], "Width");
-  const fields = itemFrom(b);
+  const finish = b.finish === "custom" || b.finish === "photo" ? undefined : pick(b.finish, Object.keys(FINISHES) as FinishKey[], "Finish");
   const profiles = await db.select().from(frameProfilesTable);
   const { profile, saved } = profileFor(item, profiles);
+  // The form always sends a width: only a changed one resets the moulding width (keeps photo/custom frames' own width).
+  const pickedWidth = pick(b.width, Object.keys(WIDTHS) as WidthKey[], "Width");
+  const width = pickedWidth && pickedWidth !== widthOf(profile) ? pickedWidth : undefined;
+  const fields = itemFrom(b);
   await db.transaction(async (tx) => {
     let profileId = saved ? profile.id : null;
     if (profileId == null) {
