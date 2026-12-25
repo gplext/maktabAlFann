@@ -19,6 +19,8 @@ app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  // The old address of the gallery: open to visitors, kept out of search engines (the site is now maktabaalfann.com).
+  res.setHeader("X-Robots-Tag", "noindex");
   if (process.env.NODE_ENV === "production") res.setHeader("Strict-Transport-Security", "max-age=31536000");
   next();
 });
