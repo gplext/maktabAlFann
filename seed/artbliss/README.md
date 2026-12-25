@@ -16,4 +16,4 @@ Load it on the live site from Coolify → the app → Terminal:
 
   Save both without a full import:
 
-      node tools/data-intake/set-descriptions.mjs seed/artbliss --batch artbliss-v1 --allow-remote --apply
+      node tools/data-intake/set-descriptions.mjs seed/artbliss --batch artbliss-v1,maktaba-collection --allow-remote --apply

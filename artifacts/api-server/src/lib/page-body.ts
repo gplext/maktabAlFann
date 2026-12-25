@@ -5,12 +5,15 @@
  * engines, link previews and AI assistants that don't run JavaScript would otherwise get an empty page.
  * It says the same as the real page, and visitors only see it when the scripts take over 3 seconds to load.
  */
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { db, artworksTable, artistsTable, artCategoriesTable, artStylesTable, paintMaterialsTable, baseTypesTable, shopItemsTable } from "@workspace/db";
 import { galleryAbout } from "./about";
 import { publicGalleries } from "./galleries";
 import { collectionPage, collectionPages, collectionsOf, guideBlocks, guideBySlug, publicWorks, publishedGuides, similarWorks, summaryLine, type CollectionPage } from "./collections";
 import type { CollectionWork } from "../content/collections";
+import { specialtyWorks } from "./specialty";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const link = (href: string, text: string) => `<a href="${esc(href)}">${esc(text)}</a>`;
@@ -114,20 +117,24 @@ async function guideBody(slug: string): Promise<string> {
 
 const list = (items: { id: number; name: string }[]) => ul(items.map((a) => link(`/artists/${a.id}`, a.name)));
 
+/** Terms and Privacy, saved by the website's build (art-gallery/src/prerender.tsx). */
+let legal: Promise<Record<string, string>> | null = null;
+const legalText = (staticDir: string) => (legal ??= readFile(path.join(staticDir, "legal.json"), "utf8").then(JSON.parse).catch(() => ({})));
+
 /** The page's own words and links. "" when there is nothing useful to add. */
-export async function pageBody(pathname: string): Promise<string> {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+export async function pageBody(pathname: string, staticDir: string): Promise<string> {
+  const page = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   const pages = await collectionPages();
   let main = "";
   let m: RegExpExecArray | null;
-  if ((m = /^\/art\/(\d+)$/.exec(path))) main = await artworkBody(Number(m[1]));
-  else if ((m = /^\/artists\/(\d+)$/.exec(path))) main = await artistBody(Number(m[1]));
-  else if ((m = /^\/paintings\/([a-z0-9-]+)$/.exec(path))) { const c = await collectionPage(m[1]!); main = c ? collectionBody(c, pages) : ""; }
-  else if ((m = /^\/guides\/([a-z0-9-]+)$/.exec(path))) main = await guideBody(m[1]!);
-  else if ((m = /^\/gallery\/([a-z0-9-]+)$/.exec(path))) {
+  if ((m = /^\/art\/(\d+)$/.exec(page))) main = await artworkBody(Number(m[1]));
+  else if ((m = /^\/artists\/(\d+)$/.exec(page))) main = await artistBody(Number(m[1]));
+  else if ((m = /^\/paintings\/([a-z0-9-]+)$/.exec(page))) { const c = await collectionPage(m[1]!); main = c ? collectionBody(c, pages) : ""; }
+  else if ((m = /^\/guides\/([a-z0-9-]+)$/.exec(page))) main = await guideBody(m[1]!);
+  else if ((m = /^\/gallery\/([a-z0-9-]+)$/.exec(page))) {
     const g = (await publicGalleries()).find((x) => x.slug === m![1]);
     if (g) main = `<h1>${esc(g.name)}</h1>${p([g.city, g.country].filter(Boolean).join(", "))}${paras(g.description)}<h2>Works</h2>${ul(g.artworks.map((a) => `${link(`/art/${a.id}`, a.title)} by ${esc(a.artistName)}`))}`;
-  } else switch (path) {
+  } else switch (page) {
     case "/": {
       const all = await publicWorks();
       main = `<h1>Maktaba Al-Fann: Online Gallery of Pakistani Art</h1><p>Original paintings, calligraphy and drawings by Pakistani artists, from our gallery in Lahore. Every work is shown with its style, its technique and the artist who made it, and can be viewed framed in a room in 3D.</p><h2>Paintings by subject, medium and price</h2>${pageLinks(pages)}<h2>From the collection</h2>${works(all.filter((w) => !w.isSold).slice(0, 24))}<h2>Artists</h2>${list(await approvedArtists())}<h2>Articles</h2>${guideLinks()}`;
@@ -149,6 +156,12 @@ export async function pageBody(pathname: string): Promise<string> {
       const items = await db.select({ name: shopItemsTable.name, type: shopItemsTable.type, description: shopItemsTable.description }).from(shopItemsTable).where(eq(shopItemsTable.status, "active"));
       // Only the kinds the shop page shows (the paid museum unlock and add-ons are not products to browse).
       main = `<h1>Reproductions, AI Art &amp; Services</h1>${items.filter((i) => /^(reproductions?|ai art|services?|stationary)$/i.test(i.type)).map((i) => `<h2>${esc(i.name)}</h2>${p(i.description)}`).join("")}`;
+      break;
+    }
+    case "/privacy": case "/terms": main = (await legalText(staticDir))[page] ?? ""; break;
+    case "/specialty": {
+      const items = await specialtyWorks();
+      main = `<h1>Specialty Art</h1><p>Sculpture and traditional handicraft by Pakistani makers.</p>${ul(items.map((a) => `${link(`/art/${a.id}`, a.title)} by ${esc(a.artistName)}, ${esc((a.type ?? "").toLowerCase())}`))}`;
       break;
     }
     case "/about": { const a = await galleryAbout(); main = `<h1>Our Story</h1>${p(a.mission)}${paras(a.history)}${paras(a.vision)}`; break; }

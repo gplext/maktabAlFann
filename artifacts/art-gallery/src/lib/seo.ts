@@ -20,13 +20,13 @@ export const clip = (s: string, n: number) => {
  * the gallery's name only when there is room. Keep the same in artifacts/api-server/src/lib/seo.ts.
  */
 export function artworkText(a: {
-  title: string; artistName: string; category: string; style?: string | null; material?: string | null; base?: string | null;
+  title: string; titleNumber?: number; artistName: string; category: string; style?: string | null; material?: string | null; base?: string | null;
   widthCm?: number | null; heightCm?: number | null; year?: number | null; price?: number | null; sold: boolean; history?: string | null; shortDescription?: string | null;
 }): { title: string; description: string } {
   const painting = /painting/i.test(a.category);
   const kind = painting ? `${a.style === "Calligraphy" ? "Calligraphy" : a.material ?? ""} Painting`.trim() : a.style || a.category;
   const size = a.widthCm && a.heightCm ? `${a.widthCm} × ${a.heightCm} cm` : "";
-  const name = `${a.title} by ${a.artistName} — ${kind}${size ? `, ${size}` : ""}`;
+  const name = `${a.title}${(a.titleNumber ?? 1) > 1 ? ` No. ${a.titleNumber}` : ""} by ${a.artistName} — ${kind}${size ? `, ${size}` : ""}`;
   const title = name.length + SITE_NAME.length + 3 <= 75 ? `${name} | ${SITE_NAME}` : clip(name, 75);
   const history = (a.history ?? "").trim();
   const short = (a.shortDescription ?? "").trim();

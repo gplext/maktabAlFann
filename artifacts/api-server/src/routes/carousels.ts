@@ -6,7 +6,7 @@ import {
   CAROUSELS, MODES, SCREEN, carouselDef, candidates, generatePool, measure, resolveIds, showable,
   type CarouselDef, type CarouselMode,
 } from "../lib/carousels";
-import { slide16x9, slideHash, warmSlides } from "../lib/slides";
+import { slide16x9, slideHash, slidePhone, warmSlides } from "../lib/slides";
 
 const router: IRouter = Router();
 
@@ -77,6 +77,16 @@ export async function carouselIds(key: string): Promise<number[]> {
   return row && row.items.length > 0 ? row.items.slice(0, row.showCount) : await defaultIds(def);
 }
 
+const slideUrl = (def: CarouselDef, it: { id: number; imageUrl: string }) => `/api/carousels/slide/${def.key}/${it.id}?h=${slideHash(it.imageUrl)}`;
+
+/** The address of the first picture a carousel shows, so the page can ask the browser to fetch it at once. */
+export async function firstSlideUrl(key: string): Promise<string | null> {
+  const def = carouselDef(key);
+  if (!def || def.kind !== "artwork") return null;
+  const [it] = await showable(def, await resolveIds(def, await carouselIds(key)));
+  return it ? slideUrl(def, it) : null;
+}
+
 /** Public: the images a carousel shows, in order. */
 router.get("/carousels/:key", async (req, res) => {
   const def = withDef(req, res);
@@ -87,21 +97,21 @@ router.get("/carousels/:key", async (req, res) => {
   const items = (await showable(def, await resolveIds(def, ids))).map((it) => ({
     ...it,
     // Paintings: the 16:9 version the carousel displays (made from the original if it isn't 16:9 already).
-    slideUrl: def.kind === "artwork" ? `/api/carousels/slide/${def.key}/${it.id}?h=${slideHash(it.imageUrl)}` : it.imageUrl,
+    slideUrl: def.kind === "artwork" ? slideUrl(def, it) : it.imageUrl,
   }));
   // Not cached by browsers: a save in Admin shows on the next page load.
   res.set("Cache-Control", "no-cache");
   res.json({ key: def.key, configured, items });
 });
 
-/** Public: the 16:9 WebP of one carousel image. Only for items that are public. */
+/** Public: the 16:9 WebP of one carousel image, or its middle for phones (?v=phone). Only for items that are public. */
 router.get("/carousels/slide/:key/:id", async (req, res) => {
   const def = withDef(req, res);
   if (!def) return;
   const id = Number(req.params.id);
   const [it] = Number.isInteger(id) && id > 0 ? await resolveIds(def, [id]) : [];
   if (!it) return void res.status(404).json({ error: "Not found." });
-  const buf = await slide16x9(it.imageUrl);
+  const buf = req.query.v === "phone" ? await slidePhone(it.imageUrl) : await slide16x9(it.imageUrl);
   if (!buf) return void res.redirect(302, it.imageUrl); // can't read the original: show it as it is
   const hash = slideHash(it.imageUrl);
   res.set("Content-Type", "image/webp");

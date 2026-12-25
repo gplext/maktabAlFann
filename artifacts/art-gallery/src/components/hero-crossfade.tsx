@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "wouter";
@@ -12,6 +12,12 @@ export interface HeroSlide {
   artist?: string;
   href?: string;
 }
+
+/** Upright phones get the middle of the slide only (the part they show). Keep the same in api-server/src/app.ts. */
+const PHONE = "(max-width: 640px) and (max-aspect-ratio: 5/8)";
+const phoneUrl = (url: string) => (url.startsWith("/api/carousels/slide/") ? `${url}${url.includes("?") ? "&" : "?"}v=phone` : url);
+/** The picture this screen will show for a slide. */
+const pick = (url: string) => (window.matchMedia(PHONE).matches ? phoneUrl(url) : url);
 
 interface Props {
   slides: HeroSlide[];
@@ -28,9 +34,15 @@ export function HeroCrossfade({ slides: allSlides, intervalMs = 3000, className 
   // Bumped when a visitor picks a slide, so the 3-second timer restarts from that slide.
   const [manual, setManual] = useState(0);
 
+  /** Slides whose picture has arrived. The timer waits for the next one, so the carousel never fades to an empty frame. */
+  const loaded = useRef(new Set<string>());
+
   const advance = useCallback(() => {
-    setCurrent((i) => (i + 1) % Math.max(slides.length, 1));
-  }, [slides.length]);
+    setCurrent((i) => {
+      const next = (i + 1) % Math.max(slides.length, 1);
+      return slides[next] && loaded.current.has(slides[next].imageUrl) ? next : i;
+    });
+  }, [slides]);
 
   useEffect(() => {
     if (slides.length < 2) return;
@@ -44,14 +56,17 @@ export function HeroCrossfade({ slides: allSlides, intervalMs = 3000, className 
     setManual((m) => m + 1);
   };
 
-  // Preload every slide so changing slides never waits on a download; note any that fail.
+  // Fetch only the next slide while the current one is showing (all ten at once made the first page heavy);
+  // one that fails is dropped, and the one after it is fetched instead.
   useEffect(() => {
-    allSlides.forEach((s) => {
-      const img = new Image();
-      img.onerror = () => setBroken((b) => (b.has(s.imageUrl) ? b : new Set(b).add(s.imageUrl)));
-      img.src = s.imageUrl;
-    });
-  }, [allSlides]);
+    if (slides.length < 2) return;
+    const { imageUrl } = slides[(current + 1) % slides.length]!;
+    if (loaded.current.has(imageUrl)) return;
+    const img = new Image();
+    img.onload = () => loaded.current.add(imageUrl);
+    img.onerror = () => setBroken((b) => (b.has(imageUrl) ? b : new Set(b).add(imageUrl)));
+    img.src = pick(imageUrl);
+  }, [slides, current]);
 
   if (slides.length === 0) return <div className={className} />;
 
@@ -70,13 +85,18 @@ export function HeroCrossfade({ slides: allSlides, intervalMs = 3000, className 
           exit={{ opacity: 0 }}
           transition={{ duration: 0.6, ease: "easeInOut" }}
         >
-          <img
-            src={active.imageUrl}
-            onError={() => setBroken((b) => new Set(b).add(active.imageUrl))}
-            alt={active.title ? `${active.title}${active.artist ? ` by ${active.artist}` : ""}` : `${active.category} — Pakistani art at Maktaba Al-Fann`}
-            className="w-full h-full object-cover"
-            loading="eager"
-          />
+          <picture>
+            <source media={PHONE} srcSet={phoneUrl(active.imageUrl)} />
+            <img
+              src={active.imageUrl}
+              fetchPriority="high"
+              onLoad={() => loaded.current.add(active.imageUrl)}
+              onError={() => setBroken((b) => new Set(b).add(active.imageUrl))}
+              alt={active.title ? `${active.title}${active.artist ? ` by ${active.artist}` : ""}` : `${active.category} — Pakistani art at Maktaba Al-Fann`}
+              className="w-full h-full object-cover"
+              loading="eager"
+            />
+          </picture>
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10" />
           <div className="absolute inset-0 bg-primary/15 mix-blend-multiply" />
         </motion.div>

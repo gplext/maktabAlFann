@@ -1,4 +1,5 @@
-import { defineConfig } from "vite";
+import { createServer, defineConfig, type Plugin } from "vite";
+import { writeFile } from "node:fs/promises";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
@@ -13,9 +14,33 @@ if (Number.isNaN(port) || port <= 0) {
 
 const basePath = process.env.BASE_PATH ?? "/";
 
+/** After a build: saves the text of the Terms and Privacy pages in legal.json for the server (see src/prerender.tsx). */
+function legalText(): Plugin {
+  const root = path.resolve(import.meta.dirname);
+  return {
+    name: "legal-text",
+    apply: "build",
+    async closeBundle() {
+      const server = await createServer({
+        root, configFile: false, logLevel: "error", appType: "custom", plugins: [react()],
+        resolve: { alias: { "@": path.join(root, "src") } }, server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true },
+      });
+      try {
+        const { render } = await server.ssrLoadModule("/src/prerender.tsx") as { render: () => Record<string, string> };
+        await writeFile(path.join(root, "dist/public/legal.json"), JSON.stringify(render()));
+      } catch (err) {
+        // The site works without it, so a deploy never fails because of this.
+        console.warn("legal.json was not made:", err);
+      } finally {
+        await server.close();
+      }
+    },
+  };
+}
+
 export default defineConfig({
   base: basePath,
-  plugins: [react(), tailwindcss({ optimize: false })],
+  plugins: [react(), tailwindcss({ optimize: false }), legalText()],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "src"),

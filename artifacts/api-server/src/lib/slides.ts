@@ -57,9 +57,32 @@ export async function slide16x9(imageUrl: string): Promise<Buffer | null> {
   return job;
 }
 
+/**
+ * The middle of a slide, for phones. The home page fills the height of the screen, so an upright phone
+ * only ever shows about a third of a 16:9 picture: this is that part, at the same height and sharpness.
+ */
+const PHONE_SHAPE = 0.72; // width / height, a little wider than any phone shows
+export async function slidePhone(imageUrl: string): Promise<Buffer | null> {
+  const file = path.join(DIR, `${slideHash(imageUrl)}-phone.webp`);
+  const cached = await readFile(file).catch(() => null);
+  if (cached) return cached;
+  const slide = await slide16x9(imageUrl);
+  if (!slide) return null;
+  try {
+    const { width = 0, height = 0 } = await sharp(slide).metadata();
+    const w = Math.min(width, Math.round(height * PHONE_SHAPE));
+    const out = await sharp(slide).extract({ left: Math.floor((width - w) / 2), top: 0, width: w, height }).webp({ quality: 78 }).toBuffer();
+    const tmp = `${file}.${process.pid}.tmp`;
+    await writeFile(tmp, out).then(() => rename(tmp, file)).catch(() => undefined);
+    return out;
+  } catch {
+    return slide;
+  }
+}
+
 /** Make slides in the background (after a save) so the first visitor doesn't wait. */
 export function warmSlides(imageUrls: string[]) {
   void (async () => {
-    for (const u of imageUrls) await slide16x9(u);
+    for (const u of imageUrls) await slidePhone(u); // makes the 16:9 one first
   })();
 }

@@ -3,7 +3,6 @@ import { Switch, Route, Redirect, Router as WouterRouter, useLocation, useSearch
 import { applyPageMeta, SITE_NAME } from "@/lib/seo";
 import { AuthProvider } from "@/lib/auth";
 import { PortalGuard } from "@/lib/portal";
-import { SignInPage, SignUpPage } from "@/pages/auth";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,34 +12,55 @@ import ArtCollection from "@/pages/art-collection";
 import ArtworkDetail from "@/pages/artwork-detail";
 import Artists from "@/pages/artists";
 import ArtistProfile from "@/pages/artist-profile";
-import Cart from "@/pages/cart";
-import About from "@/pages/about";
-import Privacy from "@/pages/privacy";
-import Terms from "@/pages/terms";
-import Sitemap from "@/pages/sitemap";
 import Galleries from "@/pages/galleries";
-import GalleryDetail from "@/pages/gallery-detail";
-import SpecialtyArt from "@/pages/specialty-art";
-import Shop from "@/pages/shop";
-const Paintings = lazy(() => import("@/pages/paintings"));
+// The pages most visitors open first are above, in the main script. The rest are loaded when needed, and
+// fetched quietly once the first page is ready (see below), so moving around the site stays instant.
+const cart = () => import("@/pages/cart"), about = () => import("@/pages/about"), shop = () => import("@/pages/shop");
+const galleryDetail = () => import("@/pages/gallery-detail"), portals = () => import("@/pages/portals"), auth = () => import("@/pages/auth");
+const Cart = lazy(cart);
+const About = lazy(about);
+const Shop = lazy(shop);
+const GalleryDetail = lazy(galleryDetail);
+const Portals = lazy(portals);
+const SignInPage = lazy(() => auth().then((m) => ({ default: m.SignInPage })));
+const SignUpPage = lazy(() => auth().then((m) => ({ default: m.SignUpPage })));
+const Privacy = lazy(() => import("@/pages/privacy"));
+const Terms = lazy(() => import("@/pages/terms"));
+const Sitemap = lazy(() => import("@/pages/sitemap"));
+const SpecialtyArt = lazy(() => import("@/pages/specialty-art"));
+const MuseumPage = lazy(() => import("@/pages/museum"));
+const paintings = () => import("@/pages/paintings"), guides = () => import("@/pages/guides");
+const Paintings = lazy(paintings);
 const PaintingCollection = lazy(() => import("@/pages/painting-collection"));
-const Guides = lazy(() => import("@/pages/guides"));
+const Guides = lazy(guides);
 const GuideArticle = lazy(() => import("@/pages/guide-article"));
 const Admin = lazy(() => import("@/pages/admin"));
 const ArtistPortal = lazy(() => import("@/pages/artist-portal"));
 const ArtistPortalRegister = lazy(() => import("@/pages/artist-portal-register"));
 const ArtistPortalSubmit = lazy(() => import("@/pages/artist-portal-submit"));
 const GalleryPortalPage = lazy(() => import("@/pages/gallery-portal-page"));
-import Portals from "@/pages/portals";
 const CollectorPortal = lazy(() => import("@/pages/collector-portal"));
 const StaffConsole = lazy(() => import("@/pages/staff"));
-import MuseumPage from "@/pages/museum";
 const AccountPage = lazy(() => import("@/pages/account"));
 import { TopNav } from "@/components/top-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { ConstructionNotice } from "@/components/construction-notice";
 
 const queryClient = new QueryClient();
+
+// The pages in the menu, fetched after everything the visitor is looking at.
+window.addEventListener("load", () => setTimeout(() => {
+  for (const page of [cart, about, shop, galleryDetail, portals, auth, paintings, guides]) page().catch(() => undefined);
+}, 4000), { once: true });
+// A page's script that is gone because the site was updated while this tab was open: load the new version.
+window.addEventListener("vite:preloadError", (e) => {
+  try {
+    if (Date.now() - Number(sessionStorage.getItem("maf-reload") ?? 0) < 60_000) return;
+    sessionStorage.setItem("maf-reload", String(Date.now()));
+  } catch { return; }
+  e.preventDefault();
+  window.location.reload();
+});
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 

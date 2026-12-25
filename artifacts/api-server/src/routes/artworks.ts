@@ -27,6 +27,7 @@ import {
   GetArtworkFiltersResponse,
 } from "@workspace/api-zod";
 import { formatZodError } from "../lib/validation";
+import { titleNumber } from "../lib/title-number";
 import { carouselIds } from "./carousels";
 import { artworkSearch, didYouMean, searchWords } from "../lib/search";
 
@@ -478,7 +479,10 @@ router.get("/artworks/:id", async (req, res): Promise<void> => {
   ).map((t) => t.name);
 
   const held = await artworkAvailability([row.id]);
-  res.json(GetArtworkResponse.parse({ ...withLegacyAlias(row), tags: tagNames, availability: held.get(row.id) ?? "available" }));
+  res.json({
+    ...GetArtworkResponse.parse({ ...withLegacyAlias(row), tags: tagNames, availability: held.get(row.id) ?? "available" }),
+    titleNumber: await titleNumber(row), // for the page title: see lib/title-number.ts
+  });
 });
 
 export default router;

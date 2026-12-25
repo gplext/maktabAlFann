@@ -16,7 +16,6 @@ const TYPE_DESCRIPTIONS: Record<SpecialtyType, string> = {
 };
 
 export default function SpecialtyArt() {
-  usePageMeta({ title: `Specialty Art — Sculpture & Handicraft | ${SITE_NAME}`, description: "Discover specialty works by Pakistani creators: sculpture and traditional handicraft, each with the story of its making." });
   const [activeFilter, setActiveFilter] = useState<SpecialtyType | "All">("All");
 
   const { data: allSpecialty, isLoading } = useListArtworks({ limit: 200 });
@@ -26,6 +25,8 @@ export default function SpecialtyArt() {
     () => (allSpecialty ?? []).filter((a) => (SPECIALTY_TYPES as readonly string[]).includes(a.specialtyType ?? "")),
     [allSpecialty]
   );
+  // Kept out of search results while there is nothing to show (the server does the same).
+  usePageMeta({ title: `Specialty Art — Sculpture & Handicraft | ${SITE_NAME}`, description: "Discover specialty works by Pakistani creators: sculpture and traditional handicraft, each with the story of its making.", noindex: !!allSpecialty && specialtyArtworks.length === 0 });
 
   const displayedArtworks = useMemo(() => {
     if (activeFilter === "All") return specialtyArtworks;

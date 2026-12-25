@@ -7,6 +7,8 @@
 // If the folder has artist-biographies.json, the artists' biographies are saved too. "replaces" holds
 // the fingerprint (SHA-1) of the old text: a biography that was changed in Admin since then is left alone.
 //
+// Data that came from more than one import: --batch artbliss-v1,maktaba-collection
+//
 //   --replace        also overwrite artworks and artists that have a different text
 //   --allow-remote   allow a database that isn't on this computer (e.g. from Coolify's terminal)
 import fs from "node:fs";
@@ -18,7 +20,9 @@ import { loadPackage } from "./lib.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
+/** One batch, or several with commas: --batch artbliss-v1,maktaba-collection */
 const batch = args[args.indexOf("--batch") + 1];
+const batches = (batch ?? "").split(",").map((b) => b.trim()).filter(Boolean);
 const dir = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--batch");
 if (!dir || !args.includes("--batch") || !batch) { console.error("Usage: node set-descriptions.mjs <data-folder> --batch <batch> [--apply] [--replace]"); process.exit(2); }
 const texts = JSON.parse(fs.readFileSync(path.join(path.resolve(dir), "descriptions.json"), "utf8"));
@@ -40,7 +44,7 @@ await db.connect();
 try {
   const rows = (await db.query(
     `SELECT k.key, a.id, a.title, a.history FROM data_import_keys k JOIN artworks a ON a.id = k.db_id
-     WHERE k.batch = $1 AND k.entity = 'artworks' AND k.key = ANY($2)`, [batch, keys])).rows;
+     WHERE k.batch = ANY($1) AND k.entity = 'artworks' AND k.key = ANY($2)`, [batches, keys])).rows;
   const found = new Set(rows.map((r) => r.key));
   const same = rows.filter((r) => (r.history ?? "").trim() === texts[r.key].trim());
   const other = rows.filter((r) => (r.history ?? "").trim() && !same.includes(r));
@@ -51,7 +55,7 @@ try {
   const bios = fs.existsSync(biosFile) ? JSON.parse(fs.readFileSync(biosFile, "utf8")) : {};
   const allArtists = (await db.query(
     `SELECT k.key, a.id, a.name, a.biography FROM data_import_keys k JOIN artists a ON a.id = k.db_id
-     WHERE k.batch = $1 AND k.entity = 'artists' AND k.key = ANY($2)`, [batch, Object.keys(bios)])).rows;
+     WHERE k.batch = ANY($1) AND k.entity = 'artists' AND k.key = ANY($2)`, [batches, Object.keys(bios)])).rows;
   const fingerprint = (t) => createHash("sha1").update((t ?? "").trim()).digest("hex");
   const newBio = (r) => bios[r.key].biography.trim();
   const artistsDone = allArtists.filter((r) => (r.biography ?? "").trim() === newBio(r));
@@ -60,7 +64,8 @@ try {
   if (Object.keys(bios).length) {
     const left = allArtists.length - artistsDone.length - artists.length;
     console.log(`Artist biographies in the file: ${Object.keys(bios).length}`);
-    console.log(`  to save: ${artists.length}, already saved: ${artistsDone.length}, changed in Admin (left alone, use --replace): ${left}`);
+    const missing = Object.keys(bios).filter((k) => !allArtists.some((r) => r.key === k));
+    console.log(`  to save: ${artists.length}, already saved: ${artistsDone.length}, changed in Admin (left alone, use --replace): ${left}, not in this database: ${missing.length}${missing.length ? ` (${missing.join(", ")})` : ""}`);
   }
   if (!flag("--apply")) { console.log("\nPreview only. Add --apply to save."); process.exitCode = 0; }
   else {

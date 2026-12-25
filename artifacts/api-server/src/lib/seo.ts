@@ -15,6 +15,8 @@ import { and, eq, desc, sql } from "drizzle-orm";
 import { artworkAvailability } from "./orders";
 import { ON_SHOW } from "./on-show";
 import { publicGalleries } from "./galleries";
+import { titleNumber } from "./title-number";
+import { specialtyWorks } from "./specialty";
 import { collectionPage, collectionPages, collectionsOf, guideBySlug, publishedGuides, type CollectionPage } from "./collections";
 
 const SITE_NAME = "Maktaba Al-Fann";
@@ -153,13 +155,13 @@ function organization(base: string) {
  * the gallery's name only when there is room. Keep the same in artifacts/art-gallery/src/lib/seo.ts.
  */
 function artworkText(a: {
-  title: string; artistName: string; category: string; style?: string | null; material?: string | null; base?: string | null;
+  title: string; titleNumber?: number; artistName: string; category: string; style?: string | null; material?: string | null; base?: string | null;
   widthCm?: number | null; heightCm?: number | null; year?: number | null; price?: number | null; sold: boolean; history?: string | null; shortDescription?: string | null;
 }): { title: string; description: string } {
   const painting = /painting/i.test(a.category);
   const kind = painting ? `${a.style === "Calligraphy" ? "Calligraphy" : a.material ?? ""} Painting`.trim() : a.style || a.category;
   const size = a.widthCm && a.heightCm ? `${a.widthCm} × ${a.heightCm} cm` : "";
-  const name = `${a.title} by ${a.artistName} — ${kind}${size ? `, ${size}` : ""}`;
+  const name = `${a.title}${(a.titleNumber ?? 1) > 1 ? ` No. ${a.titleNumber}` : ""} by ${a.artistName} — ${kind}${size ? `, ${size}` : ""}`;
   const title = name.length + SITE_NAME.length + 3 <= 75 ? `${name} | ${SITE_NAME}` : clip(name, 75);
   const history = (a.history ?? "").trim();
   const short = (a.shortDescription ?? "").trim();
@@ -193,7 +195,7 @@ async function artworkMeta(base: string, id: number): Promise<PageMeta | null> {
   const image = abs(base, a.imageUrl);
   const held = (await artworkAvailability([a.id])).get(a.id);
   const price = a.displayPrice != null ? Number(a.displayPrice) : null;
-  const { title, description } = artworkText({ ...a, price, sold: held === "sold" });
+  const { title, description } = artworkText({ ...a, titleNumber: await titleNumber(a), price, sold: held === "sold" });
 
   const artwork: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -357,6 +359,8 @@ export async function pageMeta(req: Request, pathname: string): Promise<PageMeta
   if (PRIVATE.test(p)) return page(SITE_NAME, DEFAULT_DESC, { noindex: true });
   const s = STATIC_PAGES[p] ?? { title: DEFAULT_TITLE, description: DEFAULT_DESC };
   const extra: Partial<PageMeta> = {};
+  // Nothing to show yet: kept out of search results until the first sculpture or handicraft is added.
+  if (p === "/specialty") extra.noindex = (await specialtyWorks().catch(() => [null])).length === 0;
   if (p === "/") extra.jsonLd = organization(base);
   else extra.jsonLd = [breadcrumbs(base, [["Home", "/"], [s.title.split(/ [—|] /)[0]!, p]])];
   return page(s.title, s.description, extra);
@@ -428,7 +432,7 @@ export async function sitemapXml(req: Request): Promise<string> {
     { loc: "/gallery", priority: "0.7" },
     ...(await publicGalleries()).map((g) => ({ loc: `/gallery/${g.slug}`, priority: "0.6" })),
     { loc: "/artists", priority: "0.8" },
-    { loc: "/specialty", priority: "0.6" },
+    ...((await specialtyWorks()).length ? [{ loc: "/specialty", priority: "0.6" }] : []), // an empty page stays out of search
     { loc: "/shop", priority: "0.5" },
     { loc: "/about", priority: "0.4" },
     { loc: "/privacy", priority: "0.2" },

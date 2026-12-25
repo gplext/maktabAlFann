@@ -16,7 +16,7 @@ export function LogoMark({ className = "" }: { className?: string }) {
 export function LogoPoster({ className = "" }: { className?: string }) {
   return (
     <picture>
-      <source srcSet="/images/logo-poster.webp" type="image/webp" />
+      <source srcSet="/images/logo-poster-680.webp 680w, /images/logo-poster.webp 864w" sizes="(min-width: 1024px) 18rem, (min-width: 640px) 16rem, 14rem" type="image/webp" />
       <img src="/images/logo-poster.jpg" alt="Maktaba Al-Fann — The Art Marketplace" width={864} height={1080} fetchPriority="high"
         className={`h-auto select-none ${className}`} draggable={false} />
     </picture>

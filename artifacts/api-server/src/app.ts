@@ -11,6 +11,7 @@ import router from "./routes";
 import { logger } from "./lib/logger";
 import { pageMeta, renderHead, robotsTxt, sitemapXml, indexHtml } from "./lib/seo";
 import { pageBody, withBody } from "./lib/page-body";
+import { firstSlideUrl } from "./routes/carousels";
 
 const app: Express = express();
 
@@ -157,9 +158,15 @@ if (staticDir && fs.existsSync(path.join(staticDir, "index.html"))) {
     const meta = await pageMeta(req, req.path);
     res.status(meta.status).setHeader("Cache-Control", "no-cache");
     if (meta.noindex) res.setHeader("X-Robots-Tag", "noindex");
-    const html = renderHead(indexHtml(staticDir), meta);
+    let html = renderHead(indexHtml(staticDir), meta);
+    if (req.path === "/") {
+      // The first picture of the home page: fetched together with the scripts instead of after them.
+      const first = await firstSlideUrl("home-hero").catch(() => null);
+      const phone = "(max-width: 640px) and (max-aspect-ratio: 5/8)"; // the same rule as hero-crossfade.tsx
+      if (first) html = html.replace(/<\/head>/i, `    <link rel="preload" as="image" href="${first}&amp;v=phone" media="${phone}" fetchpriority="high" />\n    <link rel="preload" as="image" href="${first}" media="not all and ${phone}" fetchpriority="high" />\n  </head>`);
+    }
     // The page's words and links, for search engines and slow connections (never holds the page back).
-    const body = meta.status === 200 && !meta.noindex ? await pageBody(req.path).catch(() => "") : "";
+    const body = meta.status === 200 && !meta.noindex ? await pageBody(req.path, staticDir).catch(() => "") : "";
     res.type("html").send(withBody(html, body));
   });
 }

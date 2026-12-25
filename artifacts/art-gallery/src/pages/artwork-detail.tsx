@@ -36,7 +36,7 @@ export default function ArtworkDetail() {
   });
   usePageMeta(artwork ? {
     ...artworkText({
-      ...artwork, category: artwork.artCategory ?? "", style: artwork.artStyle, material: artwork.paintMaterial, base: artwork.baseType,
+      ...artwork, titleNumber: (artwork as { titleNumber?: number }).titleNumber, category: artwork.artCategory ?? "", style: artwork.artStyle, material: artwork.paintMaterial, base: artwork.baseType,
       price: artwork.displayPrice, sold: (artwork as { availability?: string }).availability === "sold",
     }),
     image: artwork.imageUrl,
