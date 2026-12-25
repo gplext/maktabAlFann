@@ -23,6 +23,7 @@ import museumRouter from "./museum";
 import framesRouter from "./frames";
 import carouselsRouter from "./carousels";
 import adminDuplicatesRouter from "./admin-duplicates";
+import collectionsRouter from "./collections";
 
 const router: IRouter = Router();
 
@@ -30,6 +31,7 @@ router.use(healthRouter);
 router.use(authRouter);
 router.use(staffRouter);
 router.use(museumRouter);
+router.use(collectionsRouter);
 router.use(artworksRouter);
 router.use(artistsRouter);
 router.use(cartRouter);

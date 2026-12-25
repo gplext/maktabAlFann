@@ -14,6 +14,7 @@ const NAV_LINKS = [
   { href: "/specialty", label: "Specialty Art" },
   { href: "/artists", label: "Artists" },
   { href: "/shop", label: "Shop" },
+  { href: "/guides", label: "Articles" },
   { href: "/about", label: "Our Story" },
   { href: "/cart", label: "Cart" },
   { href: "/portals", label: "Portals" },
@@ -64,7 +65,7 @@ export function TopNav() {
             <LogoLockup className="transition-transform duration-300 group-hover:scale-[1.04]" />
           </Link>
 
-          {/* Full bar from 1280px; below that the menu button (9 links + logo don't fit on one line). */}
+          {/* Full bar from 1280px; below that the menu button (10 links + logo don't fit on one line). */}
           <nav className="hidden xl:flex items-center gap-4 2xl:gap-6">
             {links.map(({ href, label, title }) => (
               <Link

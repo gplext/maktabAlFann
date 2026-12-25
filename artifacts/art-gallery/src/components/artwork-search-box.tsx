@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -101,7 +102,7 @@ export function ArtworkSearchBox({
               <p className={heading}>Artworks</p>
               {data!.artworks.map((a) => (
                 <Link key={a.id} href={`/art/${a.id}`} onClick={() => setOpen(false)} className={row}>
-                  <img src={a.imageUrl} alt="" className="w-10 h-10 object-cover shrink-0 border border-border" loading="lazy" />
+                  <img src={sized(a.imageUrl, 480)} alt="" className="w-10 h-10 object-cover shrink-0 border border-border" loading="lazy" />
                   <span className="min-w-0">
                     <span className="block truncate">{a.title}</span>
                     <span className="block text-xs text-foreground/60 truncate">{a.artistName}{a.artStyle ? ` · ${a.artStyle}` : ""}</span>

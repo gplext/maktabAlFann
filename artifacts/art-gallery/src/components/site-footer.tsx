@@ -8,17 +8,18 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     title: "Explore",
     links: [
       { href: "/art", label: "Artworks" },
+      { href: "/paintings", label: "Paintings by Subject" },
       { href: "/gallery", label: "Partner Galleries" },
       { href: "/artists", label: "Artists" },
       { href: "/specialty", label: "Specialty Art" },
-      { href: "/shop", label: "Frames & Supplies" },
-      { href: "/museum", label: "3D Museum" },
+      { href: "/shop", label: "Shop" },
     ],
   },
   {
     title: "Maktaba Al-Fann",
     links: [
       { href: "/about", label: "Our Story" },
+      { href: "/guides", label: "Articles" },
       { href: "/portals", label: "Artists & Galleries: Join Us" },
       { href: "/account", label: "My Account" },
       { href: "/cart", label: "Cart" },

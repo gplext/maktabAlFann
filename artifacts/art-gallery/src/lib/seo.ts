@@ -15,6 +15,29 @@ export const clip = (s: string, n: number) => {
   return t.length <= n ? t : t.slice(0, n - 1).replace(/\s+\S*$/, "") + "…";
 };
 
+/**
+ * A painting's title and description for search results: what it is, by whom, medium and size first;
+ * the gallery's name only when there is room. Keep the same in artifacts/api-server/src/lib/seo.ts.
+ */
+export function artworkText(a: {
+  title: string; artistName: string; category: string; style?: string | null; material?: string | null; base?: string | null;
+  widthCm?: number | null; heightCm?: number | null; year?: number | null; price?: number | null; sold: boolean; history?: string | null; shortDescription?: string | null;
+}): { title: string; description: string } {
+  const painting = /painting/i.test(a.category);
+  const kind = painting ? `${a.style === "Calligraphy" ? "Calligraphy" : a.material ?? ""} Painting`.trim() : a.style || a.category;
+  const size = a.widthCm && a.heightCm ? `${a.widthCm} × ${a.heightCm} cm` : "";
+  const name = `${a.title} by ${a.artistName} — ${kind}${size ? `, ${size}` : ""}`;
+  const title = name.length + SITE_NAME.length + 3 <= 75 ? `${name} | ${SITE_NAME}` : clip(name, 75);
+  const history = (a.history ?? "").trim();
+  const short = (a.shortDescription ?? "").trim();
+  const made = [a.material, a.base].filter(Boolean).join(" on ").toLowerCase();
+  const facts = [made, size, a.year ? String(a.year) : ""].filter(Boolean).join(", ");
+  const price = a.sold ? "Sold." : a.price != null ? `Rs ${Math.round(a.price).toLocaleString("en-US")}.` : "";
+  const text = history.length >= 70 ? history : short.length >= 70 ? short
+    : `${a.title}, an original ${painting ? "painting" : kind.toLowerCase()} by Pakistani artist ${a.artistName}${facts ? `: ${facts}` : ""}. ${price ? `${price} ` : ""}See it framed in a room in 3D at ${SITE_NAME}, Lahore.`;
+  return { title, description: clip(text, 160) };
+}
+
 function setMeta(attr: "name" | "property", key: string, value: string) {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
   if (!el) {

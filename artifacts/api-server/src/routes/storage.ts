@@ -3,6 +3,7 @@ import { Readable } from "stream";
 import { randomUUID } from "crypto";
 import { mkdir, readFile, writeFile, stat } from "fs/promises";
 import path from "path";
+import sharp from "sharp";
 import {
   RequestUploadUrlBody,
   RequestUploadUrlResponse,
@@ -27,6 +28,32 @@ const MAX_BYTES = 20 * 1024 * 1024;
 const pending = new Map<string, { owner: string; expires: number }>();
 const ownerOf = (req: Request) => (req.session?.isAdmin ? "admin" : getUserId(req) ?? "");
 const SAFE_ID = /^[0-9a-f-]{36}$/;
+
+/** Sizes a picture can be asked for with ?w= (cards, large cards, full page). Anything else is ignored. */
+const WIDTHS = new Set([480, 960, 1600]);
+/** Copies being made right now, so a page with many visitors doesn't make the same one twice. */
+const making = new Map<string, Promise<Buffer>>();
+
+/**
+ * A smaller WebP copy of an uploaded picture, made once and kept in UPLOAD_DIR/resized.
+ * Returns null when it can't be made (not a picture, SVG, no room on the disk): the original is sent then.
+ */
+async function resizedCopy(id: string, file: string, width: number): Promise<Buffer | null> {
+  const dir = path.join(UPLOAD_DIR, "resized");
+  const copy = path.join(dir, `${id}-${width}.webp`);
+  const ready = await readFile(copy).catch(() => null);
+  if (ready) return ready;
+  let job = making.get(copy);
+  if (!job) {
+    job = (async () => {
+      const out = await sharp(file).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+      await mkdir(dir, { recursive: true }).then(() => writeFile(copy, out)).catch(() => undefined);
+      return out;
+    })().finally(() => making.delete(copy));
+    making.set(copy, job);
+  }
+  return job.catch(() => null);
+}
 
 /**
  * Only somebody with an account may mint an upload URL.
@@ -191,6 +218,11 @@ router.get("/storage/objects/*path", async (req: Request, res: Response) => {
       res.setHeader("Content-Type", meta.contentType ?? "application/octet-stream");
       res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
       res.setHeader("X-Content-Type-Options", "nosniff");
+      const width = Number(req.query.w);
+      if (WIDTHS.has(width) && !/svg|gif/i.test(meta.contentType ?? "")) {
+        const small = await resizedCopy(m[1]!, file, width);
+        if (small) { res.setHeader("Content-Type", "image/webp"); res.send(small); return; }
+      }
       res.send(await readFile(file));
       return;
     }

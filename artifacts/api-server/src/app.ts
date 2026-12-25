@@ -10,6 +10,7 @@ import { handleStripeEvent, verifyStripeSignature } from "./lib/orders";
 import router from "./routes";
 import { logger } from "./lib/logger";
 import { pageMeta, renderHead, robotsTxt, sitemapXml, indexHtml } from "./lib/seo";
+import { pageBody, withBody } from "./lib/page-body";
 
 const app: Express = express();
 
@@ -26,10 +27,12 @@ app.use((req, res, next) => {
 // Domain move: requests to an old address (REDIRECT_FROM_HOSTS, e.g. "art.saadgul.com") are sent
 // permanently (301) to the same page on SITE_URL, so links, bookmarks and Google rankings carry over.
 // Off until both settings are set. Search Console verification files stay reachable on the old host.
+// "www." + the site's own address always goes to the address without www, so Google sees one site, not two.
 const siteUrl = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const oldHosts = (process.env.REDIRECT_FROM_HOSTS ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
-if (siteUrl && oldHosts.length) {
-  const target = new URL(siteUrl).host.toLowerCase();
+if (siteUrl) {
+  const target = new URL(siteUrl).hostname.toLowerCase();
+  oldHosts.push(target.startsWith("www.") ? target.slice(4) : `www.${target}`);
   app.use((req, res, next) => {
     const host = (req.headers.host ?? "").split(":")[0]!.toLowerCase();
     if (host === target || !oldHosts.includes(host) || /^\/google[0-9a-f]+\.html$/.test(req.path)) return next();
@@ -154,7 +157,10 @@ if (staticDir && fs.existsSync(path.join(staticDir, "index.html"))) {
     const meta = await pageMeta(req, req.path);
     res.status(meta.status).setHeader("Cache-Control", "no-cache");
     if (meta.noindex) res.setHeader("X-Robots-Tag", "noindex");
-    res.type("html").send(renderHead(indexHtml(staticDir), meta));
+    const html = renderHead(indexHtml(staticDir), meta);
+    // The page's words and links, for search engines and slow connections (never holds the page back).
+    const body = meta.status === 200 && !meta.noindex ? await pageBody(req.path).catch(() => "") : "";
+    res.type("html").send(withBody(html, body));
   });
 }
 

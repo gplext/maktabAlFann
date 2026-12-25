@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { useEffect, useMemo, useState } from "react";
 
 /**
@@ -46,7 +47,7 @@ export function ArtistImage({
     );
   }
   return (
-    <img src={src} alt={alt ?? name} loading={eager ? "eager" : "lazy"} decoding="async"
+    <img src={sized(src, 960)} alt={alt ?? name} loading={eager ? "eager" : "lazy"} decoding="async"
       onError={() => setI((n) => n + 1)}
       className={`${className} ${imgClassName}`} />
   );

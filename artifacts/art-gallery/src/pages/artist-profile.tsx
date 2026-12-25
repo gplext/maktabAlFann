@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { useGetArtist, useGetArtistPortfolio, getGetArtistQueryKey, getGetArtistPortfolioQueryKey } from "@workspace/api-client-react";
 import { useParams, Link } from "wouter";
 import { Loader2, ArrowLeft } from "lucide-react";
@@ -52,8 +53,12 @@ export default function ArtistProfile() {
               <div className="mt-12 space-y-6">
                 <h1 className="text-5xl font-display text-primary">{artist.name}</h1>
                 <div className="flex gap-4 items-center">
-                  <span className="text-secondary font-display text-xl">{artist.birthYear}</span>
-                  <span className="w-12 h-[1px] bg-border"></span>
+                  {!!artist.birthYear && (
+                    <>
+                      <span className="text-secondary font-display text-xl">{artist.birthYear}</span>
+                      <span className="w-12 h-[1px] bg-border"></span>
+                    </>
+                  )}
                   <span className="text-muted-foreground uppercase tracking-widest text-sm">{artist.country}</span>
                 </div>
                 <div className="pt-8 border-t border-border">
@@ -120,7 +125,7 @@ export default function ArtistProfile() {
                       <div className="aspect-[4/3] overflow-hidden mb-6 relative">
                         {artwork.isSold && <SoldTag />}
                         <img loading="lazy" decoding="async" 
-                          src={artwork.imageUrl} 
+                          src={sized(artwork.imageUrl, 960)} 
                           alt={artwork.title}
                           className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700"
                         />

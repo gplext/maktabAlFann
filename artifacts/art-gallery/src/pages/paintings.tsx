@@ -1,0 +1,54 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "wouter";
+import { Loader2 } from "lucide-react";
+import { usePageMeta, SITE_NAME } from "@/lib/seo";
+import { sized } from "@/lib/image";
+import type { CollectionLink } from "@/components/work-card";
+
+const GROUPS = [["Subject", "By subject"], ["Medium", "By medium"], ["Price", "By price"]] as const;
+
+/** /paintings — every subject, medium and price page. */
+export default function Paintings() {
+  usePageMeta({
+    title: `Pakistani Paintings by Subject, Medium & Price | ${SITE_NAME}`,
+    description: "Find original Pakistani paintings by subject, medium or price: calligraphy, Ayat-ul-Kursi, old Lahore, landscapes, Sufi, oil, watercolour, and works under Rs 50,000.",
+  });
+  const { data, isLoading } = useQuery<(CollectionLink & { imageUrl: string })[]>({
+    queryKey: ["/collections"],
+    queryFn: async () => { const r = await fetch("/api/collections"); if (!r.ok) throw new Error("collections"); return r.json(); },
+  });
+
+  return (
+    <div className="bg-background min-h-screen text-foreground pt-32 pb-24">
+      <div className="container mx-auto max-w-7xl px-6 md:px-12">
+        <header className="mb-14 max-w-3xl">
+          <h1 className="text-4xl md:text-6xl font-display text-primary mb-5 leading-tight">Paintings by subject, medium and price</h1>
+          <p className="text-lg font-serif text-foreground/75 leading-relaxed">
+            Pick a starting point, or see <Link href="/art" className="text-secondary underline underline-offset-4 hover:text-primary">all artworks</Link> with search and filters.
+          </p>
+        </header>
+        {isLoading && <Loader2 className="animate-spin text-primary w-10 h-10" />}
+        {GROUPS.map(([group, heading]) => {
+          const items = (data ?? []).filter((c) => c.group === group);
+          return items.length === 0 ? null : (
+            <section key={group} className="mb-16">
+              <h2 className="font-display text-2xl md:text-3xl text-primary mb-6 border-b border-border pb-3">{heading}</h2>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                {items.map((c) => (
+                  <Link key={c.slug} href={`/paintings/${c.slug}`} className="block group">
+                    <div className="aspect-[4/3] overflow-hidden bg-card border border-border">
+                      <img src={sized(c.imageUrl, 480)} alt="" loading="lazy" decoding="async"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                    </div>
+                    <h3 className="mt-3 font-display text-base text-foreground group-hover:text-primary transition-colors leading-snug">{c.name}</h3>
+                    <p className="text-xs text-foreground/50 mt-0.5">{c.count} works</p>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

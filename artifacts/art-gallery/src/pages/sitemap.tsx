@@ -11,10 +11,11 @@ const SECTIONS: { title: string; links: { href: string; label: string }[] }[] = 
     links: [
       { href: "/", label: "Home" },
       { href: "/art", label: "Artworks" },
+      { href: "/paintings", label: "Paintings by subject" },
       { href: "/gallery", label: "Gallery (partner galleries)" },
       { href: "/artists", label: "Artists" },
       { href: "/specialty", label: "Specialty Art" },
-      { href: "/shop", label: "Frames & Supplies" },
+      { href: "/shop", label: "Shop" },
       { href: "/museum", label: "3D Museum" },
     ],
   },
@@ -22,6 +23,7 @@ const SECTIONS: { title: string; links: { href: string; label: string }[] }[] = 
     title: "About",
     links: [
       { href: "/about", label: "Our Story" },
+      { href: "/guides", label: "Articles" },
       { href: "/about#contact", label: "Get in Touch" },
       { href: "/privacy", label: "Privacy Policy" },
       { href: "/terms", label: "Terms & Conditions" },
@@ -60,6 +62,14 @@ export default function Sitemap() {
     queryKey: ["/galleries/artworks"],
     queryFn: async () => { const r = await fetch("/api/galleries/artworks"); return r.ok ? r.json() : []; },
   });
+  const { data: collections } = useQuery<{ slug: string; name: string; count: number }[]>({
+    queryKey: ["/collections"],
+    queryFn: async () => { const r = await fetch("/api/collections"); return r.ok ? r.json() : []; },
+  });
+  const { data: guides } = useQuery<{ slug: string; heading: string }[]>({
+    queryKey: ["/guides"],
+    queryFn: async () => { const r = await fetch("/api/guides"); return r.ok ? r.json() : []; },
+  });
   const { data: artworks, isLoading: loadingArtworks } = useListArtworks({ limit: 1000 });
 
   const sortedArtists = useMemo(
@@ -97,6 +107,31 @@ export default function Sitemap() {
             </nav>
           ))}
         </section>
+
+        {!!collections?.length && (
+          <section className="border-t border-border pt-14 mb-20">
+            <h2 className="font-display text-3xl text-primary mb-8">Paintings by subject</h2>
+            <ul className="columns-1 md:columns-3 lg:columns-4 gap-8 space-y-2.5">
+              {collections.map((c) => (
+                <li key={c.slug} className="break-inside-avoid">
+                  <Link href={`/paintings/${c.slug}`} className={linkCls}>{c.name}</Link>
+                  <span className="text-xs text-foreground/40"> ({c.count})</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {!!guides?.length && (
+          <section className="border-t border-border pt-14 mb-20">
+            <h2 className="font-display text-3xl text-primary mb-8">Articles</h2>
+            <ul className="columns-1 md:columns-2 gap-8 space-y-2.5">
+              {guides.map((g) => (
+                <li key={g.slug} className="break-inside-avoid"><Link href={`/guides/${g.slug}`} className={linkCls}>{g.heading}</Link></li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {!!galleries?.length && (
           <section className="border-t border-border pt-14 mb-20">

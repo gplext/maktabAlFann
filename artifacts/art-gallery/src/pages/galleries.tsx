@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -21,7 +22,7 @@ export function GalleryArtworkCard({ a }: { a: GalleryArtwork }) {
     <Link href={`/art/${a.id}`} className="block group">
       <div className="relative aspect-[3/4] overflow-hidden bg-card border border-border">
         {a.isSold && <SoldTag />}
-        <img src={a.imageUrl} alt={a.title} loading="lazy" decoding="async"
+        <img src={sized(a.imageUrl, 480)} alt={a.title} loading="lazy" decoding="async"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
       </div>
       <div className="mt-2.5 px-0.5">

@@ -10,11 +10,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Request } from "express";
-import { db, artworksTable, artistsTable, artCategoriesTable, artStylesTable } from "@workspace/db";
+import { db, artworksTable, artistsTable, artCategoriesTable, artStylesTable, paintMaterialsTable, baseTypesTable } from "@workspace/db";
 import { and, eq, desc, sql } from "drizzle-orm";
 import { artworkAvailability } from "./orders";
 import { ON_SHOW } from "./on-show";
 import { publicGalleries } from "./galleries";
+import { collectionPage, collectionPages, collectionsOf, guideBySlug, publishedGuides, type CollectionPage } from "./collections";
 
 const SITE_NAME = "Maktaba Al-Fann";
 const DEFAULT_TITLE = "Maktaba Al-Fann — Online Gallery of Pakistani Art";
@@ -28,6 +29,7 @@ const PRIVATE = /^\/(admin|staff|account|cart|museum|portals|collector|artist-po
 /** Every route the React app knows (anything else is a 404). */
 const KNOWN = [
   /^\/$/, /^\/art$/, /^\/art\/\d+$/, /^\/gallery$/, /^\/gallery\/[a-z0-9-]+$/, /^\/artists$/, /^\/artists\/\d+$/, /^\/specialty$/, /^\/shop$/,
+  /^\/paintings$/, /^\/paintings\/[a-z0-9-]+$/, /^\/guides$/, /^\/guides\/[a-z0-9-]+$/,
   /^\/about$/, /^\/privacy$/, /^\/terms$/, /^\/sitemap$/, /^\/cart$/, /^\/museum$/, /^\/account$/, /^\/portals$/, /^\/collector$/, /^\/staff$/,
   /^\/admin(\/login)?$/, /^\/artist-portal(\/register|\/submit)?$/, /^\/gallery-portal$/, /^\/sign-(in|up)(\/.*)?$/,
 ];
@@ -38,6 +40,16 @@ const STATIC_PAGES: Record<string, { title: string; description: string }> = {
     title: "Buy Original Pakistani Paintings Online | Maktaba Al-Fann",
     description:
       "Browse original paintings, calligraphy, drawings and sculpture by Pakistani artists. Filter by style, medium and size, and order online with delivery in Pakistan and abroad.",
+  },
+  "/paintings": {
+    title: "Pakistani Paintings by Subject, Medium & Price | Maktaba Al-Fann",
+    description:
+      "Find original Pakistani paintings by subject, medium or price: calligraphy, Ayat-ul-Kursi, old Lahore, landscapes, Sufi, oil, watercolour, and works under Rs 50,000.",
+  },
+  "/guides": {
+    title: "Art Guides: Buying, Framing & Gifting Paintings | Maktaba Al-Fann",
+    description:
+      "Plain guides to Pakistani art: how to buy a painting online, choose calligraphy, pick the right size, compare oil and acrylic, give art as a gift and send it abroad.",
   },
   "/gallery": {
     title: "Partner Galleries — Art from Pakistani Galleries | Maktaba Al-Fann",
@@ -136,31 +148,52 @@ function organization(base: string) {
   ];
 }
 
+/**
+ * A painting's title and description for search results: what it is, by whom, medium and size first;
+ * the gallery's name only when there is room. Keep the same in artifacts/art-gallery/src/lib/seo.ts.
+ */
+function artworkText(a: {
+  title: string; artistName: string; category: string; style?: string | null; material?: string | null; base?: string | null;
+  widthCm?: number | null; heightCm?: number | null; year?: number | null; price?: number | null; sold: boolean; history?: string | null; shortDescription?: string | null;
+}): { title: string; description: string } {
+  const painting = /painting/i.test(a.category);
+  const kind = painting ? `${a.style === "Calligraphy" ? "Calligraphy" : a.material ?? ""} Painting`.trim() : a.style || a.category;
+  const size = a.widthCm && a.heightCm ? `${a.widthCm} × ${a.heightCm} cm` : "";
+  const name = `${a.title} by ${a.artistName} — ${kind}${size ? `, ${size}` : ""}`;
+  const title = name.length + SITE_NAME.length + 3 <= 75 ? `${name} | ${SITE_NAME}` : clip(name, 75);
+  const history = (a.history ?? "").trim();
+  const short = (a.shortDescription ?? "").trim();
+  const made = [a.material, a.base].filter(Boolean).join(" on ").toLowerCase();
+  const facts = [made, size, a.year ? String(a.year) : ""].filter(Boolean).join(", ");
+  const price = a.sold ? "Sold." : a.price != null ? `Rs ${Math.round(a.price).toLocaleString("en-US")}.` : "";
+  const text = history.length >= 70 ? history : short.length >= 70 ? short
+    : `${a.title}, an original ${painting ? "painting" : kind.toLowerCase()} by Pakistani artist ${a.artistName}${facts ? `: ${facts}` : ""}. ${price ? `${price} ` : ""}See it framed in a room in 3D at ${SITE_NAME}, Lahore.`;
+  return { title, description: clip(text, 160) };
+}
+
 async function artworkMeta(base: string, id: number): Promise<PageMeta | null> {
   const [a] = await db
     .select({
       id: artworksTable.id, title: artworksTable.title, imageUrl: artworksTable.imageUrl,
-      shortDescription: artworksTable.shortDescription, year: artworksTable.year, medium: artworksTable.medium,
+      shortDescription: artworksTable.shortDescription, history: artworksTable.history, year: artworksTable.year, medium: artworksTable.medium,
       widthCm: artworksTable.widthCm, heightCm: artworksTable.heightCm, displayPrice: artworksTable.displayPrice,
       artistId: artistsTable.id, artistName: artistsTable.name, artistCountry: artistsTable.country,
-      category: artCategoriesTable.name, style: artStylesTable.name,
+      category: artCategoriesTable.name, style: artStylesTable.name, material: paintMaterialsTable.name, base: baseTypesTable.name,
     })
     .from(artworksTable)
     .innerJoin(artistsTable, eq(artworksTable.artistId, artistsTable.id))
     .innerJoin(artCategoriesTable, eq(artworksTable.artCategoryId, artCategoriesTable.id))
     .leftJoin(artStylesTable, eq(artworksTable.artStyleId, artStylesTable.id))
+    .leftJoin(paintMaterialsTable, eq(artworksTable.paintMaterialId, paintMaterialsTable.id))
+    .leftJoin(baseTypesTable, eq(artworksTable.baseTypeId, baseTypesTable.id))
     .where(and(eq(artworksTable.id, id), eq(artworksTable.status, "approved"), eq(artistsTable.isVerified, "approved")));
   if (!a) return null;
 
   const url = `${base}/art/${a.id}`;
   const image = abs(base, a.imageUrl);
-  const kind = a.style || a.category;
-  const title = clip(`${a.title} by ${a.artistName} — ${kind} | ${SITE_NAME}`, 70);
-  const lead = (a.shortDescription ?? "").trim();
-  const about = `An original work by Pakistani artist ${a.artistName} — ${kind}${a.year ? `, ${a.year}` : ""}${a.widthCm && a.heightCm ? `, ${a.widthCm} × ${a.heightCm} cm` : ""}. Available at ${SITE_NAME}.`;
-  const description = clip(lead.length >= 70 ? lead : `${lead ? lead.replace(/[.\s]*$/, ". ") : ""}${about}`, 160);
   const held = (await artworkAvailability([a.id])).get(a.id);
   const price = a.displayPrice != null ? Number(a.displayPrice) : null;
+  const { title, description } = artworkText({ ...a, price, sold: held === "sold" });
 
   const artwork: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -193,9 +226,10 @@ async function artworkMeta(base: string, id: number): Promise<PageMeta | null> {
       },
     });
   }
+  const subject = (await collectionsOf(a.id)).find((c) => c.def.group === "Subject");
   return {
     status: 200, title, description, canonical: url, image, type: "product", noindex: false,
-    jsonLd: [artwork, breadcrumbs(base, [["Home", "/"], ["Artworks", "/art"], [a.title, `/art/${a.id}`]])],
+    jsonLd: [artwork, breadcrumbs(base, [["Home", "/"], subject ? [subject.def.name, `/paintings/${subject.def.slug}`] : ["Artworks", "/art"], [a.title, `/art/${a.id}`]])],
   };
 }
 
@@ -232,6 +266,51 @@ async function artistMeta(base: string, id: number): Promise<PageMeta | null> {
   };
 }
 
+/** A list of artworks as structured data (the first 30). */
+const itemList = (base: string, works: { id: number; title: string }[]) => ({
+  "@type": "ItemList",
+  numberOfItems: works.length,
+  itemListElement: works.slice(0, 30).map((w, i) => ({ "@type": "ListItem", position: i + 1, url: `${base}/art/${w.id}`, name: w.title })),
+});
+
+function collectionMeta(base: string, c: CollectionPage): PageMeta {
+  const url = `${base}/paintings/${c.def.slug}`;
+  return {
+    status: 200, title: c.def.title, description: clip(c.def.description, 160), canonical: url,
+    image: abs(base, c.works.find((w) => w.imageUrl)?.imageUrl), type: "website", noindex: false,
+    jsonLd: [
+      {
+        "@context": "https://schema.org", "@type": "CollectionPage", "@id": url, name: c.def.name, url, description: c.def.description,
+        isPartOf: { "@id": `${base}/#website` }, mainEntity: itemList(base, c.works),
+      },
+      {
+        "@context": "https://schema.org", "@type": "FAQPage",
+        mainEntity: c.def.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      },
+      breadcrumbs(base, [["Home", "/"], ["Paintings", "/paintings"], [c.def.name, `/paintings/${c.def.slug}`]]),
+    ],
+  };
+}
+
+async function guideMeta(base: string, slug: string): Promise<PageMeta | null> {
+  const g = guideBySlug(slug);
+  if (!g) return null;
+  const url = `${base}/guides/${g.slug}`;
+  const cover = (await collectionPage(g.collections[0] ?? ""))?.works.find((w) => w.imageUrl)?.imageUrl;
+  return {
+    status: 200, title: g.title, description: clip(g.description, 160), canonical: url, image: abs(base, cover), type: "article", noindex: false,
+    jsonLd: [
+      {
+        "@context": "https://schema.org", "@type": "Article", "@id": `${url}#article`, headline: g.heading, description: g.description,
+        url, mainEntityOfPage: url, image: abs(base, cover), datePublished: g.published, dateModified: g.updated, inLanguage: "en",
+        author: { "@type": "Organization", name: SITE_NAME, url: `${base}/` },
+        publisher: { "@type": "Organization", name: SITE_NAME, url: `${base}/`, logo: { "@type": "ImageObject", url: `${base}/logo.svg` } },
+      },
+      breadcrumbs(base, [["Home", "/"], ["Articles", "/guides"], [g.heading, `/guides/${g.slug}`]]),
+    ],
+  };
+}
+
 /** Meta for any path the SPA fallback serves. */
 export async function pageMeta(req: Request, pathname: string): Promise<PageMeta> {
   const base = siteUrl(req);
@@ -248,6 +327,10 @@ export async function pageMeta(req: Request, pathname: string): Promise<PageMeta
     if (m) return (await artworkMeta(base, Number(m[1]))) ?? notFound();
     m = /^\/artists\/(\d+)$/.exec(p);
     if (m) return (await artistMeta(base, Number(m[1]))) ?? notFound();
+    m = /^\/paintings\/([a-z0-9-]+)$/.exec(p);
+    if (m) { const c = await collectionPage(m[1]!); return c ? collectionMeta(base, c) : notFound(); }
+    m = /^\/guides\/([a-z0-9-]+)$/.exec(p);
+    if (m) return (await guideMeta(base, m[1]!)) ?? notFound();
     m = /^\/gallery\/([a-z0-9-]+)$/.exec(p);
     if (m) {
       const g = (await publicGalleries()).find((x) => x.slug === m![1]);
@@ -323,20 +406,25 @@ export async function sitemapXml(req: Request): Promise<string> {
   const base = siteUrl(req);
   const day = (d: Date | null | undefined) => (d ? new Date(d).toISOString().slice(0, 10) : undefined);
   const artworks = await db
-    .select({ id: artworksTable.id, updatedAt: artworksTable.updatedAt })
+    .select({ id: artworksTable.id, updatedAt: artworksTable.updatedAt, imageUrl: artworksTable.imageUrl })
     .from(artworksTable)
     .innerJoin(artistsTable, eq(artworksTable.artistId, artistsTable.id))
     .where(and(eq(artworksTable.status, "approved"), eq(artistsTable.isVerified, "approved"), ON_SHOW))
     .orderBy(desc(artworksTable.updatedAt));
+  const pages = await collectionPages();
   const artists = await db
     .select({ id: artistsTable.id, updatedAt: artistsTable.updatedAt })
     .from(artistsTable)
     .where(and(eq(artistsTable.isVerified, "approved"),
       sql`EXISTS (SELECT 1 FROM artworks w WHERE w.artist_id = ${artistsTable.id} AND w.status = 'approved')`));
   const newest = day(artworks[0]?.updatedAt);
-  const urls: { loc: string; lastmod?: string; priority: string }[] = [
+  const urls: { loc: string; lastmod?: string; priority: string; image?: string | null }[] = [
     { loc: "/", lastmod: newest, priority: "1.0" },
     { loc: "/art", lastmod: newest, priority: "0.9" },
+    { loc: "/paintings", lastmod: newest, priority: "0.9" },
+    ...pages.map((c) => ({ loc: `/paintings/${c.def.slug}`, lastmod: day(c.works.reduce<Date | null>((d, w) => (w.updatedAt && (!d || w.updatedAt > d) ? w.updatedAt : d), null)), priority: "0.9" })),
+    { loc: "/guides", priority: "0.6" },
+    ...publishedGuides().map((g) => ({ loc: `/guides/${g.slug}`, lastmod: g.updated, priority: "0.7" })),
     { loc: "/gallery", priority: "0.7" },
     ...(await publicGalleries()).map((g) => ({ loc: `/gallery/${g.slug}`, priority: "0.6" })),
     { loc: "/artists", priority: "0.8" },
@@ -346,13 +434,13 @@ export async function sitemapXml(req: Request): Promise<string> {
     { loc: "/privacy", priority: "0.2" },
     { loc: "/terms", priority: "0.2" },
     { loc: "/sitemap", priority: "0.3" },
-    ...artworks.map((a) => ({ loc: `/art/${a.id}`, lastmod: day(a.updatedAt), priority: "0.8" })),
+    ...artworks.map((a) => ({ loc: `/art/${a.id}`, lastmod: day(a.updatedAt), priority: "0.8", image: a.imageUrl })),
     ...artists.map((a) => ({ loc: `/artists/${a.id}`, lastmod: day(a.updatedAt), priority: "0.7" })),
   ];
   return [
     `<?xml version="1.0" encoding="UTF-8"?>`,
-    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
-    ...urls.map((u) => `  <url><loc>${base}${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ""}<priority>${u.priority}</priority></url>`),
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">`,
+    ...urls.map((u) => `  <url><loc>${base}${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ""}<priority>${u.priority}</priority>${u.image ? `<image:image><image:loc>${esc(abs(base, u.image))}</image:loc></image:image>` : ""}</url>`),
     `</urlset>`,
     "",
   ].join("\n");

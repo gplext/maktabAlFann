@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { useCallback, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -102,7 +103,7 @@ export function ArtCarousel({ items, intervalMs = 3000, endless = false, speed =
           <Link key={`${artwork.id}-${i}`} href={`/art/${artwork.id}`}
             className="block group snap-start shrink-0 w-[46%] sm:w-[31%] md:w-[23.5%] lg:w-[18.8%]">
             <div className="aspect-[2/3] overflow-hidden bg-background border border-border relative">
-              <img loading="lazy" decoding="async" src={artwork.imageUrl} alt={artwork.title}
+              <img loading="lazy" decoding="async" src={sized(artwork.imageUrl, 960)} alt={artwork.title}
                 className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               {artwork.artType && (

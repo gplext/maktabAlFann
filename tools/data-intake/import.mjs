@@ -95,6 +95,12 @@ if (check.status !== 0) { console.error("\nThe data has errors — fix them (see
 
 const data = {};
 for (const [k, ent] of Object.entries(ENTITIES)) data[k] = await loadRecords(dir, ent);
+// Long artwork descriptions kept in their own file (descriptions.json: { "<artwork key>": "text" }), see set-descriptions.mjs.
+const descriptionsFile = path.join(path.resolve(dir), "descriptions.json");
+if (fs.existsSync(descriptionsFile)) {
+  const texts = JSON.parse(fs.readFileSync(descriptionsFile, "utf8"));
+  for (const w of data.artworks) if (!w.longDescription && texts[w.key]) w.longDescription = texts[w.key];
+}
 
 // ── Pictures: download into the local uploads folder ───────────────────
 const envFile = fs.existsSync(path.join(root, ".env")) ? fs.readFileSync(path.join(root, ".env"), "utf8") : "";
@@ -283,7 +289,8 @@ try {
       paint_material_id: await lookupId("paintMaterials", w.paintMaterial), base_type_id: await lookupId("baseTypes", w.baseType),
       medium: w.medium ?? "", theme: w.theme ?? "", year: w.year ?? 0, image_url: img, thumbnail_url: img,
       short_description: w.shortDescription ?? "",
-      history: [w.longDescription ?? "", w.heldBy ? `Held in the collection of ${w.heldBy}.` : ""].filter(Boolean).join("\n\n"),
+      // Only when the data has a text, so a re-import doesn't wipe a description written in Admin.
+      ...(w.longDescription || w.heldBy ? { history: [w.longDescription ?? "", w.heldBy ? `Held in the collection of ${w.heldBy}.` : ""].filter(Boolean).join("\n\n") } : {}),
       dimensions: w.widthCm != null && w.heightCm != null ? `${w.widthCm} x ${w.heightCm} cm` : "",
       width_cm: cm(w.widthCm), height_cm: cm(w.heightCm), depth_cm: cm(w.depthCm),
       // Only when the data says so, so a re-import doesn't undo artworks featured in Admin.

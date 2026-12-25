@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { useListArtists, useGetArtist, useGetArtistPortfolio, getGetArtistQueryKey, getGetArtistPortfolioQueryKey } from "@workspace/api-client-react";
 import type { Artist } from "@workspace/api-client-react";
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -492,7 +493,7 @@ function ArtistTileRow({ artist, index }: { artist: Artist; index: number }) {
               <Link key={aw.id} href={`/artists/${artist.id}`} className="block overflow-hidden group/thumb">
                 <div className="aspect-[4/3] relative">
                   <img loading="lazy" decoding="async"
-                    src={aw.thumbnailUrl ?? aw.imageUrl}
+                    src={sized(aw.thumbnailUrl || aw.imageUrl, 480)}
                     alt={aw.title}
                     className="w-full h-full object-cover grayscale-[20%] group-hover/thumb:grayscale-0 transition-all duration-500 group-hover/thumb:scale-[1.04]"
                   />

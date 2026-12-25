@@ -2,7 +2,6 @@ import {
   useGetArtwork,
   getGetArtworkQueryKey,
   useAddToCart,
-  useListArtworks,
   useGetArtworkAddons,
   getGetArtworkAddonsQueryKey,
 } from "@workspace/api-client-react";
@@ -19,7 +18,9 @@ import { formatMoney } from "@/lib/money";
 import { EnquireButton } from "@/components/enquire-dialog";
 import { FramedThumb } from "@/components/framed-thumb";
 import Timeline from "@/components/timeline";
-import { usePageMeta, clip, SITE_NAME } from "@/lib/seo";
+import { usePageMeta, artworkText } from "@/lib/seo";
+import { sized } from "@/lib/image";
+import { CollectionLinks, type CollectionLink, type Work } from "@/components/work-card";
 
 /** Shop items of type "Frames" (any capitalisation). */
 const isFrameType = (t: string) => /^frames?$/i.test(t.trim());
@@ -34,8 +35,10 @@ export default function ArtworkDetail() {
     query: { enabled: !!id, queryKey: getGetArtworkAddonsQueryKey(Number(id)) },
   });
   usePageMeta(artwork ? {
-    title: clip(`${artwork.title} by ${artwork.artistName} — ${artwork.artStyle || artwork.artCategory} | ${SITE_NAME}`, 70),
-    description: clip(((artwork.shortDescription ?? "").trim().length >= 70 ? artwork.shortDescription : `${(artwork.shortDescription ?? "").trim() ? (artwork.shortDescription ?? "").trim().replace(/[.\s]*$/, ". ") : ""}An original work by Pakistani artist ${artwork.artistName} — ${artwork.artStyle || artwork.artCategory}${artwork.year ? `, ${artwork.year}` : ""}. Available at ${SITE_NAME}.`) ?? "", 160),
+    ...artworkText({
+      ...artwork, category: artwork.artCategory ?? "", style: artwork.artStyle, material: artwork.paintMaterial, base: artwork.baseType,
+      price: artwork.displayPrice, sold: (artwork as { availability?: string }).availability === "sold",
+    }),
     image: artwork.imageUrl,
   } : null);
 
@@ -443,7 +446,7 @@ export default function ArtworkDetail() {
                 {artwork.artistPhotoUrl && (
                   <div className="w-28 flex-shrink-0 overflow-hidden bg-background">
                     <img loading="lazy" decoding="async"
-                      src={artwork.artistPhotoUrl}
+                      src={sized(artwork.artistPhotoUrl, 480)}
                       alt={`Portrait of ${artwork.artistName}`}
                       className="w-full h-full object-cover"
                       style={{ minHeight: "112px" }}
@@ -489,27 +492,20 @@ export default function ArtworkDetail() {
       </div>
 
       {/* ── Related Works ── */}
-      <RelatedWorks currentId={artwork.id} artStyle={artwork.artStyle} artCategory={artwork.artCategory} />
+      <RelatedWorks currentId={artwork.id} />
     </div>
   );
 }
 
-function RelatedWorks({
-  currentId,
-  artStyle,
-  artCategory,
-}: {
-  currentId: number;
-  artStyle?: string | null;
-  artCategory?: string | null;
-}) {
-  // Prefer style for "related"; fall back to category when the artwork has no
-  // style set, so the section is never empty for want of a filter.
-  const label = artStyle || artCategory || "";
-  const { data: all, isLoading } = useListArtworks(
-    artStyle ? { artStyle } : artCategory ? { artCategory } : {},
-  );
-  const related = useMemo(() => (all ?? []).filter((a) => a.id !== currentId).slice(0, 8), [all, currentId]);
+/** Works on the same subject, and links to the /paintings pages this work belongs to. */
+function RelatedWorks({ currentId }: { currentId: number }) {
+  const { data, isLoading } = useQuery<{ collections: CollectionLink[]; works: Work[] }>({
+    queryKey: ["/artworks/similar", currentId],
+    queryFn: async () => { const r = await fetch(`/api/artworks/${currentId}/similar`); if (!r.ok) throw new Error("similar"); return r.json(); },
+    staleTime: 60_000,
+  });
+  const related = data?.works ?? [];
+  const collections = data?.collections ?? [];
   if (isLoading || related.length === 0) return null;
 
   return (
@@ -518,14 +514,14 @@ function RelatedWorks({
         <div className="flex items-baseline gap-8 mb-10">
           <h2 className="font-display text-3xl md:text-4xl text-primary">Related Works</h2>
           <div className="flex-1 h-px bg-border hidden md:block" />
-          <span className="text-[10px] uppercase tracking-[0.3em] text-secondary hidden md:block">{label}</span>
+          <span className="text-[10px] uppercase tracking-[0.3em] text-secondary hidden md:block">{collections[0]?.label}</span>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           {related.map((art, i) => (
             <motion.div key={art.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06, duration: 0.6 }}>
               <Link href={`/art/${art.id}`} className="block group">
                 <div className="relative overflow-hidden bg-background border border-border h-[160px] md:h-[200px]">
-                  <img loading="lazy" decoding="async" src={art.imageUrl} alt={art.title} className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105" />
+                  <img loading="lazy" decoding="async" src={sized(art.imageUrl, 480)} alt={`${art.title} by ${art.artistName}`} className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-50 group-hover:opacity-90 transition-opacity duration-500" />
                   <div className="absolute bottom-0 inset-x-0 p-3 translate-y-1 group-hover:translate-y-0 transition-transform duration-400">
                     <h4 className="font-display text-xs md:text-sm text-white leading-tight line-clamp-2">{art.title}</h4>
@@ -539,6 +535,7 @@ function RelatedWorks({
             </motion.div>
           ))}
         </div>
+        {collections.length > 0 && <div className="mt-12"><CollectionLinks items={collections} /></div>}
         <div className="mt-12 text-center">
           <Link href="/art" className="inline-flex items-center gap-4 text-primary hover:text-secondary transition-colors group">
             <span className="font-display text-base uppercase tracking-widest">View Full Collection</span>

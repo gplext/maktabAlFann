@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { useListArtworks, useGetArtworkFilters } from "@workspace/api-client-react";
 import { SoldTag, isSoldArt } from "@/components/sold-tag";
 import { useMemo, useState, useEffect } from "react";
@@ -431,7 +432,7 @@ function MosaicGroup({
         {/* Large hero */}
         <Link href={`/art/${hero.id}`} className="block group overflow-hidden bg-card border border-border flex-shrink-0 relative" style={{ width: "66.67%" }}>
           <img loading="lazy" decoding="async"
-            src={hero.imageUrl}
+            src={sized(hero.imageUrl, 960)}
             alt={hero.title}
             className="w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
           />
@@ -463,7 +464,7 @@ function MosaicGroup({
                 className="block group overflow-hidden bg-card border border-border relative flex-1"
               >
                 <img loading="lazy" decoding="async"
-                  src={art.imageUrl}
+                  src={sized(art.imageUrl, 480)}
                   alt={art.title}
                   className="w-full h-full object-cover grayscale-[15%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
                 />
@@ -488,7 +489,7 @@ function MosaicGroup({
           {strip.map((art) => (
             <Link key={art.id} href={`/art/${art.id}`} className="block group overflow-hidden bg-card border border-border relative h-[140px] md:h-[160px]">
               <img loading="lazy" decoding="async"
-                src={art.imageUrl}
+                src={sized(art.imageUrl, 480)}
                 alt={art.title}
                 className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-600 group-hover:scale-105"
               />
@@ -509,7 +510,7 @@ function MosaicGroup({
           {shownRest.map((art) => (
             <Link key={art.id} href={`/art/${art.id}`} className="block group overflow-hidden bg-card border border-border relative h-[140px] md:h-[160px]">
               <img loading="lazy" decoding="async"
-                src={art.imageUrl}
+                src={sized(art.imageUrl, 480)}
                 alt={art.title}
                 className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-600 group-hover:scale-105"
               />
@@ -554,7 +555,7 @@ function SearchResultCard({ artwork }: { artwork: Artwork }) {
     <Link href={`/art/${artwork.id}`} className="block group">
       <div className="aspect-[3/4] overflow-hidden bg-card border border-border relative">
         <img loading="lazy" decoding="async"
-          src={artwork.imageUrl}
+          src={sized(artwork.imageUrl, 480)}
           alt={artwork.title}
           className="w-full h-full object-cover grayscale-[15%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
         />

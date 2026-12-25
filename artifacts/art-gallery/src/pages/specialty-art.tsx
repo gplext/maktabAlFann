@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { useListArtworks } from "@workspace/api-client-react";
 import type { Artwork } from "@workspace/api-client-react";
 import { useMemo, useState } from "react";
@@ -211,7 +212,7 @@ function SpecialtyMosaicGroup({
           style={{ width: "66.67%" }}
         >
           <img loading="lazy" decoding="async"
-            src={hero.imageUrl}
+            src={sized(hero.imageUrl, 960)}
             alt={hero.title}
             className="w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
           />
@@ -245,7 +246,7 @@ function SpecialtyMosaicGroup({
                 className="block group overflow-hidden bg-card border border-border relative flex-1"
               >
                 <img loading="lazy" decoding="async"
-                  src={art.imageUrl}
+                  src={sized(art.imageUrl, 480)}
                   alt={art.title}
                   className="w-full h-full object-cover grayscale-[15%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
                 />
@@ -277,7 +278,7 @@ function SpecialtyMosaicGroup({
               className="block group overflow-hidden bg-card border border-border relative h-[140px] md:h-[160px]"
             >
               <img loading="lazy" decoding="async"
-                src={art.imageUrl}
+                src={sized(art.imageUrl, 480)}
                 alt={art.title}
                 className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-600 group-hover:scale-105"
               />
@@ -305,7 +306,7 @@ function SpecialtyMosaicGroup({
               className="block group overflow-hidden bg-card border border-border relative h-[140px] md:h-[160px]"
             >
               <img loading="lazy" decoding="async"
-                src={art.imageUrl}
+                src={sized(art.imageUrl, 480)}
                 alt={art.title}
                 className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-600 group-hover:scale-105"
               />

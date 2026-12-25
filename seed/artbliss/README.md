@@ -10,3 +10,10 @@ Load it on the live site from Coolify → the app → Terminal:
 
     node tools/data-intake/import.mjs seed/artbliss --batch artbliss-v1 --create-lookups --allow-remote --apply
     node tools/data-intake/set-carousel.mjs --carousel home-hero --batch artbliss-v1 --keys-file seed/artbliss/home-carousel.txt --allow-remote --apply
+
+- `descriptions.json` — long descriptions written from the pictures, one for every work shown on the site.
+- `artist-biographies.json` — the artists' biographies, saved by the same command.
+
+  Save both without a full import:
+
+      node tools/data-intake/set-descriptions.mjs seed/artbliss --batch artbliss-v1 --allow-remote --apply

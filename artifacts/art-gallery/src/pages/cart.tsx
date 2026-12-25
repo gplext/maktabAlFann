@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { useGetCart, getGetCartQueryKey, useRemoveFromCart } from "@workspace/api-client-react";
 import { useCartSession, HISTORY_CLAIMED } from "@/hooks/useCartSession";
 import { Loader2, Trash2, Package, CheckSquare, Square, Clock, Truck, CheckCircle, Box, Plus, X, ChevronDown, Check } from "lucide-react";
@@ -281,7 +282,7 @@ export default function Cart() {
                       </button>
 
                       <div className="w-full sm:w-1/3 aspect-square sm:aspect-auto sm:h-48 overflow-hidden bg-background relative">
-                        <img loading="lazy" decoding="async" src={item.imageUrl} alt={item.title} className="w-full h-full object-contain" />
+                        <img loading="lazy" decoding="async" src={sized(item.imageUrl, 480)} alt={item.title} className="w-full h-full object-contain" />
                         {inWarehouse && (
                           <span className="absolute top-2 left-2 bg-emerald-600 text-white text-[9px] uppercase tracking-widest px-1.5 py-0.5">In Stock</span>
                         )}

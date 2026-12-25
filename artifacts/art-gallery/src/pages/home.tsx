@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { useGetFeaturedArtworks, useGetGalleryStats, useListArtworks } from "@workspace/api-client-react";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "wouter";
@@ -280,7 +281,7 @@ export default function Home() {
                       {/* On desktop the image fills the whole row, however tall the text beside it is: no empty band. */}
                       <div className="aspect-[4/3] md:aspect-auto md:absolute md:inset-0 overflow-hidden relative">
                         <img loading="lazy" decoding="async"
-                          src={artwork.imageUrl}
+                          src={sized(artwork.imageUrl, 960)}
                           alt={artwork.title}
                           className="w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
                         />
@@ -290,7 +291,7 @@ export default function Home() {
 
                     <div className="flex flex-col justify-center px-8 md:px-12 py-10 md:py-16 flex-1">
                       <span className="text-[10px] uppercase tracking-[0.35em] text-secondary mb-4">
-                        {artwork.theme} &nbsp;·&nbsp; {artwork.year}
+                        {[artwork.theme, artwork.year || null].filter(Boolean).join(" \u00a0·\u00a0 ")}
                       </span>
                       <h3 className="font-display text-2xl md:text-3xl text-primary leading-snug mb-4">
                         <Link href={`/art/${artwork.id}`} className="hover:text-secondary transition-colors">

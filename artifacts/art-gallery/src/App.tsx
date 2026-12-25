@@ -22,6 +22,10 @@ import Galleries from "@/pages/galleries";
 import GalleryDetail from "@/pages/gallery-detail";
 import SpecialtyArt from "@/pages/specialty-art";
 import Shop from "@/pages/shop";
+const Paintings = lazy(() => import("@/pages/paintings"));
+const PaintingCollection = lazy(() => import("@/pages/painting-collection"));
+const Guides = lazy(() => import("@/pages/guides"));
+const GuideArticle = lazy(() => import("@/pages/guide-article"));
 const Admin = lazy(() => import("@/pages/admin"));
 const ArtistPortal = lazy(() => import("@/pages/artist-portal"));
 const ArtistPortalRegister = lazy(() => import("@/pages/artist-portal-register"));
@@ -84,6 +88,10 @@ function Router() {
           <Route path="/artists/:id" component={ArtistProfile} />
           <Route path="/specialty" component={SpecialtyArt} />
           <Route path="/shop" component={Shop} />
+          <Route path="/paintings" component={Paintings} />
+          <Route path="/paintings/:slug" component={PaintingCollection} />
+          <Route path="/guides" component={Guides} />
+          <Route path="/guides/:slug" component={GuideArticle} />
           <Route path="/cart" component={Cart} />
           <Route path="/about" component={About} />
           <Route path="/contact">{() => <Redirect to="/about#contact" />}</Route>
