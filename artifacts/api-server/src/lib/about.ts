@@ -7,7 +7,7 @@ import { db, galleryAboutTable } from "@workspace/db";
 const DEFAULT_ABOUT = {
   id: 0,
   name: "Maktaba Al-Fann",
-  founded: 2023,
+  founded: 2025,
   mission:
     "To bring the soulful art of Pakistan to collectors and art lovers everywhere — every work shown with its style, its technique and the story of the artist who made it.",
   history:
