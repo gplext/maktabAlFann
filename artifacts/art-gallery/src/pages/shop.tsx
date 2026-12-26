@@ -1,7 +1,7 @@
 import { useListShopItems } from "@workspace/api-client-react";
 import type { ShopItem } from "@workspace/api-client-react";
 import { useState, useMemo, useEffect } from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { Loader2, Package, X } from "lucide-react";
 import { EnquiryForm } from "@/components/enquire-dialog";
 import { usePageMeta, SITE_NAME } from "@/lib/seo";
@@ -84,7 +84,7 @@ export default function Shop() {
             Shop
           </motion.h1>
           <div className="w-24 h-[1px] bg-secondary mx-auto mb-8" />
-          <p className="text-base text-foreground/60 max-w-2xl mx-auto italic">
+          <p className="text-base text-foreground/70 max-w-2xl mx-auto italic">
             Reproductions, AI art prints and our printing &amp; framing services — and stationery for the art lover.
           </p>
         </header>
@@ -97,7 +97,7 @@ export default function Shop() {
               className={`px-5 py-2 text-[10px] uppercase tracking-[0.2em] font-display border transition-all duration-200 ${
                 activeType === t
                   ? "bg-primary text-primary-foreground border-primary"
-                  : "border-border text-foreground/55 hover:text-primary hover:border-primary"
+                  : "border-border text-foreground/70 hover:text-primary hover:border-primary"
               }`}
             >
               {t}
@@ -107,7 +107,7 @@ export default function Shop() {
 
         {activeType === "Services" && <ServicesIntro />}
         {activeType === "AI Art" && (
-          <p className="text-center text-sm text-foreground/60 max-w-2xl mx-auto -mt-4 mb-10 italic">
+          <p className="text-center text-sm text-foreground/70 max-w-2xl mx-auto -mt-4 mb-10 italic">
             Original digital artworks created with artificial intelligence and inspired by Pakistan — its monuments, landscapes,
             truck art and Sufi traditions — printed on canvas.
           </p>
@@ -119,7 +119,7 @@ export default function Shop() {
         ) : !allItems || allItems.length === 0 ? (
           <div className="text-center py-32 border border-border bg-card">
             <Package size={40} className="mx-auto mb-4 text-foreground/20" />
-            <p className="text-xl text-foreground/50 font-display">
+            <p className="text-xl text-foreground/70 font-display">
               {activeType === "All" ? "No items in the shop yet." : `No ${activeType} items available.`}
             </p>
           </div>
@@ -150,6 +150,7 @@ export default function Shop() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
           >
+            <h2 className="sr-only">{activeType}</h2>
             <ItemGrid items={allItems} onOpen={open} />
           </motion.div>
         )}
@@ -160,7 +161,7 @@ export default function Shop() {
               <span className="text-xs uppercase tracking-widest text-secondary">{frameStyles.length} styles</span>
               <div className="flex-1 h-[1px] bg-border hidden sm:block" />
             </div>
-            <p className="text-sm text-foreground/60 mb-8 italic">
+            <p className="text-sm text-foreground/70 mb-8 italic">
               Frames from our gallery walls. Every frame is made to measure — add one to any artwork on its page or in your collection, or send an enquiry for your own art.
             </p>
             <ItemGrid items={frameStyles} onOpen={open} empty />
@@ -233,11 +234,11 @@ function ShopCard({ item, frame, painting, onOpen }: { item: ShopItem; frame?: F
           {item.name}
         </h3>
         {item.description && (
-          <p className="text-xs text-foreground/55 italic line-clamp-2 mb-4 flex-1 leading-relaxed">
+          <p className="text-xs text-foreground/70 italic line-clamp-2 mb-4 flex-1 leading-relaxed">
             {item.description}
           </p>
         )}
-        {frame && <p className="text-sm font-display text-secondary mb-3">{formatMoney(frame.price)} <span className="text-[10px] text-foreground/45 uppercase tracking-widest">made to measure</span></p>}
+        {frame && <p className="text-sm font-display text-secondary mb-3">{formatMoney(frame.price)} <span className="text-[10px] text-foreground/70 uppercase tracking-widest">made to measure</span></p>}
         {!frame && Number(item.price) > 0 && <p className="text-sm font-display text-secondary mb-3">{formatMoney(Number(item.price))}</p>}
         <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(); }}
           className="mt-auto w-full py-2.5 border border-primary text-primary text-[9px] uppercase tracking-[0.25em] font-display hover:bg-primary hover:text-primary-foreground transition-all duration-200">
@@ -272,7 +273,7 @@ function ShopItemModal({ id, onClose }: { id: number; onClose: () => void }) {
         </button>
         {isLoading || !item ? (
           <div className="md:col-span-2 py-24 text-center">
-            {isLoading ? <Loader2 className="animate-spin text-primary w-10 h-10 mx-auto" /> : <p className="font-display text-xl text-foreground/50">This item is no longer available.</p>}
+            {isLoading ? <Loader2 className="animate-spin text-primary w-10 h-10 mx-auto" /> : <p className="font-display text-xl text-foreground/70">This item is no longer available.</p>}
           </div>
         ) : (<>
           <div className="bg-card flex items-center justify-center p-4 md:p-6 min-h-[280px]">
@@ -290,7 +291,7 @@ function ShopItemModal({ id, onClose }: { id: number; onClose: () => void }) {
             <h2 className="font-display text-2xl md:text-3xl text-primary mb-3 leading-tight">{item.name}</h2>
             <p className="font-display text-lg text-secondary mb-4">
               {price > 0 ? formatMoney(price) : "Price on request"}
-              {frame && <span className="ml-2 text-[10px] text-foreground/45 uppercase tracking-widest">made to measure</span>}
+              {frame && <span className="ml-2 text-[10px] text-foreground/70 uppercase tracking-widest">made to measure</span>}
             </p>
             {item.description && <p className="text-sm text-foreground/70 leading-relaxed mb-6 whitespace-pre-line">{item.description}</p>}
 
@@ -315,14 +316,14 @@ function ServicesIntro() {
     <section className="mb-12 border border-border bg-card p-6 md:p-10">
       <p className="text-[10px] uppercase tracking-[0.3em] text-secondary mb-2 text-center">Our services</p>
       <h2 className="font-display text-3xl md:text-4xl text-primary text-center mb-3">Printing &amp; Framing by Maktaba Al-Fann</h2>
-      <p className="text-center text-foreground/65 max-w-2xl mx-auto mb-8">
+      <p className="text-center text-foreground/70 max-w-2xl mx-auto mb-8">
         The same care we give our gallery, for your own art: prints that are true to the original, and frames made to protect and show it at its best.
       </p>
       <div className="grid md:grid-cols-3 gap-6">
         {points.map((p) => (
           <div key={p.title} className="border-t-2 border-secondary pt-4">
             <h3 className="font-display text-lg text-primary mb-2">{p.title}</h3>
-            <p className="text-sm text-foreground/65 leading-relaxed">{p.text}</p>
+            <p className="text-sm text-foreground/70 leading-relaxed">{p.text}</p>
           </div>
         ))}
       </div>

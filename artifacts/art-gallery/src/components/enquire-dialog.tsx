@@ -54,7 +54,7 @@ function EnquireDialog({ items, onClose }: { items: EnquiryItem[]; onClose: () =
               {it.imageUrl && <img src={it.imageUrl} alt="" className="w-12 h-12 object-cover border border-border flex-shrink-0" />}
               <div className="min-w-0">
                 <p className="text-sm font-display text-primary truncate">{it.title}</p>
-                <p className="text-[11px] text-foreground/50 truncate">{it.shopItemId ? `Shop · ${it.artistName}` : `by ${it.artistName}`}</p>
+                <p className="text-[11px] text-foreground/70 truncate">{it.shopItemId ? `Shop · ${it.artistName}` : `by ${it.artistName}`}</p>
                 {it.frame && <p className="text-[11px] text-secondary truncate">Frame: {it.frame.name}</p>}
               </div>
             </div>
@@ -106,7 +106,7 @@ export function EnquiryForm({ items }: { items: EnquiryItem[] }) {
 
   const outline = "w-full py-3 border border-border text-[10px] uppercase tracking-[0.25em] font-display hover:border-primary hover:text-primary flex items-center justify-center gap-2";
   const field = "w-full border border-border bg-card p-3 text-sm focus:outline-none focus:border-primary";
-  const label = "block text-[10px] uppercase tracking-[0.2em] text-foreground/50 mb-1";
+  const label = "block text-[10px] uppercase tracking-[0.2em] text-foreground/70 mb-1";
   return (
     <div className="space-y-3">
       {state === "sent" ? (
@@ -139,7 +139,7 @@ export function EnquiryForm({ items }: { items: EnquiryItem[] }) {
           </button>
           {state === "error" && <p className="text-xs text-red-700">{error}</p>}
           {!user && (
-            <p className="text-[11px] text-foreground/50">
+            <p className="text-[11px] text-foreground/70">
               Have an account? <Link href={`/sign-in?after=${encodeURIComponent(here)}`} className="underline">Sign in</Link> to keep your enquiries in one place.
             </p>
           )}

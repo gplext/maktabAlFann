@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { TimelineEvent } from "@workspace/api-client-react";
 
 export default function Timeline({ events }: { events: TimelineEvent[] }) {

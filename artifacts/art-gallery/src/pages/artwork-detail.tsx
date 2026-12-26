@@ -6,7 +6,7 @@ import {
   getGetArtworkAddonsQueryKey,
 } from "@workspace/api-client-react";
 import { useParams } from "wouter";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { m as motion, useScroll, useTransform } from "framer-motion";
 import { useRef, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, Package, MapPin, Tag, Info, Frame, Sofa } from "lucide-react";
@@ -19,7 +19,7 @@ import { EnquireButton } from "@/components/enquire-dialog";
 import { FramedThumb } from "@/components/framed-thumb";
 import Timeline from "@/components/timeline";
 import { usePageMeta, artworkText } from "@/lib/seo";
-import { sized } from "@/lib/image";
+import { CARD_SIZES, MAIN_SIZES, MAIN_WIDTHS, picture, sized } from "@/lib/image";
 import { CollectionLinks, type CollectionLink, type Work } from "@/components/work-card";
 
 /** Shop items of type "Frames" (any capitalisation). */
@@ -177,7 +177,7 @@ export default function ArtworkDetail() {
         {/* ── Header ── */}
         <header className="mb-16 text-center max-w-3xl mx-auto">
           {artwork.tagline && (
-            <p className="text-sm uppercase tracking-widest text-secondary/70 italic mb-3">{artwork.tagline}</p>
+            <p className="text-sm uppercase tracking-widest text-secondary italic mb-3">{artwork.tagline}</p>
           )}
           <span className="text-sm uppercase tracking-widest text-secondary block mb-4">
             {[artwork.nationality, artwork.year || null].filter(Boolean).join(" • ")}
@@ -185,13 +185,13 @@ export default function ArtworkDetail() {
           <h1 className="text-4xl md:text-6xl font-display text-primary mb-6 leading-tight">
             {artwork.title}
           </h1>
-          <p className="text-2xl italic text-foreground/60">by {artwork.artistName}</p>
+          <p className="text-2xl italic text-foreground/70">by {artwork.artistName}</p>
         </header>
 
         {/* ── Main image ── */}
         <div className="mb-24 relative overflow-hidden bg-card border border-border p-4 md:p-8" ref={ref}>
           <motion.div style={{ y: imgY }} className="relative aspect-[4/3] md:aspect-[16/9]">
-            <img src={artwork.imageUrl} alt={`${artwork.title} — ${artwork.artStyle || artwork.artCategory} by ${artwork.artistName}`} fetchPriority="high" className="w-full h-full object-contain" />
+            <img {...picture(artwork, MAIN_SIZES, MAIN_WIDTHS)} alt={`${artwork.title} — ${artwork.artStyle || artwork.artCategory} by ${artwork.artistName}`} fetchPriority="high" className="w-full h-full object-contain" />
           </motion.div>
           {/* 3D: framed close-up and "see it in a room" (not for sculptures and installations) */}
           {artwork.imageUrl && !/sculpt|install/i.test(artwork.artCategory ?? "") && (
@@ -233,9 +233,9 @@ export default function ArtworkDetail() {
 
             {/* Acquire This Work */}
             <div className="bg-card border border-border p-7">
-              <h3 className="font-display text-xl text-primary mb-5 border-b border-border pb-4">
+              <h2 className="font-display text-xl text-primary mb-5 border-b border-border pb-4">
                 Acquire This Work
-              </h3>
+              </h2>
 
               {/* Price */}
               <div className="mb-6">
@@ -245,13 +245,13 @@ export default function ArtworkDetail() {
                   </p>
                 ) : artwork.displayPrice ? (
                   <div className="text-center py-4 border border-secondary/30 bg-secondary/5">
-                    <p className="text-[10px] uppercase tracking-widest text-foreground/50 mb-1">Gallery Price</p>
+                    <p className="text-[10px] uppercase tracking-widest text-foreground/70 mb-1">Gallery Price</p>
                     <p className="font-display text-3xl text-secondary">
                       {formatMoney(artwork.displayPrice)}
                     </p>
                   </div>
                 ) : (
-                  <p className="text-center text-sm text-foreground/50 italic py-3 border border-border">
+                  <p className="text-center text-sm text-foreground/70 italic py-3 border border-border">
                     Price upon request
                   </p>
                 )}
@@ -261,7 +261,7 @@ export default function ArtworkDetail() {
               {frameOptions.length > 0 && (
                 <div className="mb-6">
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-foreground/50"><Frame size={13} className="text-secondary" /> Choose a frame</span>
+                    <span className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-foreground/70"><Frame size={13} className="text-secondary" /> Choose a frame</span>
                     <button type="button" onClick={() => setViewer("closeup")} className="text-[10px] uppercase tracking-widest text-secondary hover:underline">View in 3D</button>
                   </div>
                   <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Frame">
@@ -278,13 +278,13 @@ export default function ArtworkDetail() {
                               mount={!f.spec.matWidthMm ? "none" : f.spec.matColourHex.toUpperCase() === "#ECE2CB" ? "cream" : "white"} glass={f.spec.glazing !== "none"} />
                           ) : <div className="w-full aspect-square bg-[#E7E3DC]" />}
                           <span className="block mt-1 text-[10px] leading-tight text-primary line-clamp-2">{f.name}</span>
-                          <span className="block text-[10px] text-foreground/50">+ {formatMoney(f.price)}</span>
+                          <span className="block text-[10px] text-foreground/70">+ {formatMoney(f.price)}</span>
                         </button>
                       );
                     })}
                   </div>
                   <div className="mt-2 flex items-center justify-between gap-2 text-[10px] uppercase tracking-widest">
-                    <button type="button" onClick={() => setFrameId(null)} className={frameId === null ? "text-secondary" : "text-foreground/50 hover:text-secondary"}>
+                    <button type="button" onClick={() => setFrameId(null)} className={frameId === null ? "text-secondary" : "text-foreground/70 hover:text-secondary"}>
                       {frameId === null ? "✓ No frame" : "No frame"}
                     </button>
                     {frameOptions.length > shownFrames.length && (
@@ -294,7 +294,7 @@ export default function ArtworkDetail() {
                     )}
                   </div>
                   {chosenFrame?.spec.outer && (
-                    <p className="mt-2 text-[10px] text-foreground/50 text-center">
+                    <p className="mt-2 text-[10px] text-foreground/70 text-center">
                       Made to measure · framed size {Math.round(chosenFrame.spec.outer.widthMm / 10)} × {Math.round(chosenFrame.spec.outer.heightMm / 10)} cm
                     </p>
                   )}
@@ -306,7 +306,7 @@ export default function ArtworkDetail() {
                 <div className="mb-6">
                   <div className="flex items-center gap-2 mb-3">
                     <Package size={13} className="text-secondary" />
-                    <span className="text-[10px] uppercase tracking-widest text-foreground/50">Enhance Your Purchase</span>
+                    <span className="text-[10px] uppercase tracking-widest text-foreground/70">Enhance Your Purchase</span>
                   </div>
                   <div className="space-y-2">
                     {addons.filter((a) => !isFrameType(a.type)).map((addon) => {
@@ -318,7 +318,7 @@ export default function ArtworkDetail() {
                           <input type="checkbox" checked={isChecked} onChange={() => toggleAddon(addon.id)} className="mt-0.5 w-3.5 h-3.5 flex-shrink-0" />
                           <div className="min-w-0">
                             <p className="text-sm font-display text-primary leading-tight">{addon.name}</p>
-                            {addon.description && <p className="text-xs text-foreground/50 mt-0.5 italic line-clamp-2 leading-relaxed">{addon.description}</p>}
+                            {addon.description && <p className="text-xs text-foreground/70 mt-0.5 italic line-clamp-2 leading-relaxed">{addon.description}</p>}
                             <span className="inline-block mt-1 text-[9px] uppercase tracking-widest text-secondary">{addon.type}</span>
                           </div>
                         </label>
@@ -356,10 +356,10 @@ export default function ArtworkDetail() {
               <div className="mt-5 pt-5 border-t border-border">
                 <div className="flex items-start gap-2 mb-2">
                   <Info size={12} className="text-secondary mt-0.5 flex-shrink-0" />
-                  <span className="text-[10px] uppercase tracking-widest text-foreground/50">How to Purchase</span>
+                  <span className="text-[10px] uppercase tracking-widest text-foreground/70">How to Purchase</span>
                 </div>
                 {artwork.displayPrice ? (
-                <p className="text-xs text-foreground/55 leading-relaxed">
+                <p className="text-xs text-foreground/70 leading-relaxed">
                   Press <span className="text-foreground/80 font-medium">"Add to Collection"</span> to add to cart.
                   Relevant frame and supply items can be included with this artwork.
                   The item can then be purchased from the <Link href="/cart" className="text-secondary underline underline-offset-2">Your Collection</Link> menu.
@@ -367,7 +367,7 @@ export default function ArtworkDetail() {
                   Have a question first? Press <span className="text-foreground/80 font-medium">"Enquire Now"</span> to ask us.
                 </p>
                 ) : (
-                <p className="text-xs text-foreground/55 leading-relaxed">
+                <p className="text-xs text-foreground/70 leading-relaxed">
                   The price of this work is given on request. Press <span className="text-foreground/80 font-medium">"Add to Collection"</span> to
                   keep it in <Link href="/cart" className="text-secondary underline underline-offset-2">Your Collection</Link>, or <span className="text-foreground/80 font-medium">"Enquire Now"</span> and
                   our team will send you the price and details.
@@ -381,15 +381,15 @@ export default function ArtworkDetail() {
               <div className="bg-card border border-border p-6">
                 <div className="flex items-center gap-2 mb-4 border-b border-border pb-3">
                   <MapPin size={14} className="text-secondary" />
-                  <h3 className="font-display text-base text-primary">Availability</h3>
+                  <h2 className="font-display text-base text-primary">Availability</h2>
                 </div>
                 <dl className="space-y-2 text-sm">
                   <div className="flex justify-between gap-4">
-                    <dt className="text-foreground/60">Location</dt>
+                    <dt className="text-foreground/70">Location</dt>
                     <dd className="font-medium text-right">{storageDisplayName}</dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-foreground/60">Supplier</dt>
+                    <dt className="text-foreground/70">Supplier</dt>
                     <dd className="font-medium text-right">{supplierDisplay}</dd>
                   </div>
                 </dl>
@@ -414,7 +414,7 @@ export default function ArtworkDetail() {
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-5">
                 {allDetails.map(({ label, value }) => (
                   <div key={label} className={label === "Short Description" ? "sm:col-span-2" : ""}>
-                    <dt className="text-[10px] uppercase tracking-widest text-foreground/45 mb-1">{label}</dt>
+                    <dt className="text-[10px] uppercase tracking-widest text-foreground/70 mb-1">{label}</dt>
                     <dd className={`text-sm text-foreground/90 ${label === "Short Description" ? "leading-relaxed" : "font-medium"}`}>
                       {value}
                     </dd>
@@ -428,11 +428,11 @@ export default function ArtworkDetail() {
               <section>
                 <div className="flex items-center gap-2 mb-3">
                   <Tag size={12} className="text-secondary" />
-                  <h3 className="text-[10px] uppercase tracking-widest text-foreground/50">Tags</h3>
+                  <h3 className="text-[10px] uppercase tracking-widest text-foreground/70">Tags</h3>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {artwork.tags.map((tag) => (
-                    <span key={tag} className="px-3 py-1.5 border border-border text-[10px] uppercase tracking-widest text-foreground/60 bg-card">
+                    <span key={tag} className="px-3 py-1.5 border border-border text-[10px] uppercase tracking-widest text-foreground/70 bg-card">
                       {tag}
                     </span>
                   ))}
@@ -455,14 +455,14 @@ export default function ArtworkDetail() {
                 )}
                 <div className="flex-1 p-6">
                   <p className="text-[10px] uppercase tracking-widest text-secondary mb-1">The Artist</p>
-                  <h4 className="font-display text-xl text-primary mb-1">{artwork.artistName}</h4>
-                  <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] uppercase tracking-widest text-foreground/50 mb-3">
+                  <h3 className="font-display text-xl text-primary mb-1">{artwork.artistName}</h3>
+                  <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] uppercase tracking-widest text-foreground/70 mb-3">
                     {artwork.artistCountry && <span>{artwork.artistCountry}</span>}
-                    {artwork.artistBirthYear && <span>b. {artwork.artistBirthYear}</span>}
+                    {!!artwork.artistBirthYear && <span>b. {artwork.artistBirthYear}</span>}
                     {artwork.artistStyle && <span>{artwork.artistStyle}</span>}
                   </div>
                   {artwork.artistBio && (
-                    <p className="text-sm text-foreground/65 leading-relaxed line-clamp-3 mb-3">
+                    <p className="text-sm text-foreground/70 leading-relaxed line-clamp-3 mb-3">
                       {artwork.artistBio}
                     </p>
                   )}
@@ -521,15 +521,15 @@ function RelatedWorks({ currentId }: { currentId: number }) {
             <motion.div key={art.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06, duration: 0.6 }}>
               <Link href={`/art/${art.id}`} className="block group">
                 <div className="relative overflow-hidden bg-background border border-border h-[160px] md:h-[200px]">
-                  <img loading="lazy" decoding="async" src={sized(art.imageUrl, 480)} alt={`${art.title} by ${art.artistName}`} className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105" />
+                  <img loading="lazy" decoding="async" {...picture(art, CARD_SIZES, [320, 480, 640])} alt={`${art.title} by ${art.artistName}`} className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-50 group-hover:opacity-90 transition-opacity duration-500" />
-                  <div className="absolute bottom-0 inset-x-0 p-3 translate-y-1 group-hover:translate-y-0 transition-transform duration-400">
-                    <h4 className="font-display text-xs md:text-sm text-white leading-tight line-clamp-2">{art.title}</h4>
+                  <div className="on-dark absolute bottom-0 inset-x-0 p-3 translate-y-1 group-hover:translate-y-0 transition-transform duration-400">
+                    <h3 className="font-display text-xs md:text-sm text-white leading-tight line-clamp-2">{art.title}</h3>
                   </div>
                 </div>
                 <div className="mt-2.5 px-0.5">
                   <p className="text-xs font-display text-foreground group-hover:text-primary transition-colors line-clamp-1">{art.title}</p>
-                  <p className="text-[11px] text-foreground/50 mt-0.5 italic line-clamp-1">{art.artistName}</p>
+                  <p className="text-[11px] text-foreground/70 mt-0.5 italic line-clamp-1">{art.artistName}</p>
                 </div>
               </Link>
             </motion.div>

@@ -17,7 +17,6 @@ export function useCarousel(key: string) {
       if (!res.ok) return { key, configured: false, items: [] };
       return res.json();
     },
-    staleTime: 0,
     retry: false,
   });
 }

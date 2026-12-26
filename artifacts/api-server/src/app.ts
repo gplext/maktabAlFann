@@ -11,7 +11,8 @@ import router from "./routes";
 import { logger } from "./lib/logger";
 import { pageMeta, renderHead, robotsTxt, sitemapXml, indexHtml } from "./lib/seo";
 import { pageBody, withBody } from "./lib/page-body";
-import { firstSlideUrl } from "./routes/carousels";
+import { withData } from "./lib/page-data";
+import { servePicture } from "./lib/pictures";
 
 const app: Express = express();
 
@@ -125,6 +126,8 @@ app.use(
 );
 
 app.use("/api", router);
+// Artwork pictures at readable addresses.
+app.get("/pictures/*path", servePicture);
 
 // Production (Docker / Coolify): the same server also serves the built website,
 // so the site and /api share one domain. STATIC_DIR = artifacts/art-gallery/dist/public.
@@ -149,22 +152,19 @@ if (staticDir && fs.existsSync(path.join(staticDir, "index.html"))) {
       res.status(500).type("text/plain").send("Sitemap unavailable");
     }
   });
-  // Every other GET outside /api and /assets is a page of the single-page app. The server
+  // Every other GET outside /api, /assets and /pictures is a page of the single-page app. The server
   // fills in that page's title, description, share image and structured data, and answers
   // 404 for pages that don't exist. index.html is never cached, so a new deploy shows at once.
   // Contact details now live at the end of Our Story.
   app.get("/contact", (_req, res) => res.redirect(301, "/about#contact"));
-  app.get(/^(?!\/(api|assets)(\/|$)).*/, async (req, res) => {
+  app.get(/^(?!\/(api|assets|pictures)(\/|$)).*/, async (req, res) => {
     const meta = await pageMeta(req, req.path);
     res.status(meta.status).setHeader("Cache-Control", "no-cache");
     if (meta.noindex) res.setHeader("X-Robots-Tag", "noindex");
     let html = renderHead(indexHtml(staticDir), meta);
-    if (req.path === "/") {
-      // The first picture of the home page: fetched together with the scripts instead of after them.
-      const first = await firstSlideUrl("home-hero").catch(() => null);
-      const phone = "(max-width: 640px) and (max-aspect-ratio: 5/8)"; // the same rule as hero-crossfade.tsx
-      if (first) html = html.replace(/<\/head>/i, `    <link rel="preload" as="image" href="${first}&amp;v=phone" media="${phone}" fetchpriority="high" />\n    <link rel="preload" as="image" href="${first}" media="not all and ${phone}" fetchpriority="high" />\n  </head>`);
-    }
+    // What the page would ask for next (never holds the page back).
+    const page = req.path.length > 1 ? req.path.replace(/\/+$/, "") : req.path;
+    if (meta.status === 200) html = await withData(html, page, req.originalUrl.includes("?"), staticDir).catch(() => html);
     // The page's words and links, for search engines and slow connections (never holds the page back).
     const body = meta.status === 200 && !meta.noindex ? await pageBody(req.path, staticDir).catch(() => "") : "";
     res.type("html").send(withBody(html, body));

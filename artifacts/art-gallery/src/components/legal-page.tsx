@@ -8,7 +8,7 @@ export function LegalPage({ title, updated, intro, children }: { title: string; 
         <header className="mb-14 text-center">
           <h1 className="text-4xl md:text-6xl font-display text-primary mb-6 leading-tight">{title}</h1>
           <div className="w-24 h-px bg-secondary mx-auto mb-6" />
-          <p className="text-xs uppercase tracking-widest text-foreground/50">Last updated {updated}</p>
+          <p className="text-xs uppercase tracking-widest text-foreground/70">Last updated {updated}</p>
         </header>
         <div className="text-base md:text-lg text-foreground/80 leading-relaxed font-serif mb-12">{intro}</div>
         <div className="space-y-10 font-serif text-foreground/80 leading-relaxed

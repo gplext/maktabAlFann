@@ -57,7 +57,7 @@ export default function GuideArticle() {
         <article>
           <header className="mb-10">
             <h1 className="text-3xl md:text-5xl font-display text-primary leading-tight mb-4">{g.heading}</h1>
-            <p className="text-sm text-foreground/50"><time dateTime={g.updated}>{date}</time> · {SITE_NAME}</p>
+            <p className="text-sm text-foreground/70"><time dateTime={g.updated}>{date}</time> · {SITE_NAME}</p>
           </header>
           <div className="font-serif text-lg lg:text-xl text-foreground/85 leading-relaxed space-y-5">
             {g.body.map((b, i) => {

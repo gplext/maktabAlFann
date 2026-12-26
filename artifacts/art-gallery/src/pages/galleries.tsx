@@ -1,4 +1,4 @@
-import { sized } from "@/lib/image";
+import { CARD_SIZES, picture } from "@/lib/image";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -9,7 +9,7 @@ import { SoldTag } from "@/components/sold-tag";
 
 export type GalleryArtwork = {
   id: number; title: string; imageUrl: string; year: number; theme: string;
-  artistName: string; artCategory: string; artStyle: string | null; displayPrice: number | null; isSold?: boolean;
+  artistId: number; artistName: string; artCategory: string; artStyle: string | null; displayPrice: number | null; isSold?: boolean;
 };
 export type Gallery = {
   id: number; slug: string; name: string; description: string; city: string; country: string;
@@ -22,12 +22,12 @@ export function GalleryArtworkCard({ a }: { a: GalleryArtwork }) {
     <Link href={`/art/${a.id}`} className="block group">
       <div className="relative aspect-[3/4] overflow-hidden bg-card border border-border">
         {a.isSold && <SoldTag />}
-        <img src={sized(a.imageUrl, 480)} alt={a.title} loading="lazy" decoding="async"
+        <img {...picture(a, CARD_SIZES, [320, 480, 640])} alt={a.title} loading="lazy" decoding="async"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
       </div>
       <div className="mt-2.5 px-0.5">
         <h3 className="text-sm font-display text-foreground group-hover:text-primary transition-colors line-clamp-1">{a.title}</h3>
-        <p className="text-xs text-foreground/60 italic line-clamp-1">{a.artistName}{a.year ? ` · ${a.year}` : ""}</p>
+        <p className="text-xs text-foreground/70 italic line-clamp-1">{a.artistName}{a.year ? ` · ${a.year}` : ""}</p>
         <p className="text-[11px] text-secondary uppercase tracking-wide line-clamp-1">{a.artStyle ?? a.artCategory}</p>
         {a.isSold ? <p className="text-[11px] text-primary uppercase tracking-widest mt-0.5">Sold</p>
           : a.displayPrice != null && <p className="text-xs text-foreground/80 mt-0.5">{formatMoney(a.displayPrice)}</p>}
@@ -39,7 +39,7 @@ export function GalleryArtworkCard({ a }: { a: GalleryArtwork }) {
 /** The Gallery page: each partner gallery with the artworks it has added to Maktaba Al-Fann. */
 export default function Galleries() {
   usePageMeta({
-    title: `Partner Galleries — Art from Pakistani Galleries | ${SITE_NAME}`,
+    title: `Partner Galleries: Pakistani Art | ${SITE_NAME}`,
     description: "Artworks from Pakistan's partner galleries on Maktaba Al-Fann, shown gallery by gallery.",
   });
   const { data: galleries, isLoading } = useQuery<Gallery[]>({
@@ -87,7 +87,7 @@ export default function Galleries() {
         ) : !galleries || galleries.length === 0 ? (
           <div className="text-center py-24 px-6 border border-border bg-card max-w-2xl mx-auto">
             <p className="text-xl text-foreground/70 font-display mb-3">No gallery collections yet</p>
-            <p className="text-sm text-foreground/60 mb-6">
+            <p className="text-sm text-foreground/70 mb-6">
               Partner galleries' artworks will appear here as soon as they are approved.
             </p>
             <div className="flex flex-wrap gap-6 justify-center">
@@ -99,19 +99,19 @@ export default function Galleries() {
           <>
             <div className="max-w-2xl mx-auto mb-10">
               <div className="relative">
-                <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-foreground/40 pointer-events-none" />
+                <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-foreground/70 pointer-events-none" />
                 <input
                   type="search" value={q} onChange={(e) => setQ(e.target.value)}
                   placeholder="Search galleries, cities, artworks or artists…" aria-label="Search galleries"
-                  className="w-full pl-11 pr-10 py-4 bg-card border border-border text-sm text-foreground placeholder:text-foreground/45 focus:outline-none focus:border-secondary transition-colors font-serif [&::-webkit-search-cancel-button]:hidden"
+                  className="w-full pl-11 pr-10 py-4 bg-card border border-border text-sm text-foreground placeholder:text-foreground/60 focus:outline-none focus:border-secondary transition-colors font-serif [&::-webkit-search-cancel-button]:hidden"
                 />
                 {q && (
                   <button onClick={() => setQ("")} aria-label="Clear search"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-foreground/50 hover:text-foreground"><X size={16} /></button>
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-foreground/70 hover:text-foreground"><X size={16} /></button>
                 )}
               </div>
               {words.length > 0 && (
-                <p className="mt-3 text-xs uppercase tracking-widest text-foreground/60 text-center" aria-live="polite">
+                <p className="mt-3 text-xs uppercase tracking-widest text-foreground/70 text-center" aria-live="polite">
                   {shown.length === 0 ? "No matches" : `${shown.length} ${shown.length === 1 ? "gallery" : "galleries"} · ${shownWorks} ${shownWorks === 1 ? "work" : "works"}`}
                 </p>
               )}
@@ -129,7 +129,7 @@ export default function Galleries() {
                 {galleries.map((g) => (
                   <Link key={g.id} href={`/gallery/${g.slug}`}
                     className="h-9 px-4 inline-flex items-center border border-border text-sm text-foreground/80 hover:border-primary hover:text-primary transition-colors">
-                    {g.name} <span className="ml-2 text-xs text-foreground/50">{g.artworks.length}</span>
+                    {g.name} <span className="ml-2 text-xs text-foreground/70">{g.artworks.length}</span>
                   </Link>
                 ))}
               </nav>
@@ -147,7 +147,7 @@ export default function Galleries() {
                       <h2 className="font-display text-3xl md:text-4xl text-primary">
                         <Link href={`/gallery/${g.slug}`} className="hover:text-secondary transition-colors">{g.name}</Link>
                       </h2>
-                      <p className="mt-2 text-sm text-foreground/60 flex flex-wrap items-center gap-x-4 gap-y-1">
+                      <p className="mt-2 text-sm text-foreground/70 flex flex-wrap items-center gap-x-4 gap-y-1">
                         {(g.city || g.country) && (
                           <span className="inline-flex items-center gap-1"><MapPin size={14} /> {[g.city, g.country].filter(Boolean).join(", ")}</span>
                         )}

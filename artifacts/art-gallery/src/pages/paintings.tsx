@@ -4,14 +4,15 @@ import { Loader2 } from "lucide-react";
 import { usePageMeta, SITE_NAME } from "@/lib/seo";
 import { sized } from "@/lib/image";
 import type { CollectionLink } from "@/components/work-card";
+import { PaintingsNotes } from "@/components/page-notes";
 
-const GROUPS = [["Subject", "By subject"], ["Medium", "By medium"], ["Price", "By price"]] as const;
+const GROUPS = [["Subject", "By subject"], ["Medium", "By medium"], ["Colour", "By colour"], ["Size", "By size"], ["Price", "By price"]] as const;
 
-/** /paintings — every subject, medium and price page. */
+/** /paintings — every subject, medium, colour, size and price page. */
 export default function Paintings() {
   usePageMeta({
-    title: `Pakistani Paintings by Subject, Medium & Price | ${SITE_NAME}`,
-    description: "Find original Pakistani paintings by subject, medium or price: calligraphy, Ayat-ul-Kursi, old Lahore, landscapes, Sufi, oil, watercolour, and works under Rs 50,000.",
+    title: `Pakistani Paintings by Subject, Size & Colour | ${SITE_NAME}`,
+    description: "Find original Pakistani paintings by subject, medium, colour, size or price: calligraphy, old Lahore, landscapes, Sufi, oil, blue, large, and works under Rs 50,000.",
   });
   const { data, isLoading } = useQuery<(CollectionLink & { imageUrl: string })[]>({
     queryKey: ["/collections"],
@@ -22,12 +23,12 @@ export default function Paintings() {
     <div className="bg-background min-h-screen text-foreground pt-32 pb-24">
       <div className="container mx-auto max-w-7xl px-6 md:px-12">
         <header className="mb-14 max-w-3xl">
-          <h1 className="text-4xl md:text-6xl font-display text-primary mb-5 leading-tight">Paintings by subject, medium and price</h1>
+          <h1 className="text-4xl md:text-6xl font-display text-primary mb-5 leading-tight">Paintings by subject, medium, colour and size</h1>
           <p className="text-lg font-serif text-foreground/75 leading-relaxed">
             Pick a starting point, or see <Link href="/art" className="text-secondary underline underline-offset-4 hover:text-primary">all artworks</Link> with search and filters.
           </p>
         </header>
-        {isLoading && <Loader2 className="animate-spin text-primary w-10 h-10" />}
+        {isLoading && <div className="min-h-screen"><Loader2 className="animate-spin text-primary w-10 h-10" /></div>}
         {GROUPS.map(([group, heading]) => {
           const items = (data ?? []).filter((c) => c.group === group);
           return items.length === 0 ? null : (
@@ -41,13 +42,14 @@ export default function Paintings() {
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                     </div>
                     <h3 className="mt-3 font-display text-base text-foreground group-hover:text-primary transition-colors leading-snug">{c.name}</h3>
-                    <p className="text-xs text-foreground/50 mt-0.5">{c.count} works</p>
+                    <p className="text-xs text-foreground/70 mt-0.5">{c.count} works</p>
                   </Link>
                 ))}
               </div>
             </section>
           );
         })}
+        <PaintingsNotes />
       </div>
     </div>
   );

@@ -28,9 +28,9 @@ function Shell({ subtitle, children }: { subtitle: string; children: ReactNode }
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="font-display text-3xl text-primary tracking-widest mb-1">Maktaba Al-Fann</h1>
-          <p className="text-[10px] uppercase tracking-[0.25em] text-foreground/60 mb-3">The Art Marketplace</p>
+          <p className="text-[10px] uppercase tracking-[0.25em] text-foreground/70 mb-3">The Art Marketplace</p>
           <div className="w-16 h-px bg-secondary mx-auto mb-4" />
-          <p className="text-foreground/60 italic text-sm">{subtitle}</p>
+          <p className="text-foreground/70 italic text-sm">{subtitle}</p>
         </div>
         <div className="border border-border bg-card p-6 sm:p-8 space-y-5">{children}</div>
       </div>
@@ -41,7 +41,7 @@ function Shell({ subtitle, children }: { subtitle: string; children: ReactNode }
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block space-y-1.5">
-      <span className="text-xs uppercase tracking-widest text-foreground/60">{label}</span>
+      <span className="text-xs uppercase tracking-widest text-foreground/70">{label}</span>
       {children}
     </label>
   );
@@ -111,10 +111,10 @@ export function SignInPage() {
         <ErrorText error={error} />
         <SubmitButton busy={busy}>Sign in</SubmitButton>
       </form>
-      <p className="text-sm text-center text-foreground/60">
+      <p className="text-sm text-center text-foreground/70">
         New here? <Link href={withAfter("/sign-up")} className="text-primary hover:underline">Create an account</Link>
       </p>
-      <p className="text-xs text-center text-foreground/50">Forgot your password or want to change it? Please contact the Maktaba Al-Fann admin.</p>
+      <p className="text-xs text-center text-foreground/70">Forgot your password or want to change it? Please contact the Maktaba Al-Fann admin.</p>
     </Shell>
   );
 }
@@ -142,7 +142,7 @@ export function SignUpPage() {
               <button type="button" key={r.value} onClick={() => setRole(r.value)} aria-pressed={role === r.value}
                 className={`text-left border p-3 transition ${role === r.value ? "border-primary bg-primary/5" : "border-border hover:border-primary/40"}`}>
                 <span className="block text-sm text-foreground">{r.label}</span>
-                <span className="block text-xs text-foreground/50">{r.hint}</span>
+                <span className="block text-xs text-foreground/70">{r.hint}</span>
               </button>
             ))}
           </div>
@@ -159,7 +159,7 @@ export function SignUpPage() {
         <ErrorText error={error} />
         <SubmitButton busy={busy}>Create account</SubmitButton>
       </form>
-      <p className="text-sm text-center text-foreground/60">
+      <p className="text-sm text-center text-foreground/70">
         Already have an account? <Link href={withAfter("/sign-in")} className="text-primary hover:underline">Sign in</Link>
       </p>
     </Shell>

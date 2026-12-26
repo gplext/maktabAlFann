@@ -1,4 +1,4 @@
-import { sized } from "@/lib/image";
+import { picture } from "@/lib/image";
 import { useCallback, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -103,18 +103,18 @@ export function ArtCarousel({ items, intervalMs = 3000, endless = false, speed =
           <Link key={`${artwork.id}-${i}`} href={`/art/${artwork.id}`}
             className="block group snap-start shrink-0 w-[46%] sm:w-[31%] md:w-[23.5%] lg:w-[18.8%]">
             <div className="aspect-[2/3] overflow-hidden bg-background border border-border relative">
-              <img loading="lazy" decoding="async" src={sized(artwork.imageUrl, 960)} alt={artwork.title}
+              <img loading="lazy" decoding="async" {...picture(artwork, "(min-width: 1024px) 420px, 62vw")} alt={artwork.title}
                 className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               {artwork.artType && (
-                <div className="absolute bottom-0 inset-x-0 p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                <div className="on-dark absolute bottom-0 inset-x-0 p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
                   <p className="text-[10px] uppercase tracking-widest text-secondary truncate">{artwork.artType}</p>
                 </div>
               )}
             </div>
             <div className="mt-3 px-0.5">
-              <h4 className="text-xs font-display text-foreground group-hover:text-primary transition-colors line-clamp-1">{artwork.title}</h4>
-              <p className="text-[11px] text-foreground/55 mt-0.5 line-clamp-1">{artwork.artistName}</p>
+              <p className="text-xs font-display text-foreground group-hover:text-primary transition-colors line-clamp-1">{artwork.title}</p>
+              <p className="text-[11px] text-foreground/70 mt-0.5 line-clamp-1">{artwork.artistName}</p>
             </div>
           </Link>
         ))}

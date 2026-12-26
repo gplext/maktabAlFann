@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db, artworksTable, artistsTable } from "@workspace/db";
 import { GetGalleryAboutResponse, GetGalleryStatsResponse } from "@workspace/api-zod";
-import { publicGalleries } from "../lib/galleries";
+import { galleryPage, publicGalleries } from "../lib/galleries";
 import { galleryAbout } from "../lib/about";
 import { sql, countDistinct } from "drizzle-orm";
 
@@ -59,7 +59,7 @@ router.get("/galleries/artworks", async (_req, res): Promise<void> => {
 
 /** One gallery's own page: /gallery/<slug>, e.g. /gallery/noor-atelier. */
 router.get("/galleries/:slug", async (req, res): Promise<void> => {
-  const gallery = (await publicGalleries()).find((g) => g.slug === String(req.params.slug).toLowerCase());
+  const gallery = await galleryPage(String(req.params.slug).toLowerCase());
   if (!gallery) return void res.status(404).json({ error: "Gallery not found" });
   res.json(gallery);
 });

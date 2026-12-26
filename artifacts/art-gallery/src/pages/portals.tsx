@@ -72,7 +72,7 @@ export default function Portals() {
           </span>
           <div className="h-px w-16 bg-secondary/50" />
         </div>
-        <p className="text-foreground/55 max-w-md mx-auto text-sm leading-relaxed">
+        <p className="text-foreground/70 max-w-md mx-auto text-sm leading-relaxed">
           Choose your portal to access the part of Maktaba Al-Fann that belongs to you.
         </p>
       </div>
@@ -88,18 +88,18 @@ export default function Portals() {
                 {/* ornamental top border */}
                 <div className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-current to-transparent opacity-20" />
 
-                <div className="text-foreground/60 group-hover:text-primary transition-colors mb-5">
+                <div className="text-foreground/70 group-hover:text-primary transition-colors mb-5">
                   {p.icon}
                 </div>
 
-                <p className="text-[9px] uppercase tracking-[0.3em] text-foreground/40 mb-1">
+                <p className="text-[9px] uppercase tracking-[0.3em] text-foreground/70 mb-1">
                   {p.sub}
                 </p>
                 <h2 className="font-display text-2xl text-primary mb-4 leading-tight">
                   {p.label}
                 </h2>
 
-                <p className="text-sm text-foreground/55 leading-relaxed flex-1 mb-8">
+                <p className="text-sm text-foreground/70 leading-relaxed flex-1 mb-8">
                   {p.description}
                 </p>
 
@@ -131,7 +131,7 @@ export default function Portals() {
             </span>
             <div className="h-px flex-1 bg-border/40" />
           </div>
-          <p className="text-[9px] uppercase tracking-[0.3em] text-foreground/25 mt-4">
+          <p className="text-[9px] uppercase tracking-[0.3em] text-foreground/70 mt-4">
             Lahore &bull; Dubai &bull; London
           </p>
         </div>

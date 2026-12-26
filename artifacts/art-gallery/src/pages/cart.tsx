@@ -50,11 +50,11 @@ const STATUS_META: Record<string, { label: string; icon: React.ReactNode; cls: s
   confirmed:        { label: "Confirmed",       icon: <CheckCircle size={13} />, cls: "text-sky-700 bg-sky-50 border-sky-200" },
   in_preparation:   { label: "Being prepared",  icon: <Clock size={13} />, cls: "text-sky-700 bg-sky-50 border-sky-200" },
   completed:        { label: "Completed",       icon: <CheckCircle size={13} />, cls: "text-emerald-700 bg-emerald-50 border-emerald-200" },
-  cancelled:        { label: "Cancelled",       icon: <Clock size={13} />, cls: "text-foreground/50 bg-foreground/5 border-foreground/10" },
-  refunded:         { label: "Refunded",        icon: <Clock size={13} />, cls: "text-foreground/50 bg-foreground/5 border-foreground/10" },
+  cancelled:        { label: "Cancelled",       icon: <Clock size={13} />, cls: "text-foreground/70 bg-foreground/5 border-foreground/10" },
+  refunded:         { label: "Refunded",        icon: <Clock size={13} />, cls: "text-foreground/70 bg-foreground/5 border-foreground/10" },
   paid:             { label: "Paid",            icon: <CheckCircle size={13} />, cls: "text-emerald-700 bg-emerald-50 border-emerald-200" },
   shipped:          { label: "Shipped",         icon: <Truck size={13} />, cls: "text-blue-700 bg-blue-50 border-blue-200" },
-  delivered:        { label: "Delivered",       icon: <CheckCircle size={13} />, cls: "text-foreground/60 bg-foreground/5 border-foreground/10" },
+  delivered:        { label: "Delivered",       icon: <CheckCircle size={13} />, cls: "text-foreground/70 bg-foreground/5 border-foreground/10" },
 };
 
 export default function Cart() {
@@ -214,7 +214,7 @@ export default function Cart() {
           <p className="text-foreground/70 text-lg mb-6">
             Your order of <span className="font-display text-secondary">{formatMoney(orderDone.total)}</span> has been received.
           </p>
-          <p className="text-sm text-foreground/50 mb-10 leading-relaxed">
+          <p className="text-sm text-foreground/70 mb-10 leading-relaxed">
             Our team will contact you shortly to arrange payment and confirm your order.<br />
             Please quote <strong>Order {fmtOrderRef(orderDone.orderId)}</strong> in any correspondence.
           </p>
@@ -253,7 +253,7 @@ export default function Cart() {
           <div className="flex justify-center py-32"><Loader2 className="animate-spin text-primary w-12 h-12" /></div>
         ) : !cart || cart.items.length === 0 ? (
           <div className="text-center py-32 border border-border bg-card">
-            <p className="text-xl text-foreground/60 font-display mb-8">Your collection is empty.</p>
+            <p className="text-xl text-foreground/70 font-display mb-8">Your collection is empty.</p>
             <Link href="/art" className="inline-flex items-center gap-4 text-primary hover:text-secondary transition-colors group">
               <span className="font-display text-xl uppercase tracking-widest">Return to Gallery</span>
               <div className="w-12 h-[1px] bg-current group-hover:w-20 transition-all" />
@@ -275,7 +275,7 @@ export default function Cart() {
                       {/* Checkbox */}
                       <button
                         onClick={() => toggleSelect(item.artworkId)}
-                        className="hidden sm:flex items-start pt-1 text-foreground/40 hover:text-secondary transition-colors flex-shrink-0"
+                        className="hidden sm:flex items-start pt-1 text-foreground/70 hover:text-secondary transition-colors flex-shrink-0"
                         title={isSelected ? "Deselect" : "Select"}
                       >
                         {isSelected ? <CheckSquare size={20} className="text-secondary" /> : <Square size={20} />}
@@ -291,7 +291,7 @@ export default function Cart() {
                         {/* Mobile checkbox */}
                         <div className="flex items-start justify-between mb-2 sm:hidden">
                           <h3 className="text-2xl font-display text-primary"><Link href={`/art/${item.artworkId}`} className="hover:text-secondary transition-colors">{item.title}</Link></h3>
-                          <button onClick={() => toggleSelect(item.artworkId)} className="text-foreground/40 hover:text-secondary transition-colors ml-4 flex-shrink-0">
+                          <button onClick={() => toggleSelect(item.artworkId)} className="text-foreground/70 hover:text-secondary transition-colors ml-4 flex-shrink-0">
                             {isSelected ? <CheckSquare size={20} className="text-secondary" /> : <Square size={20} />}
                           </button>
                         </div>
@@ -300,10 +300,10 @@ export default function Cart() {
                             <Link href={`/art/${item.artworkId}`} className="hover:text-secondary transition-colors">{item.title}</Link>
                           </h3>
                         </div>
-                        <p className="text-foreground/60 italic mb-2">by {item.artistName}</p>
-                        {item.size && <p className="text-sm uppercase tracking-widest text-foreground/50">{item.size}</p>}
+                        <p className="text-foreground/70 italic mb-2">by {item.artistName}</p>
+                        {item.size && <p className="text-sm uppercase tracking-widest text-foreground/70">{item.size}</p>}
                         {item.storageLocationName && (
-                          <p className="text-xs uppercase tracking-widest mt-1 text-foreground/40">{item.storageLocationName}</p>
+                          <p className="text-xs uppercase tracking-widest mt-1 text-foreground/70">{item.storageLocationName}</p>
                         )}
                         <div className="flex justify-between items-end mt-6 pt-6 border-t border-border">
                           <span className="text-secondary font-display text-lg">
@@ -327,7 +327,7 @@ export default function Cart() {
                                   artMm, spec: spec?.outer ? spec : null, frameName: frame?.name ?? null,
                                 });
                               }}
-                              className="text-foreground/50 hover:text-secondary transition-colors flex items-center gap-2 text-sm uppercase tracking-widest"
+                              className="text-foreground/70 hover:text-secondary transition-colors flex items-center gap-2 text-sm uppercase tracking-widest"
                               title="View in 3D Frame"
                             >
                               <Box size={15} />
@@ -336,7 +336,7 @@ export default function Cart() {
                             <button
                               onClick={() => handleRemove(item.artworkId)}
                               disabled={removeFromCart.isPending}
-                              className="text-foreground/50 hover:text-destructive transition-colors flex items-center gap-2 text-sm uppercase tracking-widest"
+                              className="text-foreground/70 hover:text-destructive transition-colors flex items-center gap-2 text-sm uppercase tracking-widest"
                             >
                               <Trash2 size={16} />Remove
                             </button>
@@ -384,7 +384,7 @@ export default function Cart() {
                       return (
                         <div className="border-t border-border/50 bg-foreground/[0.015] px-6 py-4">
                           <div className="flex items-center justify-between mb-3">
-                            <p className="text-[9px] uppercase tracking-widest text-foreground/40 flex items-center gap-1.5">
+                            <p className="text-[9px] uppercase tracking-widest text-foreground/70 flex items-center gap-1.5">
                               <Package size={10} /> Accessories
                             </p>
                             {isSaving && <Loader2 size={11} className="animate-spin text-foreground/30" />}
@@ -395,18 +395,18 @@ export default function Cart() {
                               {(addonData || frameAddon) && (
                                 <>
                                   <tr className="border-b border-border/30">
-                                    <td className="py-2 pr-3 text-[10px] uppercase tracking-widest text-foreground/40 whitespace-nowrap w-24">Frame</td>
+                                    <td className="py-2 pr-3 text-[10px] uppercase tracking-widest text-foreground/70 whitespace-nowrap w-24">Frame</td>
                                     <td className="py-2 pr-3">
                                       <span className="text-foreground/80">{frameLabel}</span>
                                       {(() => {
                                         const spec = availableFrames.find((f) => f.id === frameAddon?.shopItemId)?.frameSpec;
-                                        return spec?.outer ? <span className="block text-[10px] text-foreground/50 mt-0.5">Final size {sizeText(spec.outer)}</span> : null;
+                                        return spec?.outer ? <span className="block text-[10px] text-foreground/70 mt-0.5">Final size {sizeText(spec.outer)}</span> : null;
                                       })()}
                                       {frameIsIncluded && (
                                         <span className="ml-2 text-[9px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 uppercase tracking-widest">Included</span>
                                       )}
                                     </td>
-                                    <td className="py-2 px-3 text-right text-foreground/50 whitespace-nowrap">
+                                    <td className="py-2 px-3 text-right text-foreground/70 whitespace-nowrap">
                                       {frameAddon ? formatMoney(frameAddon.price) : "—"}
                                     </td>
                                     <td className="py-2 pl-2 text-right whitespace-nowrap">
@@ -451,8 +451,8 @@ export default function Cart() {
                                               <div className="min-w-0 pr-4 flex-1">
                                                 <span className="block text-sm md:text-base font-display text-foreground/90 leading-snug">{f.name}</span>
                                                 {f.frameSpec?.outer
-                                                  ? <span className="block text-xs text-foreground/55 mt-0.5">Final size {sizeText(f.frameSpec.outer)}{f.frameSpec.madeToMeasure ? " · made to measure" : ""}{f.frameSpec.glazing !== "none" ? ` · ${f.frameSpec.glazing.replace("_", "-")}` : ""}</span>
-                                                  : !f.measured && <span className="block text-xs text-foreground/40">Size not checked</span>}
+                                                  ? <span className="block text-xs text-foreground/70 mt-0.5">Final size {sizeText(f.frameSpec.outer)}{f.frameSpec.madeToMeasure ? " · made to measure" : ""}{f.frameSpec.glazing !== "none" ? ` · ${f.frameSpec.glazing.replace("_", "-")}` : ""}</span>
+                                                  : !f.measured && <span className="block text-xs text-foreground/70">Size not checked</span>}
                                               </div>
                                               <div className="flex items-center gap-2 flex-shrink-0">
                                                 <span className="text-secondary font-display text-base">{formatMoney(f.price)}</span>
@@ -473,7 +473,7 @@ export default function Cart() {
                                           )}
                                           {(addonData?.frameIncluded || frameAddon) && (
                                             <button onClick={() => selectFrame(null)}
-                                              className="w-full flex items-center px-3 py-2 hover:bg-foreground/5 transition text-foreground/40 text-[10px] uppercase tracking-widest">
+                                              className="w-full flex items-center px-3 py-2 hover:bg-foreground/5 transition text-foreground/70 text-[10px] uppercase tracking-widest">
                                               Remove frame
                                             </button>
                                           )}
@@ -486,9 +486,9 @@ export default function Cart() {
                               {/* Other add-on rows */}
                               {otherAddons.map((addon) => (
                                 <tr key={addon.shopItemId} className="border-b border-border/30">
-                                  <td className="py-2 pr-3 text-[10px] uppercase tracking-widest text-foreground/40 whitespace-nowrap">{addon.type}</td>
+                                  <td className="py-2 pr-3 text-[10px] uppercase tracking-widest text-foreground/70 whitespace-nowrap">{addon.type}</td>
                                   <td className="py-2 pr-3 text-foreground/80">{addon.name}</td>
-                                  <td className="py-2 px-3 text-right text-foreground/50 whitespace-nowrap">{formatMoney(addon.price)}</td>
+                                  <td className="py-2 px-3 text-right text-foreground/70 whitespace-nowrap">{formatMoney(addon.price)}</td>
                                   <td className="py-2 pl-2 text-right">
                                     <button onClick={() => removeAddon(addon.shopItemId)} className="text-foreground/30 hover:text-rose-500 transition"><X size={12} /></button>
                                   </td>
@@ -500,7 +500,7 @@ export default function Cart() {
                             <div className="mt-2 relative">
                               <button
                                 onClick={() => { setOpenAddonPicker(isAddonOpen ? null : item.artworkId); setOpenFramePicker(null); }}
-                                className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-foreground/40 hover:text-foreground/70 transition py-1">
+                                className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-foreground/70 hover:text-foreground transition py-1">
                                 <Plus size={11} /> Add accessory
                               </button>
                               {isAddonOpen && (
@@ -510,7 +510,7 @@ export default function Cart() {
                                       className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-foreground/5 transition text-left gap-4">
                                       <div className="min-w-0">
                                         <p className="text-xs text-foreground/80">{addon.name}</p>
-                                        <p className="text-[9px] text-foreground/40 uppercase tracking-widest">{addon.type}</p>
+                                        <p className="text-[9px] text-foreground/70 uppercase tracking-widest">{addon.type}</p>
                                       </div>
                                       <span className="text-xs text-secondary font-display flex-shrink-0">{formatMoney(addon.price)}</span>
                                     </button>
@@ -533,7 +533,7 @@ export default function Cart() {
                 <h3 className="text-2xl font-display text-primary mb-6 border-b border-border pb-4">Your Selection</h3>
 
                 {selectedItems.length === 0 ? (
-                  <p className="text-sm text-foreground/50 italic mb-6">
+                  <p className="text-sm text-foreground/70 italic mb-6">
                     Select artworks to place an order. Works without a price can be enquired about below.
                   </p>
                 ) : (
@@ -543,14 +543,14 @@ export default function Cart() {
                       return (
                         <div key={i.artworkId} className="flex justify-between text-sm gap-2">
                           <span className="text-foreground/70 truncate">{i.title}</span>
-                          <span className="text-foreground/50 flex-shrink-0">
+                          <span className="text-foreground/70 flex-shrink-0">
                             {lineTotal > 0 ? formatMoney(lineTotal) : "—"}
                           </span>
                         </div>
                       );
                     })}
                     <div className="flex justify-between pt-4 border-t border-border/50 mt-2">
-                      <span className="text-xs uppercase tracking-widest text-foreground/60">Total</span>
+                      <span className="text-xs uppercase tracking-widest text-foreground/70">Total</span>
                       <span className="font-display text-secondary text-lg">
                         {totalPrice > 0 ? formatMoney(totalPrice) : "—"}
                       </span>
@@ -572,7 +572,7 @@ export default function Cart() {
                   </p>
                 )}
                 <div className={canOrder ? "mt-6 pt-6 border-t border-border" : "mt-4"}>
-                  {canOrder && <p className="text-xs text-foreground/50 mb-3">Not ready to order? Ask us anything about your selection first.</p>}
+                  {canOrder && <p className="text-xs text-foreground/70 mb-3">Not ready to order? Ask us anything about your selection first.</p>}
                   <EnquireButton label="Enquire Now"
                     items={(selectedItems.length ? selectedItems : cart.items).map((i) => {
                       const f = parseSelectedAddons(i.notes).find((a) => isFrame(a.type));
@@ -606,7 +606,7 @@ export default function Cart() {
           <h2 className="font-display text-2xl text-primary mb-3">Your orders &amp; enquiries</h2>
           {user ? (
             <>
-              <p className="text-sm text-foreground/60 mb-5">See the status of your orders, pay, and follow your enquiries in My Portal.</p>
+              <p className="text-sm text-foreground/70 mb-5">See the status of your orders, pay, and follow your enquiries in My Portal.</p>
               <Link href="/collector?tab=orders"
                 className="inline-block px-8 py-3 border border-primary text-primary text-[10px] uppercase tracking-[0.25em] font-display hover:bg-primary hover:text-primary-foreground">
                 Go to My Orders
@@ -614,7 +614,7 @@ export default function Cart() {
             </>
           ) : (
             <>
-              <p className="text-sm text-foreground/60 mb-5">
+              <p className="text-sm text-foreground/70 mb-5">
                 For your privacy, orders and enquiries are shown only after you sign in.
                 Anything you ordered or asked about on this browser appears in My Portal → My Orders once you sign in or create an account.
               </p>

@@ -115,7 +115,7 @@ export default function Sitemap() {
               {collections.map((c) => (
                 <li key={c.slug} className="break-inside-avoid">
                   <Link href={`/paintings/${c.slug}`} className={linkCls}>{c.name}</Link>
-                  <span className="text-xs text-foreground/40"> ({c.count})</span>
+                  <span className="text-xs text-foreground/70"> ({c.count})</span>
                 </li>
               ))}
             </ul>
@@ -136,13 +136,13 @@ export default function Sitemap() {
         {!!galleries?.length && (
           <section className="border-t border-border pt-14 mb-20">
             <h2 className="font-display text-3xl text-primary mb-8">
-              Partner galleries <span className="text-foreground/40 text-lg">({galleries.length})</span>
+              Partner galleries <span className="text-foreground/70 text-lg">({galleries.length})</span>
             </h2>
             <ul className="columns-2 md:columns-3 lg:columns-4 gap-8 space-y-2.5">
               {galleries.map((g) => (
                 <li key={g.id} className="break-inside-avoid">
                   <Link href={`/gallery/${g.slug}`} className={linkCls}>{g.name}</Link>
-                  {g.city && <span className="text-xs text-foreground/40"> — {g.city}</span>}
+                  {g.city && <span className="text-xs text-foreground/70"> — {g.city}</span>}
                 </li>
               ))}
             </ul>
@@ -151,7 +151,7 @@ export default function Sitemap() {
 
         <section className="border-t border-border pt-14 mb-20">
           <h2 className="font-display text-3xl text-primary mb-8">
-            Artists {artists && <span className="text-foreground/40 text-lg">({artists.length})</span>}
+            Artists {artists && <span className="text-foreground/70 text-lg">({artists.length})</span>}
           </h2>
           {loadingArtists ? (
             <Loader2 className="animate-spin text-primary" />
@@ -168,7 +168,7 @@ export default function Sitemap() {
 
         <section className="border-t border-border pt-14">
           <h2 className="font-display text-3xl text-primary mb-8">
-            Artworks {artworks && <span className="text-foreground/40 text-lg">({artworks.length})</span>}
+            Artworks {artworks && <span className="text-foreground/70 text-lg">({artworks.length})</span>}
           </h2>
           {loadingArtworks ? (
             <Loader2 className="animate-spin text-primary" />
@@ -181,7 +181,7 @@ export default function Sitemap() {
                     {list.map((a) => (
                       <li key={a.id} className="break-inside-avoid">
                         <Link href={`/art/${a.id}`} className={linkCls}>{a.title}</Link>
-                        <span className="text-xs text-foreground/40"> — {a.artistName}</span>
+                        <span className="text-xs text-foreground/70"> — {a.artistName}</span>
                       </li>
                     ))}
                   </ul>

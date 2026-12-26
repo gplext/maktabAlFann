@@ -30,7 +30,7 @@ const ownerOf = (req: Request) => (req.session?.isAdmin ? "admin" : getUserId(re
 const SAFE_ID = /^[0-9a-f-]{36}$/;
 
 /** Sizes a picture can be asked for with ?w= (cards, large cards, full page). Anything else is ignored. */
-const WIDTHS = new Set([480, 960, 1600]);
+export const WIDTHS = new Set([320, 480, 640, 960, 1600]);
 /** Copies being made right now, so a page with many visitors doesn't make the same one twice. */
 const making = new Map<string, Promise<Buffer>>();
 
@@ -46,13 +46,23 @@ async function resizedCopy(id: string, file: string, width: number): Promise<Buf
   let job = making.get(copy);
   if (!job) {
     job = (async () => {
-      const out = await sharp(file).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+      const out = await sharp(file).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: width <= 640 ? 74 : 80 }).toBuffer();
       await mkdir(dir, { recursive: true }).then(() => writeFile(copy, out)).catch(() => undefined);
       return out;
     })().finally(() => making.delete(copy));
     making.set(copy, job);
   }
   return job.catch(() => null);
+}
+
+/** An uploaded picture at one of the WIDTHS (the original when it can't be made smaller). null when the file isn't here. */
+export async function uploadedPicture(id: string, width: number): Promise<{ data: Buffer; type: string } | null> {
+  if (!USE_LOCAL || !SAFE_ID.test(id)) return null;
+  const file = path.join(UPLOAD_DIR, "uploads", id);
+  if (!(await stat(file).catch(() => null))) return null;
+  const type: string = await readFile(`${file}.json`, "utf8").then((t) => JSON.parse(t).contentType).catch(() => null) ?? "application/octet-stream";
+  const small = WIDTHS.has(width) && !/svg|gif/i.test(type) ? await resizedCopy(id, file, width) : null;
+  return small ? { data: small, type: "image/webp" } : { data: await readFile(file), type };
 }
 
 /**
@@ -207,23 +217,12 @@ router.get("/storage/objects/*path", async (req: Request, res: Response) => {
     if (USE_LOCAL) {
       const m = /^uploads\/([0-9a-f-]{36})$/.exec(wildcardPath);
       if (!m) { res.status(404).json({ error: "Object not found" }); return; }
-      const file = path.join(UPLOAD_DIR, "uploads", m[1]!);
-      try {
-        await stat(file);
-      } catch {
-        res.status(404).json({ error: "Object not found" });
-        return;
-      }
-      const meta = await readFile(`${file}.json`, "utf8").then((t) => JSON.parse(t)).catch(() => ({}));
-      res.setHeader("Content-Type", meta.contentType ?? "application/octet-stream");
+      const picture = await uploadedPicture(m[1]!, Number(req.query.w));
+      if (!picture) { res.status(404).json({ error: "Object not found" }); return; }
+      res.setHeader("Content-Type", picture.type);
       res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
       res.setHeader("X-Content-Type-Options", "nosniff");
-      const width = Number(req.query.w);
-      if (WIDTHS.has(width) && !/svg|gif/i.test(meta.contentType ?? "")) {
-        const small = await resizedCopy(m[1]!, file, width);
-        if (small) { res.setHeader("Content-Type", "image/webp"); res.send(small); return; }
-      }
-      res.send(await readFile(file));
+      res.send(picture.data);
       return;
     }
 

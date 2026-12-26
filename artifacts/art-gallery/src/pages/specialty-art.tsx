@@ -2,7 +2,7 @@ import { sized } from "@/lib/image";
 import { useListArtworks } from "@workspace/api-client-react";
 import type { Artwork } from "@workspace/api-client-react";
 import { useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m as motion, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
 import { Loader2 } from "lucide-react";
 import { usePageMeta, SITE_NAME } from "@/lib/seo";
@@ -65,7 +65,7 @@ export default function SpecialtyArt() {
             Specialty Art
           </motion.h1>
           <div className="w-24 h-[1px] bg-secondary mx-auto mb-8" />
-          <p className="text-base text-foreground/60 max-w-2xl mx-auto italic font-serif">
+          <p className="text-base text-foreground/70 max-w-2xl mx-auto italic font-serif">
             Two distinct disciplines — sculptural forms and hand-crafted heritage — each
             demanding a different kind of attention.
           </p>
@@ -150,7 +150,7 @@ function FilterButton({
       className={`relative px-7 py-3 text-xs uppercase tracking-[0.2em] font-display transition-all duration-300 border ${
         active
           ? "bg-primary text-primary-foreground border-primary"
-          : "bg-card text-foreground/65 border-border hover:border-secondary hover:text-primary"
+          : "bg-card text-foreground/70 border-border hover:border-secondary hover:text-primary"
       }`}
     >
       {label}
@@ -200,7 +200,7 @@ function SpecialtyMosaicGroup({
       </div>
 
       {showDescription && (
-        <p className="text-sm italic text-foreground/55 font-serif mb-7 max-w-xl">
+        <p className="text-sm italic text-foreground/70 font-serif mb-7 max-w-xl">
           {TYPE_DESCRIPTIONS[specialtyType]}
         </p>
       )}
@@ -223,14 +223,14 @@ function SpecialtyMosaicGroup({
               {specialtyType}
             </span>
           </div>
-          <div className="absolute bottom-0 inset-x-0 p-5 md:p-7">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-secondary/80 mb-1">
+          <div className="on-dark absolute bottom-0 inset-x-0 p-5 md:p-7">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-secondary mb-1">
               {hero.theme} · {hero.year}
             </p>
             <h3 className="font-display text-xl md:text-2xl text-white leading-tight mb-1">
               {hero.title}
             </h3>
-            <p className="text-white/55 text-sm italic">by {hero.artistName}</p>
+            <p className="text-white/80 text-sm italic">by {hero.artistName}</p>
             <div className="mt-3 inline-flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
               <span className="text-xs uppercase tracking-widest text-secondary">Explore</span>
               <div className="w-6 h-px bg-secondary" />
@@ -252,11 +252,11 @@ function SpecialtyMosaicGroup({
                   className="w-full h-full object-cover grayscale-[15%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-70 group-hover:opacity-90 transition-opacity" />
-                <div className="absolute bottom-0 inset-x-0 p-3">
+                <div className="on-dark absolute bottom-0 inset-x-0 p-3">
                   <h4 className="font-display text-sm text-white leading-tight line-clamp-1">
                     {art.title}
                   </h4>
-                  <p className="text-white/50 text-[11px] italic line-clamp-1">
+                  <p className="text-white/80 text-[11px] italic line-clamp-1">
                     by {art.artistName}
                   </p>
                 </div>
@@ -284,11 +284,11 @@ function SpecialtyMosaicGroup({
                 className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-600 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent opacity-60 group-hover:opacity-90 transition-opacity" />
-              <div className="absolute bottom-0 inset-x-0 p-2.5">
+              <div className="on-dark absolute bottom-0 inset-x-0 p-2.5">
                 <h4 className="font-display text-xs text-white leading-tight line-clamp-2">
                   {art.title}
                 </h4>
-                <p className="text-white/45 text-[10px] mt-0.5 italic line-clamp-1">
+                <p className="text-white/80 text-[10px] mt-0.5 italic line-clamp-1">
                   {art.artistName}
                 </p>
               </div>
@@ -312,9 +312,9 @@ function SpecialtyMosaicGroup({
                 className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-600 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent opacity-60 group-hover:opacity-90 transition-opacity" />
-              <div className="absolute bottom-0 inset-x-0 p-2.5">
+              <div className="on-dark absolute bottom-0 inset-x-0 p-2.5">
                 <h4 className="font-display text-xs text-white line-clamp-2">{art.title}</h4>
-                <p className="text-white/45 text-[10px] mt-0.5 italic line-clamp-1">
+                <p className="text-white/80 text-[10px] mt-0.5 italic line-clamp-1">
                   {art.artistName}
                 </p>
               </div>

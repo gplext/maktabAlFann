@@ -11,7 +11,7 @@ const MIN_CAROUSEL_PAINTINGS = 6;
 /** One partner gallery's own page: /gallery/<slug>, showing only that gallery's artworks. */
 export default function GalleryDetail() {
   const { slug = "" } = useParams<{ slug: string }>();
-  const { data: g, isLoading, isError } = useQuery<Gallery | null>({
+  const { data: g, isLoading, isError } = useQuery<(Gallery & { summary: string; artists: { id: number; name: string; count: number }[] }) | null>({
     queryKey: ["/galleries", slug],
     queryFn: async () => {
       const res = await fetch(`/api/galleries/${encodeURIComponent(slug)}`);
@@ -22,7 +22,7 @@ export default function GalleryDetail() {
   });
   const where = g ? [g.city, g.country].filter(Boolean).join(", ") : "";
   usePageMeta(g ? {
-    title: `${g.name}${where ? ` — ${where}` : ""} | Partner Gallery | ${SITE_NAME}`,
+    title: `${g.name}${g.city ? `, ${g.city}` : ""}: Paintings | ${SITE_NAME}`,
     description: clip(g.description || `${g.artworks.length} artworks from ${g.name}${where ? `, ${where}` : ""}, on ${SITE_NAME}.`, 160),
     image: g.artworks[0]?.imageUrl,
   } : g === null ? { title: `Gallery not found | ${SITE_NAME}`, noindex: true } : null);
@@ -69,7 +69,7 @@ export default function GalleryDetail() {
           <div className="flex-1 min-w-0">
             <p className="text-xs uppercase tracking-[0.3em] text-secondary mb-3">Partner Gallery</p>
             <h1 className="text-4xl md:text-6xl font-display text-primary leading-tight">{g.name}</h1>
-            <p className="mt-3 text-sm text-foreground/60 flex flex-wrap items-center gap-x-5 gap-y-1">
+            <p className="mt-3 text-sm text-foreground/70 flex flex-wrap items-center gap-x-5 gap-y-1">
               {where && <span className="inline-flex items-center gap-1"><MapPin size={14} /> {where}</span>}
               <span>{g.artworks.length} {g.artworks.length === 1 ? "work" : "works"}</span>
               {g.websiteUrl && (
@@ -80,12 +80,27 @@ export default function GalleryDetail() {
               )}
             </p>
             {g.description && <p className="mt-5 text-base text-foreground/75 max-w-3xl leading-relaxed font-serif">{g.description}</p>}
+            <p className="mt-3 text-sm text-foreground/70">{g.summary}</p>
           </div>
         </header>
 
+        <h2 className="sr-only">Works</h2>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
           {g.artworks.map((a) => <GalleryArtworkCard key={a.id} a={a} />)}
         </div>
+
+        <section className="mt-20 pt-14 border-t border-border">
+          <h2 className="font-display text-2xl md:text-3xl text-primary mb-6">Artists in this gallery</h2>
+          <ul className="flex flex-wrap gap-2">
+            {g.artists.map((a) => (
+              <li key={a.id}>
+                <Link href={`/artists/${a.id}`} className="inline-block border border-border bg-card px-4 py-2 text-xs text-foreground/70 hover:text-primary hover:border-primary transition-colors">
+                  {a.name} <span>({a.count})</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </div>
   );

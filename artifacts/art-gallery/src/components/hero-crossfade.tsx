@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "wouter";
 
@@ -89,7 +89,7 @@ export function HeroCrossfade({ slides: allSlides, intervalMs = 3000, className 
             <source media={PHONE} srcSet={phoneUrl(active.imageUrl)} />
             <img
               src={active.imageUrl}
-              fetchPriority="high"
+              decoding="async"
               onLoad={() => loaded.current.add(active.imageUrl)}
               onError={() => setBroken((b) => new Set(b).add(active.imageUrl))}
               alt={active.title ? `${active.title}${active.artist ? ` by ${active.artist}` : ""}` : `${active.category} — Pakistani art at Maktaba Al-Fann`}
@@ -103,7 +103,7 @@ export function HeroCrossfade({ slides: allSlides, intervalMs = 3000, className 
       </AnimatePresence>
 
       {/* Title, artist and category — bottom left */}
-      <div className="absolute bottom-14 left-6 md:left-8 right-20 md:right-auto md:max-w-[55%] z-20 flex flex-col gap-1">
+      <div className="on-dark absolute bottom-14 left-6 md:left-8 right-20 md:right-auto md:max-w-[55%] z-20 flex flex-col gap-1">
         <AnimatePresence mode="wait">
           <motion.div
             key={current}
@@ -112,7 +112,7 @@ export function HeroCrossfade({ slides: allSlides, intervalMs = 3000, className 
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
           >
-            <span className="text-[10px] uppercase tracking-[0.35em] text-secondary/80 block mb-0.5">
+            <span className="text-[10px] uppercase tracking-[0.35em] text-secondary block mb-0.5">
               {active.title ? active.category : (active.label ?? "Pakistani Art")}
             </span>
             {active.title ? (

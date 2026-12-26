@@ -18,13 +18,13 @@ export default function Guides() {
       <div className="container mx-auto px-6 md:px-10">
         <h1 className="text-4xl md:text-6xl font-display text-primary mb-5 leading-tight">Articles</h1>
         <p className="text-lg font-serif text-foreground/75 leading-relaxed mb-12">Short, practical reading on choosing, buying and looking after Pakistani art.</p>
-        {isLoading && <Loader2 className="animate-spin text-primary w-10 h-10" />}
+        {isLoading && <div className="min-h-screen"><Loader2 className="animate-spin text-primary w-10 h-10" /></div>}
         <ul className="divide-y divide-border border-y border-border">
           {(data ?? []).map((g) => (
             <li key={g.slug}>
               <Link href={`/guides/${g.slug}`} className="block group py-7">
                 <h2 className="font-display text-xl md:text-2xl text-primary group-hover:text-secondary transition-colors leading-snug">{g.heading}</h2>
-                <p className="mt-2 text-foreground/65 leading-relaxed">{g.description}</p>
+                <p className="mt-2 text-foreground/70 leading-relaxed">{g.description}</p>
               </Link>
             </li>
           ))}

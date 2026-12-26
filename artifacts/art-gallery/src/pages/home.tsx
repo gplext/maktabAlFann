@@ -1,6 +1,6 @@
-import { sized } from "@/lib/image";
+import { picture } from "@/lib/image";
 import { useGetFeaturedArtworks, useGetGalleryStats, useListArtworks } from "@workspace/api-client-react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { Link, useLocation } from "wouter";
 import { useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
@@ -135,24 +135,20 @@ export default function Home() {
               <div className="w-px h-28 bg-secondary/40" />
               <span
                 style={{ writingMode: "vertical-rl", textOrientation: "mixed" }}
-                className="text-[9px] uppercase tracking-[0.4em] text-secondary/60 rotate-180 select-none"
+                className="text-[9px] uppercase tracking-[0.4em] text-secondary rotate-180 select-none"
               >
                 Fine Pakistani Art
               </span>
             </motion.div>
 
             {/* The full logo on its blue background, whole (4:5, never cropped). */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-              className="flex-shrink-0"
-            >
+            {/* Shown at once, without a fade: it is the first thing on the page. */}
+            <div className="flex-shrink-0">
               {/* Edges feathered into the page: two soft gradient masks (left/right and top/bottom) combined. */}
               <div style={POSTER_FADE}>
                 <LogoPoster className="w-56 sm:w-64 lg:w-72" />
               </div>
-            </motion.div>
+            </div>
 
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -175,7 +171,7 @@ export default function Home() {
             transition={{ duration: 1, delay: 0.5 }}
             className="mt-8 flex flex-col md:flex-row md:items-end md:justify-between gap-6 border-t border-border pt-8"
           >
-            <p className="text-base md:text-lg text-foreground/55 italic leading-relaxed max-w-xl font-serif">
+            <p className="text-base md:text-lg text-foreground/70 italic leading-relaxed max-w-xl font-serif">
               A window into Pakistan's soul — its streets, Sufi shrines,
               mountain valleys, and ancient Mughal heritage.
             </p>
@@ -281,7 +277,7 @@ export default function Home() {
                       {/* On desktop the image fills the whole row, however tall the text beside it is: no empty band. */}
                       <div className="aspect-[4/3] md:aspect-auto md:absolute md:inset-0 overflow-hidden relative">
                         <img loading="lazy" decoding="async"
-                          src={sized(artwork.imageUrl, 960)}
+                          {...picture(artwork, "(min-width: 768px) 58vw, 100vw", [480, 640, 960])}
                           alt={artwork.title}
                           className="w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
                         />
@@ -298,8 +294,8 @@ export default function Home() {
                           {artwork.title}
                         </Link>
                       </h3>
-                      <p className="text-sm italic text-foreground/50 mb-6">by {artwork.artistName}</p>
-                      <p className="text-sm text-foreground/65 leading-relaxed mb-10 max-w-sm line-clamp-3">
+                      <p className="text-sm italic text-foreground/70 mb-6">by {artwork.artistName}</p>
+                      <p className="text-sm text-foreground/70 leading-relaxed mb-10 max-w-sm line-clamp-3">
                         {artwork.story || artwork.shortDescription ||
                           "A profound piece exploring the depths of cultural heritage and artistic expression."}
                       </p>
@@ -335,7 +331,7 @@ export default function Home() {
             <h2 className="font-display text-3xl md:text-4xl text-primary mb-4 leading-snug">
               Find Art That Speaks to You
             </h2>
-            <p className="text-sm text-foreground/50 italic mb-10">
+            <p className="text-sm text-foreground/70 italic mb-10">
               Search by subject, place, artist, style or medium — try “Karachi”, “horses” or “calligraphy”.
             </p>
 
@@ -356,7 +352,7 @@ export default function Home() {
                   key={chip.q}
                   onClick={() => handleSearch(chip.q)}
                   title={`${chip.count} artworks`}
-                  className="px-4 py-2 border border-border text-[10px] uppercase tracking-[0.18em] text-foreground/60 font-display hover:border-secondary hover:text-secondary hover:bg-secondary/5 transition-all duration-200"
+                  className="px-4 py-2 border border-border text-[10px] uppercase tracking-[0.18em] text-foreground/70 font-display hover:border-secondary hover:text-secondary hover:bg-secondary/5 transition-all duration-200"
                 >
                   {chip.label}
                 </button>

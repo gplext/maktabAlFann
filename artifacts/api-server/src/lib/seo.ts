@@ -15,6 +15,7 @@ import { and, eq, desc, sql } from "drizzle-orm";
 import { artworkAvailability } from "./orders";
 import { ON_SHOW } from "./on-show";
 import { publicGalleries } from "./galleries";
+import { pictureUrl } from "./pictures";
 import { titleNumber } from "./title-number";
 import { specialtyWorks } from "./specialty";
 import { collectionPage, collectionPages, collectionsOf, guideBySlug, publishedGuides, type CollectionPage } from "./collections";
@@ -44,9 +45,9 @@ const STATIC_PAGES: Record<string, { title: string; description: string }> = {
       "Browse original paintings, calligraphy, drawings and sculpture by Pakistani artists. Filter by style, medium and size, and order online with delivery in Pakistan and abroad.",
   },
   "/paintings": {
-    title: "Pakistani Paintings by Subject, Medium & Price | Maktaba Al-Fann",
+    title: "Pakistani Paintings by Subject, Size & Colour | Maktaba Al-Fann",
     description:
-      "Find original Pakistani paintings by subject, medium or price: calligraphy, Ayat-ul-Kursi, old Lahore, landscapes, Sufi, oil, watercolour, and works under Rs 50,000.",
+      "Find original Pakistani paintings by subject, medium, colour, size or price: calligraphy, old Lahore, landscapes, Sufi, oil, blue, large, and works under Rs 50,000.",
   },
   "/guides": {
     title: "Art Guides: Buying, Framing & Gifting Paintings | Maktaba Al-Fann",
@@ -54,7 +55,7 @@ const STATIC_PAGES: Record<string, { title: string; description: string }> = {
       "Plain guides to Pakistani art: how to buy a painting online, choose calligraphy, pick the right size, compare oil and acrylic, give art as a gift and send it abroad.",
   },
   "/gallery": {
-    title: "Partner Galleries — Art from Pakistani Galleries | Maktaba Al-Fann",
+    title: "Partner Galleries: Pakistani Art | Maktaba Al-Fann",
     description: "Artworks from Pakistan's partner galleries on Maktaba Al-Fann, shown gallery by gallery.",
   },
   "/artists": {
@@ -98,7 +99,7 @@ export function siteUrl(req: Request): string {
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const clip = (s: string, n: number) => {
   const t = s.replace(/\s+/g, " ").trim();
-  return t.length <= n ? t : t.slice(0, n - 1).replace(/\s+\S*$/, "") + "…";
+  return t.length <= n ? t : t.slice(0, n - 1).replace(/[\s,;:]+\S*$/, "") + "…";
 };
 const abs = (base: string, u: string | null | undefined) =>
   !u ? `${base}${DEFAULT_IMAGE}` : /^https?:\/\//.test(u) ? u : `${base}${u.startsWith("/") ? "" : "/"}${u}`;
@@ -150,6 +151,14 @@ function organization(base: string) {
   ];
 }
 
+/** "Ali Abbas — Pakistani Artist, Watercolour | Maktaba Al-Fann": the style only when there is room for it. */
+export function artistTitle(name: string, country: string | null | undefined, style: string | null | undefined): string {
+  const title = `${name} — ${!country || country === "Pakistan" ? "Pakistani" : country} Artist`;
+  const full = style ? `${title}, ${style}` : title;
+  return clip(`${full.length + SITE_NAME.length + 3 <= 65 ? full : title} | ${SITE_NAME}`, 70);
+}
+
+const TITLE_MAX = 65;
 /**
  * A painting's title and description for search results: what it is, by whom, medium and size first;
  * the gallery's name only when there is room. Keep the same in artifacts/art-gallery/src/lib/seo.ts.
@@ -161,8 +170,12 @@ function artworkText(a: {
   const painting = /painting/i.test(a.category);
   const kind = painting ? `${a.style === "Calligraphy" ? "Calligraphy" : a.material ?? ""} Painting`.trim() : a.style || a.category;
   const size = a.widthCm && a.heightCm ? `${a.widthCm} × ${a.heightCm} cm` : "";
-  const name = `${a.title}${(a.titleNumber ?? 1) > 1 ? ` No. ${a.titleNumber}` : ""} by ${a.artistName} — ${kind}${size ? `, ${size}` : ""}`;
-  const title = name.length + SITE_NAME.length + 3 <= 75 ? `${name} | ${SITE_NAME}` : clip(name, 75);
+  // Google shows about 60 to 65 characters: the name and the artist always, then kind, size and our name while they fit.
+  const number = (a.titleNumber ?? 1) > 1 ? ` No. ${a.titleNumber}` : "";
+  let title = `${clip(a.title, Math.max(20, 66 - number.length - a.artistName.length))}${number} by ${a.artistName}`;
+  for (const more of [` — ${kind}`, size && `, ${size}`, ` | ${SITE_NAME}`]) {
+    if (more && title.length + more.length <= TITLE_MAX) title += more;
+  }
   const history = (a.history ?? "").trim();
   const short = (a.shortDescription ?? "").trim();
   const made = [a.material, a.base].filter(Boolean).join(" on ").toLowerCase();
@@ -203,7 +216,7 @@ async function artworkMeta(base: string, id: number): Promise<PageMeta | null> {
     "@id": `${url}#artwork`,
     name: a.title,
     url,
-    image,
+    image: abs(base, pictureUrl(a, 1600)),
     description,
     creator: { "@type": "Person", name: a.artistName, url: `${base}/artists/${a.artistId}` },
     artform: a.category,
@@ -245,7 +258,7 @@ async function artistMeta(base: string, id: number): Promise<PageMeta | null> {
   const url = `${base}/artists/${a.id}`;
   const image = abs(base, a.photoUrl);
   const where = a.country || "Pakistan";
-  const title = clip(`${a.name} — ${where === "Pakistan" ? "Pakistani" : where} Artist${a.style ? `, ${a.style}` : ""} | ${SITE_NAME}`, 70);
+  const title = artistTitle(a.name, a.country, a.style);
   const bio = (a.shortBio ?? "").trim();
   const description = clip(bio.length >= 70 ? bio : `${bio ? bio.replace(/[.\s]*$/, ". ") : ""}${a.name} is an artist from ${where}. See their story and original works at ${SITE_NAME}.`, 160);
   return {
@@ -339,7 +352,7 @@ export async function pageMeta(req: Request, pathname: string): Promise<PageMeta
       if (!g) return notFound();
       const where = [g.city, g.country].filter(Boolean).join(", ");
       return page(
-        `${g.name}${where ? ` — ${where}` : ""} | Partner Gallery | ${SITE_NAME}`,
+        `${g.name}${g.city ? `, ${g.city}` : ""}: Paintings | ${SITE_NAME}`,
         clip(g.description || `${g.artworks.length} artworks from ${g.name}${where ? `, ${where}` : ""}, on ${SITE_NAME}.`, 160),
         {
           image: abs(base, g.artworks[0]?.imageUrl),
@@ -410,7 +423,7 @@ export async function sitemapXml(req: Request): Promise<string> {
   const base = siteUrl(req);
   const day = (d: Date | null | undefined) => (d ? new Date(d).toISOString().slice(0, 10) : undefined);
   const artworks = await db
-    .select({ id: artworksTable.id, updatedAt: artworksTable.updatedAt, imageUrl: artworksTable.imageUrl })
+    .select({ id: artworksTable.id, title: artworksTable.title, artistName: artistsTable.name, updatedAt: artworksTable.updatedAt, imageUrl: artworksTable.imageUrl })
     .from(artworksTable)
     .innerJoin(artistsTable, eq(artworksTable.artistId, artistsTable.id))
     .where(and(eq(artworksTable.status, "approved"), eq(artistsTable.isVerified, "approved"), ON_SHOW))
@@ -438,7 +451,7 @@ export async function sitemapXml(req: Request): Promise<string> {
     { loc: "/privacy", priority: "0.2" },
     { loc: "/terms", priority: "0.2" },
     { loc: "/sitemap", priority: "0.3" },
-    ...artworks.map((a) => ({ loc: `/art/${a.id}`, lastmod: day(a.updatedAt), priority: "0.8", image: a.imageUrl })),
+    ...artworks.map((a) => ({ loc: `/art/${a.id}`, lastmod: day(a.updatedAt), priority: "0.8", image: pictureUrl(a, 1600) })),
     ...artists.map((a) => ({ loc: `/artists/${a.id}`, lastmod: day(a.updatedAt), priority: "0.7" })),
   ];
   return [

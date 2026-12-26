@@ -1,5 +1,5 @@
-/* Google Fonts are loaded from index.html (a <link> is discovered earlier than a CSS @import). */
 @layer theme, base, components, utilities;
+@import "./fonts.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -28,6 +28,10 @@
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
   --color-secondary-border: var(--secondary-border);
+
+  /* Gold and grey as text colours: dark enough to read on the page, bright on dark panels (see --gold-text below). */
+  --text-color-secondary: hsl(var(--gold-text));
+  --text-color-muted-foreground: hsl(var(--grey-text));
 
   --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
@@ -80,8 +84,10 @@
   --primary: 350 50% 30%;
   --primary-foreground: 45 40% 98%;
 
-  /* Burnished Gold */
+  /* Burnished Gold (lines, borders, buttons) and a deeper shade of it for words on the ivory page */
   --secondary: 42 60% 45%;
+  --gold-text: 42 66% 31%;
+  --grey-text: 20 10% 38%;
   --secondary-foreground: 45 40% 98%;
 
   /* Forest Green */
@@ -98,9 +104,9 @@
   --input: 30 15% 85%;
   --ring: 42 60% 45%;
 
-  --app-font-sans: 'Playfair Display', serif;
-  --app-font-serif: 'Playfair Display', serif;
-  --app-font-display: 'Cinzel', serif;
+  --app-font-sans: 'Playfair Display', 'Playfair stand-in', 'Playfair stand-in 2', 'Playfair stand-in 3', serif;
+  --app-font-serif: var(--app-font-sans);
+  --app-font-display: 'Cinzel', 'Cinzel stand-in', 'Cinzel stand-in 2', 'Cinzel stand-in 3', serif;
   
   --radius: 0; 
 }
@@ -123,6 +129,8 @@
   --primary-foreground: 40 33% 90%;
 
   --secondary: 42 50% 50%;
+  --gold-text: 42 50% 55%;
+  --grey-text: 40 15% 72%;
   --secondary-foreground: 40 33% 90%;
 
   --muted: 150 20% 35%;
@@ -153,12 +161,17 @@
   --primary: 350 50% 30%;
   --primary-foreground: 45 40% 98%;
   --secondary: 42 60% 45%;
+  --gold-text: 42 66% 31%;
+  --grey-text: 20 10% 38%;
   --secondary-foreground: 45 40% 98%;
   --input: 30 15% 85%;
   --ring: 42 60% 45%;
   color: hsl(var(--foreground));
 }
 
+/* On crimson panels and over pictures the gold words stay bright. */
+.bg-primary, .on-dark { --gold-text: 42 60% 58%; }
+.dark .bg-primary { --gold-text: 42 90% 88%; }
 
 @layer base {
   * {

@@ -46,7 +46,7 @@ export function SiteFooter() {
           <Link href="/" aria-label="Maktaba Al-Fann — home" className="inline-flex flex-col items-center leading-none">
             <LogoMark className="h-28" />
           </Link>
-          <p className="mt-5 text-sm text-foreground/60 leading-relaxed max-w-xs">
+          <p className="mt-5 text-sm text-foreground/70 leading-relaxed max-w-xs">
             An online gallery of Pakistani art — every work presented with its style, its technique and the story of the artist who made it.
           </p>
         </div>
@@ -88,7 +88,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-border">
-        <div className="container mx-auto max-w-7xl px-6 md:px-12 py-6 flex flex-col md:flex-row gap-3 md:items-center md:justify-between text-xs text-foreground/50">
+        <div className="container mx-auto max-w-7xl px-6 md:px-12 py-6 flex flex-col md:flex-row gap-3 md:items-center md:justify-between text-xs text-foreground/70">
           <div>
             {/* Under-construction note: remove with the ConstructionNotice when the site is finished. */}
             <p className="mb-1.5 text-secondary">

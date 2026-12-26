@@ -67,7 +67,7 @@ export function ArtworkSearchBox({
   return (
     <div ref={box} className="relative">
       <form onSubmit={(e) => { e.preventDefault(); if (value.trim()) submit(value); }} className="relative flex" role="search">
-        <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-foreground/40 pointer-events-none" />
+        <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-foreground/70 pointer-events-none" />
         <input
           type="search"
           value={value}
@@ -76,12 +76,11 @@ export function ArtworkSearchBox({
           onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
           placeholder="Search by title, artist, subject, style or medium…"
           aria-label="Search artworks"
-          aria-expanded={showPanel}
-          className="flex-1 pl-11 pr-10 py-4 bg-card border border-border text-sm text-foreground placeholder:text-foreground/45 focus:outline-none focus:border-secondary transition-colors font-serif [&::-webkit-search-cancel-button]:hidden"
+          className="flex-1 min-w-0 pl-11 pr-10 py-4 bg-card border border-border text-sm text-foreground placeholder:text-foreground/60 focus:outline-none focus:border-secondary transition-colors font-serif [&::-webkit-search-cancel-button]:hidden"
         />
         {value && (
           <button type="button" onClick={() => { onChange(""); setOpen(false); }} aria-label="Clear the search box"
-            className="absolute right-[6.5rem] top-1/2 -translate-y-1/2 p-1 text-foreground/50 hover:text-foreground">
+            className="absolute right-[6.5rem] top-1/2 -translate-y-1/2 p-2 text-foreground/70 hover:text-foreground">
             <X size={15} />
           </button>
         )}
@@ -94,7 +93,7 @@ export function ArtworkSearchBox({
       {showPanel && (
         <div className="absolute z-30 left-0 right-0 mt-1 bg-card border border-border shadow-lg max-h-[70vh] overflow-y-auto">
           {isFetching && !hasAny && (
-            <div className="px-4 py-4 text-sm text-foreground/60 flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Searching…</div>
+            <div className="px-4 py-4 text-sm text-foreground/70 flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Searching…</div>
           )}
 
           {data!.artworks.length > 0 && (
@@ -105,7 +104,7 @@ export function ArtworkSearchBox({
                   <img src={sized(a.imageUrl, 480)} alt="" className="w-10 h-10 object-cover shrink-0 border border-border" loading="lazy" />
                   <span className="min-w-0">
                     <span className="block truncate">{a.title}</span>
-                    <span className="block text-xs text-foreground/60 truncate">{a.artistName}{a.artStyle ? ` · ${a.artStyle}` : ""}</span>
+                    <span className="block text-xs text-foreground/70 truncate">{a.artistName}{a.artStyle ? ` · ${a.artStyle}` : ""}</span>
                   </span>
                 </Link>
               ))}
@@ -117,7 +116,7 @@ export function ArtworkSearchBox({
               <p className={heading}>Artists</p>
               {data!.artists.map((a) => (
                 <Link key={a.id} href={`/artists/${a.id}`} onClick={() => setOpen(false)} className={row}>
-                  <User size={15} className="text-foreground/50 shrink-0" /> {a.name}
+                  <User size={15} className="text-foreground/70 shrink-0" /> {a.name}
                 </Link>
               ))}
             </div>
@@ -128,12 +127,12 @@ export function ArtworkSearchBox({
               <p className={heading}>Filter by</p>
               {data!.styles.map((s) => (
                 <button key={`s${s.id}`} onClick={() => { setOpen(false); onPickStyle(s.id, s.name); }} className={row}>
-                  <Palette size={15} className="text-foreground/50 shrink-0" /> Style: {s.name}
+                  <Palette size={15} className="text-foreground/70 shrink-0" /> Style: {s.name}
                 </button>
               ))}
               {data!.categories.map((c) => (
                 <button key={`c${c.id}`} onClick={() => { setOpen(false); onPickCategory(c.id, c.name); }} className={row}>
-                  <Shapes size={15} className="text-foreground/50 shrink-0" /> Art type: {c.name}
+                  <Shapes size={15} className="text-foreground/70 shrink-0" /> Art type: {c.name}
                 </button>
               ))}
             </div>

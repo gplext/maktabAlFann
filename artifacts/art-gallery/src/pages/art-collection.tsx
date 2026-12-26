@@ -1,9 +1,9 @@
-import { sized } from "@/lib/image";
+import { CARD_SIZES, picture, pictureUrl } from "@/lib/image";
 import { useListArtworks, useGetArtworkFilters } from "@workspace/api-client-react";
 import { SoldTag, isSoldArt } from "@/components/sold-tag";
 import { useMemo, useState, useEffect } from "react";
 import { keepPreviousData } from "@tanstack/react-query";
-import { motion, AnimatePresence } from "framer-motion";
+import { m as motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation, useSearch } from "wouter";
 import { Loader2, Filter, X, ChevronDown, ChevronLeft, ChevronRight, Check } from "lucide-react";
 import { ArtworkSearchBox, useSuggestions } from "@/components/artwork-search-box";
@@ -173,7 +173,7 @@ export default function ArtCollection() {
             The Collection
           </motion.h1>
           <div className="w-24 h-[1px] bg-secondary mx-auto mb-8" />
-          <p className="text-base text-foreground/60 max-w-2xl mx-auto italic">
+          <p className="text-base text-foreground/70 max-w-2xl mx-auto italic">
             Each piece is a portal. Unhurried, immerse yourself in the legacy of a nation.
           </p>
         </header>
@@ -270,7 +270,7 @@ export default function ArtCollection() {
           <main className="flex-1 min-w-0">
 
             <div className="mb-6 flex justify-end">
-              <label className="inline-flex items-center gap-3 text-xs uppercase tracking-widest text-foreground/60">
+              <label className="inline-flex items-center gap-3 text-xs uppercase tracking-widest text-foreground/70">
                 Sort by
                 <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}
                   className="h-10 px-3 pr-8 bg-card border border-border text-sm normal-case tracking-normal text-foreground focus:outline-none focus:border-secondary cursor-pointer">
@@ -281,7 +281,7 @@ export default function ArtCollection() {
 
             {(isSearchMode || activeChips.length > 0) && (
               <div className="mb-10 flex flex-wrap items-center gap-2" aria-live="polite">
-                <span className="text-xs uppercase tracking-widest text-foreground/60 mr-1">
+                <span className="text-xs uppercase tracking-widest text-foreground/70 mr-1">
                   {isLoading ? "Searching…" : <>Showing {totalWorks != null && totalPages > 1 ? `${(page - 1) * PAGE_SIZE + 1}–${(page - 1) * PAGE_SIZE + (artworks?.length ?? 0)} of ${totalWorks}` : `${artworks?.length ?? 0}${hasNextPage ? "+" : ""}`} {(totalWorks ?? artworks?.length) === 1 ? "work" : "works"}:</>}
                 </span>
                 {isSearchMode && (
@@ -322,7 +322,7 @@ export default function ArtCollection() {
                   </p>
                 )}
                 {isSearchMode && (
-                  <p className="text-sm text-foreground/60 italic mb-6">
+                  <p className="text-sm text-foreground/70 italic mb-6">
                     Try another word — a place (“Hunza”), a subject (“mountain”, “cat”), a style (“realism”) or an artist’s name.
                   </p>
                 )}
@@ -356,7 +356,7 @@ export default function ArtCollection() {
                 </button>
                 {pageList.map((n, i) =>
                   n === "…" ? (
-                    <span key={`gap${i}`} className="h-11 w-8 flex items-center justify-center text-foreground/40">…</span>
+                    <span key={`gap${i}`} className="h-11 w-8 flex items-center justify-center text-foreground/70">…</span>
                   ) : (
                     <button key={n} onClick={() => goToPage(n)} aria-label={`Page ${n}`} aria-current={n === page ? "page" : undefined}
                       className={`h-11 min-w-11 px-3 border text-sm font-display transition-colors ${
@@ -421,7 +421,7 @@ function MosaicGroup({
         <div className="flex-1 h-[1px] bg-border hidden sm:block" />
         <Link
           href={`/art?artCategory=${encodeURIComponent(category)}`}
-          className="text-xs uppercase tracking-widest text-foreground/50 hover:text-primary transition-colors hidden sm:block"
+          className="text-xs uppercase tracking-widest text-foreground/70 hover:text-primary transition-colors hidden sm:block"
         >
           View all →
         </Link>
@@ -432,7 +432,7 @@ function MosaicGroup({
         {/* Large hero */}
         <Link href={`/art/${hero.id}`} className="block group overflow-hidden bg-card border border-border flex-shrink-0 relative" style={{ width: "66.67%" }}>
           <img loading="lazy" decoding="async"
-            src={sized(hero.imageUrl, 960)}
+            src={pictureUrl(hero, 960)}
             alt={hero.title}
             className="w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
           />
@@ -441,12 +441,12 @@ function MosaicGroup({
           <div className="absolute top-4 left-4 bg-background/80 backdrop-blur-sm px-3 py-1.5 border border-border/60">
             <span className="text-[10px] uppercase tracking-[0.25em] text-secondary">{category}</span>
           </div>
-          <div className="absolute bottom-0 inset-x-0 p-5 md:p-7">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-secondary/80 mb-1">
+          <div className="on-dark absolute bottom-0 inset-x-0 p-5 md:p-7">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-secondary mb-1">
               {[hero.theme, hero.year || null].filter(Boolean).join(" · ")}
             </p>
             <h3 className="font-display text-xl md:text-2xl text-white leading-tight mb-1">{hero.title}</h3>
-            <p className="text-white/55 text-sm italic">by {hero.artistName}</p>
+            <p className="text-white/80 text-sm italic">by {hero.artistName}</p>
             <div className="mt-3 inline-flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
               <span className="text-xs uppercase tracking-widest text-secondary">Explore</span>
               <div className="w-6 h-px bg-secondary" />
@@ -464,15 +464,15 @@ function MosaicGroup({
                 className="block group overflow-hidden bg-card border border-border relative flex-1"
               >
                 <img loading="lazy" decoding="async"
-                  src={sized(art.imageUrl, 480)}
+                  {...picture(art, CARD_SIZES, [320, 480, 640])}
                   alt={art.title}
                   className="w-full h-full object-cover grayscale-[15%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
                 />
                 {isSoldArt(art) && <SoldTag />}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-70 group-hover:opacity-90 transition-opacity" />
-                <div className="absolute bottom-0 inset-x-0 p-3">
-                  <h4 className="font-display text-sm text-white leading-tight line-clamp-1">{art.title}</h4>
-                  <p className="text-white/50 text-[11px] italic line-clamp-1">by {art.artistName}</p>
+                <div className="on-dark absolute bottom-0 inset-x-0 p-3">
+                  <h3 className="font-display text-sm text-white leading-tight line-clamp-1">{art.title}</h3>
+                  <p className="text-white/80 text-[11px] italic line-clamp-1">by {art.artistName}</p>
                 </div>
               </Link>
             ))
@@ -489,15 +489,15 @@ function MosaicGroup({
           {strip.map((art) => (
             <Link key={art.id} href={`/art/${art.id}`} className="block group overflow-hidden bg-card border border-border relative h-[140px] md:h-[160px]">
               <img loading="lazy" decoding="async"
-                src={sized(art.imageUrl, 480)}
+                {...picture(art, CARD_SIZES, [320, 480, 640])}
                 alt={art.title}
                 className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-600 group-hover:scale-105"
               />
               {isSoldArt(art) && <SoldTag />}
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent opacity-60 group-hover:opacity-90 transition-opacity" />
-              <div className="absolute bottom-0 inset-x-0 p-2.5">
-                <h4 className="font-display text-xs text-white leading-tight line-clamp-2">{art.title}</h4>
-                <p className="text-white/45 text-[10px] mt-0.5 italic line-clamp-1">{art.artistName}</p>
+              <div className="on-dark absolute bottom-0 inset-x-0 p-2.5">
+                <h3 className="font-display text-xs text-white leading-tight line-clamp-2">{art.title}</h3>
+                <p className="text-white/80 text-[10px] mt-0.5 italic line-clamp-1">{art.artistName}</p>
               </div>
             </Link>
           ))}
@@ -510,15 +510,15 @@ function MosaicGroup({
           {shownRest.map((art) => (
             <Link key={art.id} href={`/art/${art.id}`} className="block group overflow-hidden bg-card border border-border relative h-[140px] md:h-[160px]">
               <img loading="lazy" decoding="async"
-                src={sized(art.imageUrl, 480)}
+                {...picture(art, CARD_SIZES, [320, 480, 640])}
                 alt={art.title}
                 className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-600 group-hover:scale-105"
               />
               {isSoldArt(art) && <SoldTag />}
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent opacity-60 group-hover:opacity-90 transition-opacity" />
-              <div className="absolute bottom-0 inset-x-0 p-2.5">
-                <h4 className="font-display text-xs text-white line-clamp-2">{art.title}</h4>
-                <p className="text-white/45 text-[10px] mt-0.5 italic line-clamp-1">{art.artistName}</p>
+              <div className="on-dark absolute bottom-0 inset-x-0 p-2.5">
+                <h3 className="font-display text-xs text-white line-clamp-2">{art.title}</h3>
+                <p className="text-white/80 text-[10px] mt-0.5 italic line-clamp-1">{art.artistName}</p>
               </div>
             </Link>
           ))}
@@ -555,7 +555,7 @@ function SearchResultCard({ artwork }: { artwork: Artwork }) {
     <Link href={`/art/${artwork.id}`} className="block group">
       <div className="aspect-[3/4] overflow-hidden bg-card border border-border relative">
         <img loading="lazy" decoding="async"
-          src={sized(artwork.imageUrl, 480)}
+          {...picture(artwork, CARD_SIZES, [320, 480, 640])}
           alt={artwork.title}
           className="w-full h-full object-cover grayscale-[15%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
         />
@@ -563,15 +563,15 @@ function SearchResultCard({ artwork }: { artwork: Artwork }) {
         {(artwork as { availability?: string }).availability === "sold" && (
           <span className="absolute top-2 left-2 bg-primary text-primary-foreground text-[9px] uppercase tracking-widest px-2 py-0.5">Sold</span>
         )}
-        <div className="absolute bottom-0 inset-x-0 p-3 translate-y-1 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-400">
+        <div className="on-dark absolute bottom-0 inset-x-0 p-3 translate-y-1 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-400">
           <p className="text-[10px] uppercase tracking-widest text-secondary truncate">{artwork.artStyle ?? artwork.artCategory}</p>
         </div>
       </div>
       <div className="mt-2.5 px-0.5">
-        <h4 className="text-xs font-display text-foreground group-hover:text-primary transition-colors line-clamp-1">
+        <h2 className="text-xs font-display text-foreground group-hover:text-primary transition-colors line-clamp-1">
           {artwork.title}
-        </h4>
-        <p className="text-[11px] text-foreground/50 mt-0.5 italic line-clamp-1">{artwork.artistName}</p>
+        </h2>
+        <p className="text-[11px] text-foreground/70 mt-0.5 italic line-clamp-1">{artwork.artistName}</p>
         <p className="text-[10px] text-secondary mt-0.5 uppercase tracking-wide line-clamp-1">{artwork.theme}</p>
         {(artwork as { availability?: string }).availability === "sold" ? (
           <p className="text-[10px] text-primary mt-1 uppercase tracking-widest">Sold</p>
@@ -608,17 +608,18 @@ function CollapsibleFilterSection({
     <div className={`py-4 ${last ? "" : "border-b border-border"}`}>
       <button
         onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
         className="flex items-center justify-between w-full text-left group"
       >
-        <h3 className={`text-xs uppercase tracking-widest transition-colors flex items-center gap-2 min-w-0 ${active ? "text-primary font-medium" : "text-foreground/60 group-hover:text-foreground"}`}>
+        <span className={`font-display text-xs uppercase tracking-widest transition-colors flex items-center gap-2 min-w-0 font-medium ${active ? "text-primary" : "text-foreground/70 group-hover:text-foreground"}`}>
           {title}
           {active && (
             <span className="normal-case tracking-normal text-[11px] bg-primary text-primary-foreground px-1.5 py-0.5 truncate max-w-[8rem]">{active}</span>
           )}
-        </h3>
+        </span>
         <ChevronDown
           size={14}
-          className={`text-foreground/40 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+          className={`text-foreground/70 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
         />
       </button>
       <AnimatePresence initial={false}>

@@ -49,11 +49,12 @@ export default function PaintingCollection() {
 
         <header className="mb-12 max-w-3xl">
           <h1 className="text-4xl md:text-6xl font-display text-primary leading-tight mb-5">{c.name}</h1>
-          <p className="text-sm text-foreground/60 mb-6">{c.summary}</p>
+          <p className="text-sm text-foreground/70 mb-6">{c.summary}</p>
           <p className="text-lg font-serif text-foreground/80 leading-relaxed">{c.intro[0]}</p>
         </header>
 
-        <section aria-label={c.name} className="mb-16">
+        <section className="mb-16">
+          <h2 className="sr-only">Works</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-10">
             {c.works.slice(0, shown).map((w) => <WorkCard key={w.id} w={w} />)}
           </div>
@@ -86,7 +87,7 @@ export default function PaintingCollection() {
               {c.artists.slice(0, 16).map((a) => (
                 <li key={a.id}>
                   <Link href={`/artists/${a.id}`} className="text-foreground/75 hover:text-primary transition-colors">{a.name}</Link>
-                  <span className="text-foreground/40"> {a.count}</span>
+                  <span className="text-foreground/70"> {a.count}</span>
                 </li>
               ))}
             </ul>

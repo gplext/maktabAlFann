@@ -4,8 +4,7 @@ import { applyPageMeta, SITE_NAME } from "@/lib/seo";
 import { AuthProvider } from "@/lib/auth";
 import { PortalGuard } from "@/lib/portal";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { LazyMotion, domAnimation } from "framer-motion";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import ArtCollection from "@/pages/art-collection";
@@ -13,8 +12,9 @@ import ArtworkDetail from "@/pages/artwork-detail";
 import Artists from "@/pages/artists";
 import ArtistProfile from "@/pages/artist-profile";
 import Galleries from "@/pages/galleries";
-// The pages most visitors open first are above, in the main script. The rest are loaded when needed, and
-// fetched quietly once the first page is ready (see below), so moving around the site stays instant.
+// The pages most visitors open first are above, in the main script. The rest have their own: the server sends it
+// along when the visit starts there (api-server/src/lib/page-data.ts), and all are fetched quietly once the first
+// page is ready (see below), so moving around the site stays instant.
 const cart = () => import("@/pages/cart"), about = () => import("@/pages/about"), shop = () => import("@/pages/shop");
 const galleryDetail = () => import("@/pages/gallery-detail"), portals = () => import("@/pages/portals"), auth = () => import("@/pages/auth");
 const Cart = lazy(cart);
@@ -31,9 +31,10 @@ const SpecialtyArt = lazy(() => import("@/pages/specialty-art"));
 const MuseumPage = lazy(() => import("@/pages/museum"));
 const paintings = () => import("@/pages/paintings"), guides = () => import("@/pages/guides");
 const Paintings = lazy(paintings);
-const PaintingCollection = lazy(() => import("@/pages/painting-collection"));
+const paintingCollection = () => import("@/pages/painting-collection"), guideArticle = () => import("@/pages/guide-article");
+const PaintingCollection = lazy(paintingCollection);
 const Guides = lazy(guides);
-const GuideArticle = lazy(() => import("@/pages/guide-article"));
+const GuideArticle = lazy(guideArticle);
 const Admin = lazy(() => import("@/pages/admin"));
 const ArtistPortal = lazy(() => import("@/pages/artist-portal"));
 const ArtistPortalRegister = lazy(() => import("@/pages/artist-portal-register"));
@@ -42,16 +43,22 @@ const GalleryPortalPage = lazy(() => import("@/pages/gallery-portal-page"));
 const CollectorPortal = lazy(() => import("@/pages/collector-portal"));
 const StaffConsole = lazy(() => import("@/pages/staff"));
 const AccountPage = lazy(() => import("@/pages/account"));
+const Toaster = lazy(() => import("@/components/ui/toaster").then((m) => ({ default: m.Toaster })));
 import { TopNav } from "@/components/top-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { ConstructionNotice } from "@/components/construction-notice";
 
 const queryClient = new QueryClient();
+// The answers the server sent along with the page (api-server/src/lib/page-data.ts): used as if already asked for.
+for (const [key, data] of (window as { __DATA__?: [unknown[], unknown][] }).__DATA__ ?? []) {
+  queryClient.setQueryDefaults(key, { staleTime: 20_000 });
+  queryClient.setQueryData(key, data);
+}
 
 // The pages in the menu, fetched after everything the visitor is looking at.
 window.addEventListener("load", () => setTimeout(() => {
-  for (const page of [cart, about, shop, galleryDetail, portals, auth, paintings, guides]) page().catch(() => undefined);
-}, 4000), { once: true });
+  for (const page of [paintings, paintingCollection, guides, guideArticle, cart, about, shop, galleryDetail, portals, auth]) page().catch(() => undefined);
+}, 3000), { once: true });
 // A page's script that is gone because the site was updated while this tab was open: load the new version.
 window.addEventListener("vite:preloadError", (e) => {
   try {
@@ -97,7 +104,7 @@ function Router() {
     <div className="min-h-screen flex flex-col">
       <TopNav />
       <main className="flex-1">
-        <Suspense fallback={<div className="min-h-[50vh]" />}>
+        <Suspense fallback={<div className="min-h-screen" />}>
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/art" component={ArtCollection} />
@@ -145,10 +152,11 @@ function Providers() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <TooltipProvider>
+        {/* strict: use "m" from framer-motion (import { m as motion }), the full "motion" is much heavier. */}
+        <LazyMotion features={domAnimation} strict>
           <Router />
-          <Toaster />
-        </TooltipProvider>
+        </LazyMotion>
+        <Suspense fallback={null}><Toaster /></Suspense>
       </AuthProvider>
     </QueryClientProvider>
   );

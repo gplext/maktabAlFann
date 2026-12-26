@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { useLocation } from "wouter";
 import { Hammer, X } from "lucide-react";
 
@@ -18,15 +18,10 @@ const remember = () => { try { localStorage.setItem(KEY, "1"); } catch { /* priv
 
 export function ConstructionNotice() {
   const [location] = useLocation();
-  const [open, setOpen] = useState(false);
-  const [closedBefore, setClosedBefore] = useState(true);
+  // Open from the first moment on a first visit: opening it later made phones count the page as slow.
+  const [open, setOpen] = useState(() => !read());
+  const [closedBefore, setClosedBefore] = useState(read);
   const closeRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const seen = read();
-    setClosedBefore(seen);
-    if (!seen) { const t = setTimeout(() => setOpen(true), 600); return () => clearTimeout(t); }
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -61,7 +56,7 @@ export function ConstructionNotice() {
               <div className="h-1.5 bg-gradient-to-r from-primary via-secondary to-primary" />
               <button
                 ref={closeRef} onClick={close} aria-label="Close"
-                className="absolute top-4 right-4 p-1.5 text-foreground/50 hover:text-foreground transition-colors"
+                className="absolute top-4 right-4 p-1.5 text-foreground/70 hover:text-foreground transition-colors"
               >
                 <X size={20} />
               </button>

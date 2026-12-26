@@ -1,10 +1,10 @@
-import { sized } from "@/lib/image";
+import { picture } from "@/lib/image";
 import { useGetArtist, useGetArtistPortfolio, getGetArtistQueryKey, getGetArtistPortfolioQueryKey } from "@workspace/api-client-react";
 import { useParams, Link } from "wouter";
 import { Loader2, ArrowLeft } from "lucide-react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { ArtistImage, realPortrait } from "@/components/artist-image";
-import { usePageMeta, clip, SITE_NAME } from "@/lib/seo";
+import { usePageMeta, artistTitle, clip, SITE_NAME } from "@/lib/seo";
 import { SoldTag } from "@/components/sold-tag";
 
 type AdminPortfolioItem = { url: string; label?: string };
@@ -19,7 +19,7 @@ export default function ArtistProfile() {
     query: { enabled: !!id, queryKey: getGetArtistPortfolioQueryKey(artistId) }
   });
   usePageMeta(artist ? {
-    title: clip(`${artist.name} — ${artist.country === "Pakistan" || !artist.country ? "Pakistani" : artist.country} Artist | ${SITE_NAME}`, 70),
+    title: artistTitle(artist.name, artist.country, artist.style),
     description: clip(((artist.shortBio ?? "").trim().length >= 70 ? artist.shortBio : `${(artist.shortBio ?? "").trim() ? (artist.shortBio ?? "").trim().replace(/[.\s]*$/, ". ") : ""}${artist.name} is an artist from ${artist.country || "Pakistan"}. See their story and original works at ${SITE_NAME}.`) ?? "", 160),
     image: realPortrait(artist.photoUrl) ?? artist.coverImageUrl ?? undefined,
   } : null);
@@ -62,7 +62,7 @@ export default function ArtistProfile() {
                   <span className="text-muted-foreground uppercase tracking-widest text-sm">{artist.country}</span>
                 </div>
                 <div className="pt-8 border-t border-border">
-                  <h3 className="text-sm uppercase tracking-widest text-muted-foreground mb-2">Primary Style</h3>
+                  <h2 className="text-sm uppercase tracking-widest text-muted-foreground mb-2">Primary Style</h2>
                   <p className="text-xl font-serif text-foreground/90">{artist.style}</p>
                 </div>
               </div>
@@ -125,7 +125,7 @@ export default function ArtistProfile() {
                       <div className="aspect-[4/3] overflow-hidden mb-6 relative">
                         {artwork.isSold && <SoldTag />}
                         <img loading="lazy" decoding="async" 
-                          src={sized(artwork.imageUrl, 960)} 
+                          {...picture({ ...artwork, artistName: artist.name }, "(min-width: 768px) 480px, 90vw", [480, 640, 960])} 
                           alt={artwork.title}
                           className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700"
                         />
@@ -149,7 +149,7 @@ export default function ArtistProfile() {
               <h2 className="text-4xl font-display text-primary mb-4">Portfolio — Works Not for Sale</h2>
               <div className="w-16 h-[1px] bg-secondary mx-auto mb-6" />
               {portfolio.description && (
-                <p className="text-base italic text-foreground/60 font-serif max-w-2xl mx-auto leading-relaxed">
+                <p className="text-base italic text-foreground/70 font-serif max-w-2xl mx-auto leading-relaxed">
                   {portfolio.description}
                 </p>
               )}
@@ -188,7 +188,7 @@ export default function ArtistProfile() {
               <span className="text-xs uppercase tracking-widest text-secondary mb-4 block font-display">Gallery Curated</span>
               <h2 className="text-4xl font-display text-primary mb-4">Special Portfolio</h2>
               <div className="w-16 h-[1px] bg-secondary mx-auto mb-6" />
-              <p className="text-sm italic text-foreground/50 uppercase tracking-widest">
+              <p className="text-sm italic text-foreground/70 uppercase tracking-widest">
                 Selected by Maktaba Al-Fann — Not for Sale
               </p>
             </div>

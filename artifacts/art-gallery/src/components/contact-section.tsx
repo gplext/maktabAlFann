@@ -35,26 +35,26 @@ export function ContactSection() {
               target="_blank" rel="noopener noreferrer"
               className="w-full md:w-[calc((100%-2rem)/3)] border border-border bg-card p-8 hover:border-primary transition-colors group">
               <MessageCircle className="text-secondary mb-4" />
-              <p className="text-[10px] uppercase tracking-[0.3em] text-foreground/50 mb-2">WhatsApp (fastest)</p>
+              <p className="text-[10px] uppercase tracking-[0.3em] text-foreground/70 mb-2">WhatsApp (fastest)</p>
               <p className="font-display text-xl text-primary group-hover:text-secondary transition-colors">{prettyPhone(contact.whatsapp)}</p>
             </a>
           )}
           {contact?.email && (
             <a href={`mailto:${contact.email}`} className="w-full md:w-[calc((100%-2rem)/3)] border border-border bg-card p-8 hover:border-primary transition-colors group">
               <Mail className="text-secondary mb-4" />
-              <p className="text-[10px] uppercase tracking-[0.3em] text-foreground/50 mb-2">Email</p>
+              <p className="text-[10px] uppercase tracking-[0.3em] text-foreground/70 mb-2">Email</p>
               <p className="font-serif text-lg text-primary group-hover:text-secondary transition-colors break-all">{contact.email}</p>
             </a>
           )}
           <div className="w-full md:w-[calc((100%-2rem)/3)] border border-border bg-card p-8">
             <MapPin className="text-secondary mb-4" />
-            <p className="text-[10px] uppercase tracking-[0.3em] text-foreground/50 mb-2">Based in</p>
+            <p className="text-[10px] uppercase tracking-[0.3em] text-foreground/70 mb-2">Based in</p>
             <p className="font-display text-xl text-primary">{contact?.city ?? "Lahore, Pakistan"}</p>
-            <p className="text-sm text-foreground/60 mt-2">We work online and deliver across Pakistan.</p>
+            <p className="text-sm text-foreground/70 mt-2">We work online and deliver across Pakistan.</p>
           </div>
         </div>
         {!isLoading && !contact?.whatsapp && !contact?.email && (
-          <p className="text-center text-sm text-foreground/50 -mt-10 mb-16">Contact details are being updated. Please check back soon.</p>
+          <p className="text-center text-sm text-foreground/70 -mt-10 mb-16">Contact details are being updated. Please check back soon.</p>
         )}
 
         <section className="mb-16">
@@ -64,7 +64,7 @@ export function ContactSection() {
               <div key={title} className="text-center px-4">
                 <Icon className="mx-auto text-secondary mb-3" size={22} />
                 <p className="font-display text-lg text-foreground mb-2">{title}</p>
-                <p className="text-sm text-foreground/60 leading-relaxed">{text}</p>
+                <p className="text-sm text-foreground/70 leading-relaxed">{text}</p>
               </div>
             ))}
           </div>

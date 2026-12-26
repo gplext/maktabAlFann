@@ -10,7 +10,8 @@ import path from "node:path";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { db, artworksTable, artistsTable, artCategoriesTable, artStylesTable, paintMaterialsTable, baseTypesTable, shopItemsTable } from "@workspace/db";
 import { galleryAbout } from "./about";
-import { publicGalleries } from "./galleries";
+import { galleryPage, publicGalleries } from "./galleries";
+import { pictureUrl } from "./pictures";
 import { collectionPage, collectionPages, collectionsOf, guideBlocks, guideBySlug, publicWorks, publishedGuides, similarWorks, summaryLine, type CollectionPage } from "./collections";
 import type { CollectionWork } from "../content/collections";
 import { specialtyWorks } from "./specialty";
@@ -66,7 +67,7 @@ async function artworkBody(id: number): Promise<string> {
   const [pages, similar] = await Promise.all([collectionsOf(id), similarWorks(id)]);
   return [
     `<h1>${esc(a.title)}</h1><p>by ${link(`/artists/${a.artistId}`, a.artistName)}</p>`,
-    a.imageUrl ? `<img src="${esc(a.imageUrl)}" alt="${esc(`${a.title} — ${a.style || a.category} by ${a.artistName}`)}" />` : "",
+    a.imageUrl ? `<img src="${esc(pictureUrl({ id, title: a.title, artistName: a.artistName, imageUrl: a.imageUrl }, 960))}" alt="${esc(`${a.title} — ${a.style || a.category} by ${a.artistName}`)}" />` : "",
     `<h2>About This Work</h2>`, a.history?.trim() ? paras(a.history) : p(a.shortDescription),
     ul(facts.filter(([, v]) => v).map(([k, v]) => `${k}: ${esc(v!)}`)),
     // The first paragraph only: the whole biography belongs to the artist's own page.
@@ -117,9 +118,10 @@ async function guideBody(slug: string): Promise<string> {
 
 const list = (items: { id: number; name: string }[]) => ul(items.map((a) => link(`/artists/${a.id}`, a.name)));
 
-/** Terms and Privacy, saved by the website's build (art-gallery/src/prerender.tsx). */
-let legal: Promise<Record<string, string>> | null = null;
-const legalText = (staticDir: string) => (legal ??= readFile(path.join(staticDir, "legal.json"), "utf8").then(JSON.parse).catch(() => ({})));
+/** Text written in the website's code (Terms, Privacy, parts of Paintings and Our Story), saved by its build (art-gallery/src/prerender.tsx). */
+let saved: Promise<Record<string, string>> | null = null;
+const savedText = async (staticDir: string, page: string) =>
+  (await (saved ??= readFile(path.join(staticDir, "page-text.json"), "utf8").then(JSON.parse).catch(() => ({}))))[page] ?? "";
 
 /** The page's own words and links. "" when there is nothing useful to add. */
 export async function pageBody(pathname: string, staticDir: string): Promise<string> {
@@ -132,12 +134,15 @@ export async function pageBody(pathname: string, staticDir: string): Promise<str
   else if ((m = /^\/paintings\/([a-z0-9-]+)$/.exec(page))) { const c = await collectionPage(m[1]!); main = c ? collectionBody(c, pages) : ""; }
   else if ((m = /^\/guides\/([a-z0-9-]+)$/.exec(page))) main = await guideBody(m[1]!);
   else if ((m = /^\/gallery\/([a-z0-9-]+)$/.exec(page))) {
-    const g = (await publicGalleries()).find((x) => x.slug === m![1]);
-    if (g) main = `<h1>${esc(g.name)}</h1>${p([g.city, g.country].filter(Boolean).join(", "))}${paras(g.description)}<h2>Works</h2>${ul(g.artworks.map((a) => `${link(`/art/${a.id}`, a.title)} by ${esc(a.artistName)}`))}`;
+    const g = await galleryPage(m[1]!);
+    if (g) {
+      const own = new Set(g.artworks.map((a) => a.id));
+      main = `<h1>${esc(g.name)}</h1>${p([g.city, g.country].filter(Boolean).join(", "))}${paras(g.description)}${p(g.summary)}<h2>Works</h2>${works((await publicWorks()).filter((w) => own.has(w.id)))}<h2>Artists in this gallery</h2>${ul(g.artists.map((a) => `${link(`/artists/${a.id}`, a.name)} (${a.count})`))}`;
+    }
   } else switch (page) {
     case "/": {
       const all = await publicWorks();
-      main = `<h1>Maktaba Al-Fann: Online Gallery of Pakistani Art</h1><p>Original paintings, calligraphy and drawings by Pakistani artists, from our gallery in Lahore. Every work is shown with its style, its technique and the artist who made it, and can be viewed framed in a room in 3D.</p><h2>Paintings by subject, medium and price</h2>${pageLinks(pages)}<h2>From the collection</h2>${works(all.filter((w) => !w.isSold).slice(0, 24))}<h2>Artists</h2>${list(await approvedArtists())}<h2>Articles</h2>${guideLinks()}`;
+      main = `<h1>Maktaba Al-Fann: Online Gallery of Pakistani Art</h1><p>Original paintings, calligraphy and drawings by Pakistani artists, from our gallery in Lahore. Every work is shown with its style, its technique and the artist who made it, and can be viewed framed in a room in 3D.</p><h2>Paintings by subject, medium, colour and size</h2>${pageLinks(pages)}<h2>From the collection</h2>${works(all.filter((w) => !w.isSold).slice(0, 24))}<h2>Artists</h2>${list(await approvedArtists())}<h2>Articles</h2>${guideLinks()}`;
       break;
     }
     case "/art": {
@@ -147,7 +152,7 @@ export async function pageBody(pathname: string, staticDir: string): Promise<str
     }
     case "/sitemap": main = `<h1>Sitemap</h1><h2>Paintings</h2>${pageLinks(pages)}<h2>Articles</h2>${guideLinks()}<h2>Artists</h2>${list(await approvedArtists())}<h2>Artworks</h2>${works(await publicWorks())}`; break;
     case "/paintings":
-      main = `<h1>Pakistani Paintings by Subject, Medium and Price</h1>${(["Subject", "Medium", "Price"] as const).map((g) => `<h2>By ${g.toLowerCase()}</h2>${pageLinks(pages.filter((c) => c.def.group === g))}`).join("")}`;
+      main = `<h1>Paintings by subject, medium, colour and size</h1>${(["Subject", "Medium", "Colour", "Size", "Price"] as const).map((g) => `<h2>By ${g.toLowerCase()}</h2>${pageLinks(pages.filter((c) => c.def.group === g))}`).join("")}${await savedText(staticDir, page)}`;
       break;
     case "/guides": main = `<h1>Articles</h1>${publishedGuides().map((g) => `<h2>${link(`/guides/${g.slug}`, g.heading)}</h2>${p(g.description)}`).join("")}`; break;
     case "/artists": main = `<h1>Pakistani Artists</h1><p>Meet the painters of Maktaba Al-Fann, with their stories and original works.</p>${list(await approvedArtists())}`; break;
@@ -158,13 +163,13 @@ export async function pageBody(pathname: string, staticDir: string): Promise<str
       main = `<h1>Reproductions, AI Art &amp; Services</h1>${items.filter((i) => /^(reproductions?|ai art|services?|stationary)$/i.test(i.type)).map((i) => `<h2>${esc(i.name)}</h2>${p(i.description)}`).join("")}`;
       break;
     }
-    case "/privacy": case "/terms": main = (await legalText(staticDir))[page] ?? ""; break;
+    case "/privacy": case "/terms": main = await savedText(staticDir, page); break;
     case "/specialty": {
       const items = await specialtyWorks();
       main = `<h1>Specialty Art</h1><p>Sculpture and traditional handicraft by Pakistani makers.</p>${ul(items.map((a) => `${link(`/art/${a.id}`, a.title)} by ${esc(a.artistName)}, ${esc((a.type ?? "").toLowerCase())}`))}`;
       break;
     }
-    case "/about": { const a = await galleryAbout(); main = `<h1>Our Story</h1>${p(a.mission)}${paras(a.history)}${paras(a.vision)}`; break; }
+    case "/about": { const a = await galleryAbout(); main = `<h1>Our Story</h1>${p(a.mission)}${paras(a.history)}${paras(a.vision)}${await savedText(staticDir, page)}`; break; }
   }
   if (!main) return "";
   const nav = [["/", "Home"], ["/art", "Artworks"], ["/paintings", "Paintings by subject"], ["/artists", "Artists"], ["/gallery", "Partner Galleries"], ["/shop", "Shop"], ["/guides", "Articles"], ["/about", "Our Story"], ["/sitemap", "Sitemap"]];

@@ -3,6 +3,7 @@ import {
   db, artworksTable, artistsTable, galleriesTable, galleryArtworksTable, artCategoriesTable, artStylesTable,
 } from "@workspace/db";
 import { ON_SHOW } from "./on-show";
+import { publicWorks } from "./collections";
 
 /** "Noor Atelier" → "noor-atelier" (used in /gallery/<slug>). */
 export function slugify(name: string): string {
@@ -15,7 +16,7 @@ export function slugify(name: string): string {
 
 export type PublicGalleryArtwork = {
   id: number; title: string; imageUrl: string; year: number; theme: string;
-  artistName: string; artCategory: string; artStyle: string | null; displayPrice: number | null; isSold: boolean;
+  artistId: number; artistName: string; artCategory: string; artStyle: string | null; displayPrice: number | null; isSold: boolean;
 };
 export type PublicGallery = {
   id: number; slug: string; name: string; description: string; city: string; country: string;
@@ -43,6 +44,7 @@ export async function publicGalleries(): Promise<PublicGallery[]> {
       thumbnailUrl: artworksTable.thumbnailUrl,
       year: artworksTable.year,
       theme: artworksTable.theme,
+      artistId: artistsTable.id,
       artistName: artistsTable.name,
       artCategory: artCategoriesTable.name,
       artStyle: artStylesTable.name,
@@ -77,9 +79,37 @@ export async function publicGalleries(): Promise<PublicGallery[]> {
     }
     galleries.get(r.galleryId)!.artworks.push({
       id: r.id, title: r.title, imageUrl: r.thumbnailUrl || r.imageUrl, year: r.year, theme: r.theme,
-      artistName: r.artistName, artCategory: r.artCategory, artStyle: r.artStyle,
+      artistId: r.artistId, artistName: r.artistName, artCategory: r.artCategory, artStyle: r.artStyle,
       displayPrice: r.displayPrice == null ? null : Number(r.displayPrice), isSold: r.isSold,
     });
   }
   return [...galleries.values()];
+}
+
+export type GalleryPage = PublicGallery & { summary: string; artists: { id: number; name: string; count: number }[] };
+
+/** One gallery with a line of facts about its works and the artists it shows, most works first. */
+export async function galleryPage(slug: string): Promise<GalleryPage | null> {
+  const g = (await publicGalleries()).find((x) => x.slug === slug);
+  if (!g) return null;
+  const artists = new Map<number, { id: number; name: string; count: number }>();
+  for (const a of g.artworks) {
+    const known = artists.get(a.artistId);
+    if (known) known.count++; else artists.set(a.artistId, { id: a.artistId, name: a.artistName, count: 1 });
+  }
+  const own = new Set(g.artworks.map((a) => a.id));
+  const works = (await publicWorks()).filter((w) => own.has(w.id));
+  const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+  // The three most used mediums, written the way the works are labelled ("oil on canvas").
+  const mediums = new Map<string, number>();
+  for (const w of works) { const m = w.medium.trim().toLowerCase(); if (m) mediums.set(m, (mediums.get(m) ?? 0) + 1); }
+  const top = [...mediums].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([m]) => m);
+  const sized = works.filter((w) => w.widthCm && w.heightCm).sort((a, b) => a.widthCm! * a.heightCm! - b.widthCm! * b.heightCm!);
+  const dims = (w: { widthCm: number | null; heightCm: number | null }) => `${w.widthCm} × ${w.heightCm} cm`;
+  const summary = [
+    `${count(g.artworks.length, "work")} by ${count(artists.size, "artist")}.`,
+    top.length ? `Mostly ${top.length > 1 ? `${top.slice(0, -1).join(", ")} and ${top.at(-1)}` : top[0]}.` : "",
+    sized.length > 1 ? `Sizes run from ${dims(sized[0]!)} to ${dims(sized.at(-1)!)}.` : "",
+  ].filter(Boolean).join(" ");
+  return { ...g, summary, artists: [...artists.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)) };
 }

@@ -79,14 +79,6 @@ export async function carouselIds(key: string): Promise<number[]> {
 
 const slideUrl = (def: CarouselDef, it: { id: number; imageUrl: string }) => `/api/carousels/slide/${def.key}/${it.id}?h=${slideHash(it.imageUrl)}`;
 
-/** The address of the first picture a carousel shows, so the page can ask the browser to fetch it at once. */
-export async function firstSlideUrl(key: string): Promise<string | null> {
-  const def = carouselDef(key);
-  if (!def || def.kind !== "artwork") return null;
-  const [it] = await showable(def, await resolveIds(def, await carouselIds(key)));
-  return it ? slideUrl(def, it) : null;
-}
-
 /** Public: the images a carousel shows, in order. */
 router.get("/carousels/:key", async (req, res) => {
   const def = withDef(req, res);

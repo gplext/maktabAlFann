@@ -1,8 +1,9 @@
 import { useGetGalleryAbout } from "@workspace/api-client-react";
 import { Loader2 } from "lucide-react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { usePageMeta, SITE_NAME } from "@/lib/seo";
 import { ContactSection } from "@/components/contact-section";
+import { AboutNotes } from "@/components/page-notes";
 
 export default function About() {
   usePageMeta({ title: `Our Story — ${SITE_NAME}, Lahore`, description: "Maktaba Al-Fann is an online gallery from Lahore presenting Pakistani art with the story, style and technique behind every work." });
@@ -93,6 +94,7 @@ export default function About() {
           </section>
         )}
 
+        <AboutNotes />
         <ContactSection />
       </div>
     </div>

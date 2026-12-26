@@ -12,9 +12,17 @@ export const DEFAULT_DESC =
 
 export const clip = (s: string, n: number) => {
   const t = (s ?? "").replace(/\s+/g, " ").trim();
-  return t.length <= n ? t : t.slice(0, n - 1).replace(/\s+\S*$/, "") + "…";
+  return t.length <= n ? t : t.slice(0, n - 1).replace(/[\s,;:]+\S*$/, "") + "…";
 };
 
+/** "Ali Abbas — Pakistani Artist, Watercolour | Maktaba Al-Fann": the style only when there is room for it. */
+export function artistTitle(name: string, country: string | null | undefined, style: string | null | undefined): string {
+  const title = `${name} — ${!country || country === "Pakistan" ? "Pakistani" : country} Artist`;
+  const full = style ? `${title}, ${style}` : title;
+  return clip(`${full.length + SITE_NAME.length + 3 <= 65 ? full : title} | ${SITE_NAME}`, 70);
+}
+
+const TITLE_MAX = 65;
 /**
  * A painting's title and description for search results: what it is, by whom, medium and size first;
  * the gallery's name only when there is room. Keep the same in artifacts/api-server/src/lib/seo.ts.
@@ -26,8 +34,12 @@ export function artworkText(a: {
   const painting = /painting/i.test(a.category);
   const kind = painting ? `${a.style === "Calligraphy" ? "Calligraphy" : a.material ?? ""} Painting`.trim() : a.style || a.category;
   const size = a.widthCm && a.heightCm ? `${a.widthCm} × ${a.heightCm} cm` : "";
-  const name = `${a.title}${(a.titleNumber ?? 1) > 1 ? ` No. ${a.titleNumber}` : ""} by ${a.artistName} — ${kind}${size ? `, ${size}` : ""}`;
-  const title = name.length + SITE_NAME.length + 3 <= 75 ? `${name} | ${SITE_NAME}` : clip(name, 75);
+  // Google shows about 60 to 65 characters: the name and the artist always, then kind, size and our name while they fit.
+  const number = (a.titleNumber ?? 1) > 1 ? ` No. ${a.titleNumber}` : "";
+  let title = `${clip(a.title, Math.max(20, 66 - number.length - a.artistName.length))}${number} by ${a.artistName}`;
+  for (const more of [` — ${kind}`, size && `, ${size}`, ` | ${SITE_NAME}`]) {
+    if (more && title.length + more.length <= TITLE_MAX) title += more;
+  }
   const history = (a.history ?? "").trim();
   const short = (a.shortDescription ?? "").trim();
   const made = [a.material, a.base].filter(Boolean).join(" on ").toLowerCase();

@@ -6,8 +6,8 @@
 export function LogoMark({ className = "" }: { className?: string }) {
   return (
     <picture>
-      <source srcSet="/images/logo-full.webp" type="image/webp" />
-      <img src="/images/logo-full.png" alt="Maktaba Al-Fann — The Art Marketplace" width={656} height={480} decoding="async"
+      <source srcSet="/images/logo-full-220.webp 220w, /images/logo-full-460.webp 460w" sizes="154px" type="image/webp" />
+      <img src="/images/logo-full.png" alt="Maktaba Al-Fann — The Art Marketplace" width={656} height={480} loading="lazy" decoding="async"
         className={`w-auto select-none ${className}`} draggable={false} />
     </picture>
   );
@@ -16,7 +16,7 @@ export function LogoMark({ className = "" }: { className?: string }) {
 export function LogoPoster({ className = "" }: { className?: string }) {
   return (
     <picture>
-      <source srcSet="/images/logo-poster-680.webp 680w, /images/logo-poster.webp 864w" sizes="(min-width: 1024px) 18rem, (min-width: 640px) 16rem, 14rem" type="image/webp" />
+      <source srcSet="/images/logo-poster-448.webp 448w, /images/logo-poster-680.webp 680w, /images/logo-poster.webp 864w" sizes="(min-width: 1024px) 18rem, (min-width: 640px) 16rem, 14rem" type="image/webp" />
       <img src="/images/logo-poster.jpg" alt="Maktaba Al-Fann — The Art Marketplace" width={864} height={1080} fetchPriority="high"
         className={`h-auto select-none ${className}`} draggable={false} />
     </picture>
@@ -33,7 +33,7 @@ export function LogoLockup({ className = "", size = "md" }: { className?: string
   return (
     <span className={`inline-flex flex-col items-center leading-none select-none ${className}`}>
       <picture>
-        <source srcSet="/images/logo-emblem.webp" type="image/webp" />
+        <source srcSet="/images/logo-emblem-170.webp 170w, /images/logo-emblem-330.webp 330w" sizes="(min-width: 1024px) 110px, 82px" type="image/webp" />
         <img src="/images/logo-emblem.png" alt="" width={511} height={300} decoding="async" draggable={false}
           className={`w-auto ${big ? "h-16" : "h-12 lg:h-[3.75rem]"}`} />
       </picture>

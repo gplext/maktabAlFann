@@ -1,12 +1,11 @@
-import { sized } from "@/lib/image";
+import { CARD_SIZES, picture } from "@/lib/image";
 import { useListArtists, useGetArtist, useGetArtistPortfolio, getGetArtistQueryKey, getGetArtistPortfolioQueryKey } from "@workspace/api-client-react";
 import type { Artist } from "@workspace/api-client-react";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { motion, AnimatePresence } from "framer-motion";
+import { m as motion, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
 import { Loader2, Search, ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { usePageMeta, SITE_NAME } from "@/lib/seo";
 import { ArtistImage } from "@/components/artist-image";
 import { useCarousel } from "@/lib/carousel";
@@ -98,11 +97,12 @@ export default function Artists() {
               className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
               size={18}
             />
-            <Input
-              placeholder="Search artists by name…"
+            {/* A plain input: the shared one brings a large library into the first script of the site. */}
+            <input
+              placeholder="Search artists by name…" aria-label="Search artists by name"
               value={filters.search || ""}
               onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))}
-              className="pl-12 py-5 text-base bg-card border-border rounded-none focus-visible:ring-secondary font-serif placeholder:text-foreground/40"
+              className="flex h-9 w-full border border-border bg-card shadow-sm pl-12 pr-3 py-5 text-base md:text-sm font-serif placeholder:text-foreground/60 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-secondary"
             />
           </div>
           <div className="flex flex-wrap gap-2 justify-center items-center">
@@ -120,7 +120,7 @@ export default function Artists() {
                     active ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border text-foreground/80 hover:border-secondary"
                   }`}
                 >
-                  {l.label} <span className={active ? "opacity-80" : "text-foreground/50"}>({l.count})</span>
+                  {l.label} <span className={active ? "opacity-80" : "text-foreground/70"}>({l.count})</span>
                 </button>
               );
             })}
@@ -170,7 +170,7 @@ export default function Artists() {
 
           <div ref={listTopRef} className="container mx-auto max-w-7xl px-6 md:px-12 mt-2 scroll-mt-28">
             {hasActiveFilters && (
-              <p className="text-sm text-foreground/60 uppercase tracking-widest mb-10">
+              <p className="text-sm text-foreground/70 uppercase tracking-widest mb-10">
                 {artists?.length} {artists?.length === 1 ? "artist" : "artists"} found
               </p>
             )}
@@ -188,7 +188,7 @@ export default function Artists() {
                 </button>
                 {pageList.map((n, i) =>
                   n === "…" ? (
-                    <span key={`gap${i}`} className="h-11 w-8 flex items-center justify-center text-foreground/40">…</span>
+                    <span key={`gap${i}`} className="h-11 w-8 flex items-center justify-center text-foreground/70">…</span>
                   ) : (
                     <button key={n} onClick={() => goToPage(n)} aria-label={`Page ${n}`} aria-current={n === page ? "page" : undefined}
                       className={`h-11 min-w-11 px-3 border text-sm font-display transition-colors ${
@@ -428,7 +428,7 @@ function ArtistTileRow({ artist, index }: { artist: Artist; index: number }) {
 
         <div className="flex items-center gap-4 flex-wrap mt-1">
           {artist.artworkCount > 0 && (
-            <span className="text-[11px] uppercase tracking-widest border border-border px-3 py-1 text-foreground/50">
+            <span className="text-[11px] uppercase tracking-widest border border-border px-3 py-1 text-foreground/70">
               {artist.artworkCount} {artist.artworkCount === 1 ? "Work" : "Works"}
             </span>
           )}
@@ -493,7 +493,7 @@ function ArtistTileRow({ artist, index }: { artist: Artist; index: number }) {
               <Link key={aw.id} href={`/artists/${artist.id}`} className="block overflow-hidden group/thumb">
                 <div className="aspect-[4/3] relative">
                   <img loading="lazy" decoding="async"
-                    src={sized(aw.thumbnailUrl || aw.imageUrl, 480)}
+                    {...picture({ ...aw, artistName: artist.name }, CARD_SIZES, [320, 480, 640])}
                     alt={aw.title}
                     className="w-full h-full object-cover grayscale-[20%] group-hover/thumb:grayscale-0 transition-all duration-500 group-hover/thumb:scale-[1.04]"
                   />
@@ -535,7 +535,7 @@ function FilterSelect({
   placeholder: string;
 }) {
   return (
-    <select
+    <select aria-label="Style"
       value={value || ""}
       onChange={(e) => onChange(e.target.value || undefined)}
       className="bg-card border border-border py-2.5 px-5 text-sm uppercase tracking-widest text-foreground/80 text-center [text-align-last:center] focus:outline-none focus:ring-1 focus:ring-secondary appearance-none cursor-pointer hover:border-secondary transition-colors"

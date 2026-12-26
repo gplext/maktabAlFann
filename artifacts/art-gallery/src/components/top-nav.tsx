@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useState, useEffect } from "react";
 import { Menu, X, LogOut } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m as motion, AnimatePresence } from "framer-motion";
 import { useUser, useClerk, Show } from "@/lib/auth";
 import { myPortal, PORTALS } from "@/lib/portal";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -60,7 +60,7 @@ export function TopNav() {
       >
         <div className="container mx-auto px-6 md:px-10 flex items-center justify-between gap-6">
           {/* On the home page the big logo sits in the title block; the bar's logo appears once you scroll. */}
-          <Link href="/" aria-label="Maktaba Al-Fann — home"
+          <Link href="/"
             className={`flex items-center shrink-0 leading-none group transition-opacity duration-500 ${location === "/" && !scrolled ? "opacity-0 pointer-events-none" : "opacity-100"}`}>
             <LogoLockup className="transition-transform duration-300 group-hover:scale-[1.04]" />
           </Link>
@@ -122,7 +122,7 @@ export function TopNav() {
             className="fixed inset-0 z-[60] bg-background/97 backdrop-blur-xl flex flex-col overflow-y-auto xl:hidden"
           >
             <div className="flex-shrink-0 container mx-auto px-6 py-5 flex justify-between items-center border-b border-border/30">
-              <Link href="/" onClick={close} aria-label="Maktaba Al-Fann — home" className="flex flex-col items-center leading-none">
+              <Link href="/" onClick={close} className="flex flex-col items-center leading-none">
                 <LogoLockup size="lg" />
               </Link>
               <div className="flex items-center gap-3">
@@ -146,7 +146,7 @@ export function TopNav() {
                   className={`font-display text-3xl transition-colors ${
                     isActive(href)
                       ? "text-primary"
-                      : "text-foreground/65 hover:text-secondary"
+                      : "text-foreground/70 hover:text-secondary"
                   }`}
                 >
                   {title ?? label}
@@ -156,12 +156,12 @@ export function TopNav() {
 
             <div className="flex-shrink-0 flex flex-col items-center gap-4 px-8 py-6 border-t border-border/30">
               <Show when="signed-in">
-                <Link href="/account" onClick={close} className="text-xs text-foreground/60 hover:text-secondary truncate max-w-[240px]">
+                <Link href="/account" onClick={close} className="text-xs text-foreground/70 hover:text-secondary truncate max-w-[240px]">
                   {user?.fullName ?? user?.primaryEmailAddress?.emailAddress ?? user?.phone} · My account
                 </Link>
                 <button
                   onClick={handleSignOut}
-                  className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-foreground/50 hover:text-destructive transition-colors"
+                  className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-foreground/70 hover:text-destructive transition-colors"
                 >
                   <LogOut size={13} /> Sign Out
                 </button>
@@ -184,7 +184,7 @@ export function TopNav() {
               </Show>
             </div>
 
-            <div className="flex-shrink-0 py-5 text-center text-[10px] text-foreground/25 font-sans uppercase tracking-widest">
+            <div className="flex-shrink-0 py-5 text-center text-[10px] text-foreground/70 font-sans uppercase tracking-widest">
               Lahore &bull; Dubai &bull; London
             </div>
           </motion.div>

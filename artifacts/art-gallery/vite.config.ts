@@ -14,11 +14,11 @@ if (Number.isNaN(port) || port <= 0) {
 
 const basePath = process.env.BASE_PATH ?? "/";
 
-/** After a build: saves the text of the Terms and Privacy pages in legal.json for the server (see src/prerender.tsx). */
-function legalText(): Plugin {
+/** After a build: saves the pages' own text in page-text.json for the server (see src/prerender.tsx). */
+function pageText(): Plugin {
   const root = path.resolve(import.meta.dirname);
   return {
-    name: "legal-text",
+    name: "page-text",
     apply: "build",
     async closeBundle() {
       const server = await createServer({
@@ -27,10 +27,10 @@ function legalText(): Plugin {
       });
       try {
         const { render } = await server.ssrLoadModule("/src/prerender.tsx") as { render: () => Record<string, string> };
-        await writeFile(path.join(root, "dist/public/legal.json"), JSON.stringify(render()));
+        await writeFile(path.join(root, "dist/public/page-text.json"), JSON.stringify(render()));
       } catch (err) {
         // The site works without it, so a deploy never fails because of this.
-        console.warn("legal.json was not made:", err);
+        console.warn("page-text.json was not made:", err);
       } finally {
         await server.close();
       }
@@ -40,7 +40,7 @@ function legalText(): Plugin {
 
 export default defineConfig({
   base: basePath,
-  plugins: [react(), tailwindcss({ optimize: false }), legalText()],
+  plugins: [react(), tailwindcss({ optimize: false }), pageText()],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "src"),
@@ -51,6 +51,8 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    // The server reads it to send a page's own script early (api-server/src/lib/page-data.ts).
+    manifest: true,
   },
   server: {
     port,
@@ -65,6 +67,7 @@ export default defineConfig({
         target: process.env.API_ORIGIN ?? "http://localhost:8080",
         changeOrigin: true,
       },
+      "/pictures": { target: process.env.API_ORIGIN ?? "http://localhost:8080", changeOrigin: true },
     },
   },
   preview: {

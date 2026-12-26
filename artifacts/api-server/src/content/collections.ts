@@ -1,5 +1,5 @@
 /**
- * The subject, medium and price pages under /paintings (e.g. /paintings/calligraphy-paintings).
+ * The subject, medium, price, size and colour pages under /paintings (e.g. /paintings/calligraphy-paintings).
  *
  * Each page picks its works by rule, so new artworks join the right pages by themselves.
  * The words below are shown on the page and sent to search engines. Numbers (how many works,
@@ -18,7 +18,7 @@ export type CollectionDef = {
   name: string;
   /** Short name for links. */
   label: string;
-  group: "Subject" | "Medium" | "Price";
+  group: "Subject" | "Medium" | "Price" | "Size" | "Colour";
   title: string;
   description: string;
   intro: string[];
@@ -46,7 +46,7 @@ const DELIVERY_ANSWER =
 export const COLLECTIONS: CollectionDef[] = [
   {
     slug: "calligraphy-paintings", name: "Islamic Calligraphy Paintings", label: "Calligraphy", group: "Subject",
-    title: "Islamic Calligraphy Paintings for Sale in Pakistan | Maktaba Al-Fann",
+    title: "Islamic Calligraphy Paintings in Pakistan | Maktaba Al-Fann",
     description: "Original Islamic calligraphy paintings by Pakistani artists: Quranic verses, the names of Allah and modern huroof work in oil, acrylic, ink and gold leaf.",
     intro: [
       "Calligraphy is the largest single subject in our gallery. Some of these paintings set a verse of the Quran in a clear, traditional hand. Others break the letters apart and use their curves as pure form, a way of working often called huroof or mashq.",
@@ -58,12 +58,12 @@ export const COLLECTIONS: CollectionDef[] = [
       { q: "Do the paintings come framed?", a: "Each painting's page says whether a frame is included. If not, you can choose one there, see it on the painting in 3D and have it made to measure." },
     ],
     match: (w) => theme(/calligraph/i)(w) || w.style === "Calligraphy",
-    related: ["quranic-verse-paintings", "ayat-ul-kursi-paintings", "gold-leaf-paintings", "sufi-paintings"],
-    guides: ["choosing-a-calligraphy-painting", "gifting-a-painting", "islamic-geometry-and-mughal-patterns"],
+    related: ["quranic-verse-paintings", "ayat-ul-kursi-paintings", "gold-leaf-paintings", "sufi-paintings", "gold-paintings"],
+    guides: ["modern-masters-of-pakistani-painting", "choosing-a-calligraphy-painting", "gifting-a-painting", "islamic-geometry-and-mughal-patterns"],
   },
   {
     slug: "ayat-ul-kursi-paintings", name: "Ayat-ul-Kursi Paintings", label: "Ayat-ul-Kursi", group: "Subject",
-    title: "Ayat-ul-Kursi Calligraphy Paintings, Original Art | Maktaba Al-Fann",
+    title: "Ayat-ul-Kursi Calligraphy Paintings | Maktaba Al-Fann",
     description: "Original paintings of Ayat-ul-Kursi, the Throne Verse, by Pakistani calligraphers and painters. See each one framed on a wall in 3D and enquire online.",
     intro: [
       "Ayat-ul-Kursi, the Throne Verse, is verse 255 of Surah al-Baqarah. It speaks of Allah as the Ever-Living, whom neither drowsiness nor sleep overtakes, and whose Throne extends over the heavens and the earth. Few verses are read more often in Muslim homes, and few are asked for more often as a painting.",
@@ -79,7 +79,7 @@ export const COLLECTIONS: CollectionDef[] = [
   },
   {
     slug: "quranic-verse-paintings", name: "Quranic Verse Paintings", label: "Quranic verses", group: "Subject",
-    title: "Quranic Verse Paintings: Surah Rahman, Yaseen & More | Maktaba Al-Fann",
+    title: "Quranic Verse Paintings: Rahman, Yaseen | Maktaba Al-Fann",
     description: "Original paintings of Quranic verses by Pakistani artists, including Surah Rahman, Surah Yaseen, Surah Fateha, Surah Muzammil and Ayat-ul-Kursi.",
     intro: [
       "This page brings together the paintings that carry the text of the Quran: whole surahs, chosen verses and the opening words of a chapter.",
@@ -96,7 +96,7 @@ export const COLLECTIONS: CollectionDef[] = [
   },
   {
     slug: "lahore-paintings", name: "Paintings of Old Lahore", label: "Old Lahore", group: "Subject",
-    title: "Paintings of Lahore: Walled City, Gates & Mosques | Maktaba Al-Fann",
+    title: "Paintings of Lahore: Old City & Mosques | Maktaba Al-Fann",
     description: "Original paintings of Lahore by Pakistani artists: the Walled City and its gates, Wazir Khan Mosque, Badshahi Mosque, Lahore Fort and the old bazaars.",
     intro: [
       "Lahore is our home city, and painters have never stopped looking at it. The works here follow the same walk a visitor takes: in through Delhi Gate, past the tiled minarets of Wazir Khan Mosque, through crowded lanes with their wooden balconies, and out towards the Fort and the Badshahi Mosque.",
@@ -142,12 +142,12 @@ export const COLLECTIONS: CollectionDef[] = [
       { q: "How do prices work?", a: PRICE_ANSWER },
     ],
     match: theme(/cityscape/i),
-    related: ["lahore-paintings", "mosque-paintings", "contemporary-paintings", "oil-paintings"],
+    related: ["lahore-paintings", "mosque-paintings", "contemporary-paintings", "oil-paintings", "karachi-sindh-paintings"],
     guides: ["old-lahore-in-paint", "what-size-painting-for-your-wall"],
   },
   {
     slug: "landscape-paintings", name: "Landscape Paintings", label: "Landscapes", group: "Subject",
-    title: "Landscape Paintings by Pakistani Artists for Sale | Maktaba Al-Fann",
+    title: "Landscape Paintings by Pakistani Artists | Maktaba Al-Fann",
     description: "Original landscape paintings by Pakistani artists: mustard fields, lakes, village paths, autumn trees and sunsets in oil, acrylic and natural pigments.",
     intro: [
       "Mustard fields in flower, a canal with trees along the bank, a mud path between crops, a lake at sunset: the countryside of Punjab runs through this page, along with some views that are pure invention.",
@@ -159,8 +159,8 @@ export const COLLECTIONS: CollectionDef[] = [
       { q: "Do you deliver outside Lahore?", a: DELIVERY_ANSWER },
     ],
     match: theme(/landscape/i),
-    related: ["flower-paintings", "paintings-under-50000-rupees", "oil-paintings", "acrylic-paintings"],
-    guides: ["how-to-buy-pakistani-art-online", "what-size-painting-for-your-wall", "choosing-the-right-frame"],
+    related: ["flower-paintings", "paintings-under-50000-rupees", "oil-paintings", "acrylic-paintings", "village-paintings", "lake-river-sea-paintings"],
+    guides: ["modern-masters-of-pakistani-painting", "how-to-buy-pakistani-art-online", "what-size-painting-for-your-wall", "choosing-the-right-frame"],
   },
   {
     slug: "flower-paintings", name: "Flower Paintings", label: "Flowers", group: "Subject",
@@ -192,11 +192,11 @@ export const COLLECTIONS: CollectionDef[] = [
     ],
     match: (w) => theme(/sufi/i)(w) || has(/sufi|dervish|darvesh|malang|dhamaal/i)(w),
     related: ["calligraphy-paintings", "figurative-paintings", "gold-leaf-paintings", "mixed-media-paintings"],
-    guides: ["choosing-a-calligraphy-painting", "gifting-a-painting"],
+    guides: ["sufi-art-dervishes-and-malangs", "choosing-a-calligraphy-painting", "gifting-a-painting"],
   },
   {
     slug: "figurative-paintings", name: "Figurative Paintings", label: "People & portraits", group: "Subject",
-    title: "Figurative & Portrait Paintings by Pakistani Artists | Maktaba Al-Fann",
+    title: "Figurative & Portrait Paintings, Pakistan | Maktaba Al-Fann",
     description: "Original figurative paintings and portraits by Pakistani artists: Sindhi and Thari village life, dancers, musicians, families and modern figure studies.",
     intro: [
       "Paintings of people. A large part of this page is village life from Sindh and Thar: women carrying water pots, old men in turbans, families on the move. Other works are modern figure studies, where the pose or the colour matters more than who the person is.",
@@ -207,12 +207,12 @@ export const COLLECTIONS: CollectionDef[] = [
       { q: "How do prices work?", a: PRICE_ANSWER },
     ],
     match: theme(/figurative/i),
-    related: ["sufi-paintings", "contemporary-paintings", "horse-paintings"],
+    related: ["sufi-paintings", "contemporary-paintings", "horse-paintings", "karachi-sindh-paintings"],
     guides: ["how-to-buy-pakistani-art-online", "what-size-painting-for-your-wall"],
   },
   {
     slug: "abstract-paintings", name: "Abstract Paintings", label: "Abstract", group: "Subject",
-    title: "Abstract Paintings by Pakistani Artists for Sale | Maktaba Al-Fann",
+    title: "Abstract Paintings by Pakistani Artists | Maktaba Al-Fann",
     description: "Original abstract paintings by Pakistani artists in red, gold, blue and turquoise. See any of them in a room in 3D, choose a frame and enquire online.",
     intro: [
       "Colour, texture and movement, without a subject to explain. The abstract works here range from thick swirls of paint to calm fields of one colour, and a few sit on the border: a polo match or a skyline that has almost dissolved.",
@@ -223,12 +223,12 @@ export const COLLECTIONS: CollectionDef[] = [
       { q: "How do prices work?", a: PRICE_ANSWER },
     ],
     match: (w) => theme(/abstract/i)(w) || w.style === "Abstract",
-    related: ["contemporary-paintings", "mixed-media-paintings", "acrylic-paintings"],
-    guides: ["what-size-painting-for-your-wall", "oil-acrylic-or-watercolour", "choosing-the-right-frame"],
+    related: ["contemporary-paintings", "mixed-media-paintings", "acrylic-paintings", "blue-paintings"],
+    guides: ["modern-masters-of-pakistani-painting", "what-size-painting-for-your-wall", "oil-acrylic-or-watercolour", "choosing-the-right-frame"],
   },
   {
     slug: "contemporary-paintings", name: "Contemporary Pakistani Paintings", label: "Contemporary", group: "Subject",
-    title: "Contemporary Pakistani Paintings for Sale Online | Maktaba Al-Fann",
+    title: "Contemporary Pakistani Paintings for Sale | Maktaba Al-Fann",
     description: "Original contemporary paintings by Pakistani artists: modern figures, symbolic still life, dotted landscapes and new calligraphy, available to buy online.",
     intro: [
       "Work by painters who are making their own rules. On this page a lotus floats under a storm cloud, a landscape turns into dots, and calligraphy becomes geometry.",
@@ -240,8 +240,8 @@ export const COLLECTIONS: CollectionDef[] = [
       { q: "How do prices work?", a: PRICE_ANSWER },
     ],
     match: (w) => theme(/modern/i)(w) || w.style === "Contemporary",
-    related: ["abstract-paintings", "figurative-paintings", "mixed-media-paintings"],
-    guides: ["how-to-buy-pakistani-art-online", "oil-acrylic-or-watercolour", "choosing-the-right-frame"],
+    related: ["abstract-paintings", "figurative-paintings", "mixed-media-paintings", "large-paintings"],
+    guides: ["modern-masters-of-pakistani-painting", "how-to-buy-pakistani-art-online", "oil-acrylic-or-watercolour", "choosing-the-right-frame"],
   },
   {
     slug: "horse-paintings", name: "Horse Paintings", label: "Horses", group: "Subject",
@@ -274,7 +274,7 @@ export const COLLECTIONS: CollectionDef[] = [
     ],
     match: (w) => w.material === "Oil",
     related: ["acrylic-paintings", "landscape-paintings", "lahore-paintings"],
-    guides: ["oil-acrylic-or-watercolour", "sending-pakistani-art-abroad", "choosing-the-right-frame"],
+    guides: ["looking-after-a-painting", "oil-acrylic-or-watercolour", "sending-pakistani-art-abroad", "choosing-the-right-frame"],
   },
   {
     slug: "acrylic-paintings", name: "Acrylic Paintings", label: "Acrylic", group: "Medium",
@@ -290,7 +290,7 @@ export const COLLECTIONS: CollectionDef[] = [
     ],
     match: (w) => w.material === "Acrylic",
     related: ["oil-paintings", "mixed-media-paintings", "abstract-paintings"],
-    guides: ["oil-acrylic-or-watercolour", "how-to-buy-pakistani-art-online"],
+    guides: ["looking-after-a-painting", "oil-acrylic-or-watercolour", "how-to-buy-pakistani-art-online"],
   },
   {
     slug: "watercolour-paintings", name: "Watercolour Paintings", label: "Watercolour", group: "Medium",
@@ -307,7 +307,7 @@ export const COLLECTIONS: CollectionDef[] = [
     ],
     match: (w) => w.material === "Watercolour",
     related: ["lahore-paintings", "mosque-paintings", "cityscape-paintings"],
-    guides: ["oil-acrylic-or-watercolour", "old-lahore-in-paint", "choosing-the-right-frame"],
+    guides: ["looking-after-a-painting", "oil-acrylic-or-watercolour", "old-lahore-in-paint", "choosing-the-right-frame"],
   },
   {
     slug: "gold-leaf-paintings", name: "Gold Leaf Paintings", label: "Gold leaf", group: "Medium",
@@ -323,8 +323,8 @@ export const COLLECTIONS: CollectionDef[] = [
       { q: "Is it real gold?", a: "Leaf can be real gold or a gold-coloured metal. If that matters to you, ask about the work you like and we will check with the artist or gallery." },
     ],
     match: (w) => w.material === "Gold Leaf" || /\bleaf\b/i.test(w.medium),
-    related: ["calligraphy-paintings", "quranic-verse-paintings", "sufi-paintings"],
-    guides: ["choosing-a-calligraphy-painting", "gifting-a-painting"],
+    related: ["calligraphy-paintings", "quranic-verse-paintings", "sufi-paintings", "gold-paintings"],
+    guides: ["looking-after-a-painting", "choosing-a-calligraphy-painting", "gifting-a-painting"],
   },
   {
     slug: "mixed-media-paintings", name: "Mixed Media Paintings", label: "Mixed media", group: "Medium",
@@ -357,7 +357,211 @@ export const COLLECTIONS: CollectionDef[] = [
       { q: "Do you deliver outside Lahore?", a: DELIVERY_ANSWER },
     ],
     match: (w) => isPainting(w) && w.price != null && w.price <= 50000 && !w.isSold,
-    related: ["landscape-paintings", "flower-paintings", "calligraphy-paintings", "oil-paintings"],
+    related: ["landscape-paintings", "flower-paintings", "calligraphy-paintings", "oil-paintings", "small-paintings"],
     guides: ["how-to-buy-pakistani-art-online", "gifting-a-painting"],
+  },
+  {
+    slug: "karachi-sindh-paintings", name: "Paintings of Karachi & Sindh", label: "Karachi & Sindh", group: "Subject",
+    title: "Karachi & Sindh Paintings: Empress Market, Thar | Maktaba Al-Fann",
+    description: "Original paintings of Karachi and Sindh by Pakistani artists: Empress Market, Frere Hall, Merewether Clock Tower, and the people of Sindh and Thar.",
+    intro: [
+      "Karachi has its own old stones. Empress Market, Frere Hall and the Merewether Clock Tower were all built in the second half of the nineteenth century, and painters like them for their towers, their arches and the crowds that still pass below.",
+      "Beyond the city the subject changes from buildings to people. The Sindhi portraits on this page are about faces and clothes: a turban, an ajrak, white bangles worn up the arm, a clay pot on the way home from the well. In Thar the colours grow stronger as the land grows paler.",
+      "It is a small page for now, and it grows as our artists send new work. If you are looking for a certain place in Sindh, ask us.",
+    ],
+    faq: [
+      { q: "Can an artist paint a place in Karachi for me?", a: "Ask us. Send the place, the size and a photograph if you have one, and we will tell you which of our artists could take it on and what it would cost." },
+      { q: "Do you deliver to Karachi?", a: DELIVERY_ANSWER },
+    ],
+    match: has(/karachi|empress market|frere hall|merewether|sindhi?\b|\bthar\b|thari\b/i),
+    related: ["figurative-paintings", "cityscape-paintings", "lahore-paintings", "watercolour-paintings"],
+    guides: ["sending-pakistani-art-abroad", "gifting-a-painting"],
+  },
+  {
+    slug: "village-paintings", name: "Village & Mustard Field Paintings", label: "Village life", group: "Subject",
+    title: "Village & Mustard Field Paintings of Punjab | Maktaba Al-Fann",
+    description: "Original paintings of the Punjab countryside by Pakistani artists: yellow mustard fields, mud lanes, wheat, rice and old trees, in oil, acrylic and watercolour.",
+    intro: [
+      "For a few weeks around January and February, the fields of Punjab turn yellow. Mustard, or sarson, is the picture most people carry in their heads when they think of the village, and it is the picture painters return to every winter.",
+      "The rest of the year is here as well: green wheat, brown rice ready for cutting, a lane between mud walls, a cow in the shade. These are quiet paintings. They work well in rooms where people sit and talk, and they mean most to families who moved to the city, or abroad, and still miss the fields.",
+      "Yellow is a strong colour, so a mustard field does not need to be large to change a wall. Give it plain surroundings and it will light the room.",
+    ],
+    faq: [
+      { q: "Which room suits a mustard field painting?", a: "A lounge or a dining room with cream, white or light grey walls. Yellow also warms a room that gets little sun." },
+      { q: "How do prices work?", a: PRICE_ANSWER },
+    ],
+    match: has(/village|mustard|sarso|rural|wheat|rice field|green fields?\b/i),
+    related: ["landscape-paintings", "flower-paintings", "yellow-orange-paintings", "paintings-under-50000-rupees"],
+    guides: ["what-size-painting-for-your-wall", "gifting-a-painting"],
+  },
+  {
+    slug: "lake-river-sea-paintings", name: "Lake, River & Sea Paintings", label: "Water", group: "Subject",
+    title: "Lake, River & Seascape Paintings for Sale | Maktaba Al-Fann",
+    description: "Original paintings of water by Pakistani artists: still lakes among trees, rivers at dawn, canals, boats and seascapes. See each one framed on a wall in 3D.",
+    intro: [
+      "Water gives a painter two pictures for the price of one: the scene, and the same scene upside down. Most of the works here are about that second picture, the broken colours of trees and sky on a lake or a slow river.",
+      "Lakes lead the page, usually with trees around them and flowers in front. There are rivers at sunrise and sunset, a Lahore canal, boats seen from above, and a few seascapes with ships and rocks.",
+      "Blue and green are calm colours to live with, so a lake is a safe choice for a bedroom, a clinic or a waiting room.",
+    ],
+    faq: [
+      { q: "Where should a water painting hang?", a: "Anywhere you want the room to slow down: a bedroom, a study, or the wall you face when you sit down in the evening. Keep it out of direct sun, which fades blues over the years." },
+      { q: "Do you deliver outside Lahore?", a: DELIVERY_ANSWER },
+    ],
+    match: has(/\blake|river|\bsea\b|seascape|\bboats?\b|canal|\bships?\b/i),
+    related: ["landscape-paintings", "blue-paintings", "flower-paintings", "watercolour-paintings"],
+    guides: ["what-size-painting-for-your-wall", "oil-acrylic-or-watercolour"],
+  },
+  {
+    slug: "large-paintings", name: "Large Paintings", label: "Large", group: "Size",
+    title: "Large Original Paintings for Big Walls | Maktaba Al-Fann",
+    description: "Large original paintings by Pakistani artists, 120 cm (about 4 feet) or more on the longer side: calligraphy, cityscapes, landscapes and modern work for big walls.",
+    intro: [
+      "Every work on this page measures 120 cm or more on its longer side, which is about four feet. That is the size to look for if you have a wide sofa, a double-height wall, an office reception or a dining room with nothing on the long side.",
+      "One large painting usually looks better than several small ones on the same wall. It gives the room a centre, and it needs less furniture around it. As a rule, the picture should be about two thirds as wide as the sofa or table below it.",
+      "Before you order, cut a sheet of newspaper to the size and tape it to the wall for a day. Check the staircase and the lift as well.",
+    ],
+    faq: [
+      { q: "How is a large painting delivered?", a: "In Lahore our own team can deliver it and hang it for you. For other cities we agree the packing, the cost and the time with you first. Some canvases can be rolled and stretched again on arrival, which makes them easier to send." },
+      { q: "Do large paintings cost much more?", a: "Often, but not always. Size is one part of the price; the artist and the amount of work in the painting matter as much. " + PRICE_ANSWER },
+    ],
+    match: (w) => isPainting(w) && Math.max(w.widthCm ?? 0, w.heightCm ?? 0) >= 120,
+    related: ["wide-paintings", "calligraphy-paintings", "cityscape-paintings", "contemporary-paintings"],
+    guides: ["what-size-painting-for-your-wall", "how-to-buy-pakistani-art-online"],
+  },
+  {
+    slug: "wide-paintings", name: "Wide Paintings for above a Sofa or Bed", label: "Wide", group: "Size",
+    title: "Wide Paintings for Above a Sofa or Bed | Maktaba Al-Fann",
+    description: "Wide, horizontal original paintings by Pakistani artists, made for the space above a sofa, a bed or a sideboard. See any of them on a wall in 3D before you buy.",
+    intro: [
+      "The space above a sofa is wide and not very tall, and most paintings are the wrong shape for it. The works here are at least one and a half times as wide as they are high, so they fill that space without climbing to the ceiling.",
+      "Skylines, long verses of calligraphy, horses in motion and flat landscapes suit this shape naturally. The eye travels along them from one end to the other.",
+      "Leave 15 to 25 cm between the back of the sofa and the bottom of the frame. Any higher and the picture starts to float away from the furniture.",
+    ],
+    faq: [
+      { q: "How wide should a painting above a sofa be?", a: "Between half and three quarters of the sofa's width, frame included. For a sofa of 210 cm that means a painting of roughly 105 to 160 cm." },
+      { q: "Can I see it in a room first?", a: "Yes. Open the painting and choose the room view. It shows the painting framed on a living-room wall at its real size." },
+    ],
+    match: (w) => isPainting(w) && !!w.widthCm && !!w.heightCm && w.widthCm >= w.heightCm * 1.5 && w.widthCm >= 60,
+    related: ["large-paintings", "calligraphy-paintings", "cityscape-paintings", "horse-paintings"],
+    guides: ["what-size-painting-for-your-wall"],
+  },
+  {
+    slug: "small-paintings", name: "Small Paintings", label: "Small", group: "Size",
+    title: "Small Original Paintings, Up to 46 cm | Maktaba Al-Fann",
+    description: "Small original paintings by Pakistani artists, up to 46 cm (18 inches) on the longer side. Good for corridors, desks, pairs and gifts, and easy to send abroad.",
+    intro: [
+      "Small paintings are not lesser paintings. Everything here is 46 cm (18 inches) or less on its longer side, and many artists do some of their freshest work at this size because they can finish it in one go.",
+      "They belong in places where you stand close: a corridor, a stairway, beside a mirror, above a desk or on a shelf. Two or three by the same artist, hung in a line with the same frame, look planned and still cost less than one big canvas.",
+      "They are also the easiest paintings to give. A small work fits in a suitcase, and a mount and a frame can make it look twice its size.",
+    ],
+    faq: [
+      { q: "Will a small painting look lost on a big wall?", a: "On its own it can. Hang it with others, or give it a wide mount and a frame. Our size guide shows how to group them." },
+      { q: "Can small paintings be sent abroad?", a: DELIVERY_ANSWER },
+    ],
+    match: (w) => isPainting(w) && !!w.widthCm && !!w.heightCm && Math.max(w.widthCm, w.heightCm) <= 46,
+    related: ["paintings-under-50000-rupees", "watercolour-paintings", "cityscape-paintings", "flower-paintings"],
+    guides: ["what-size-painting-for-your-wall", "gifting-a-painting", "sending-pakistani-art-abroad"],
+  },
+  {
+    slug: "blue-paintings", name: "Blue Paintings", label: "Blue", group: "Colour",
+    title: "Blue Paintings by Pakistani Artists | Maktaba Al-Fann",
+    description: "Original paintings in blue, turquoise and teal by Pakistani artists: calligraphy, cityscapes, lakes and abstract work for calm, cool rooms.",
+    intro: [
+      "Blue is one of the easiest strong colours to live with. It is also the colour of old Lahore's tiles, and painters here grow up with that turquoise in front of them.",
+      "The range is wide. There is deep night blue behind gold script, the grey-blue of a wet street, bright turquoise on a dome, and the soft blue of a lake at evening.",
+      "Blue sits well with white, grey and wood. In a warm, beige room it gives contrast; in a white room it gives depth. If a room already feels cold, choose a blue painting that has some gold, rust or orange in it.",
+    ],
+    faq: [
+      { q: "Will the blue look the same as on my screen?", a: "Close, but not exact. Phones and laptops show blue differently from each other. Ask us for a photograph taken in daylight before you decide." },
+      { q: "How do prices work?", a: PRICE_ANSWER },
+    ],
+    match: has(/\bblue|turquoise|\bteal\b/i),
+    related: ["lake-river-sea-paintings", "calligraphy-paintings", "abstract-paintings", "gold-paintings"],
+    guides: ["what-size-painting-for-your-wall", "choosing-colours-for-a-room"],
+  },
+  {
+    slug: "red-paintings", name: "Red Paintings", label: "Red", group: "Colour",
+    title: "Red Paintings by Pakistani Artists | Maktaba Al-Fann",
+    description: "Original paintings in red, crimson and maroon by Pakistani artists: roses, dervishes, calligraphy and modern city scenes with real warmth.",
+    intro: [
+      "Red is the first thing you see in any room it enters. In these paintings it belongs to roses, to a dervish's robe, to brick at sunset, and sometimes to nothing at all except the paint itself.",
+      "It is the colour of weddings here, so a red painting is a natural gift for a new home. It also brings a dining room or a lounge to life in the evening, under warm light.",
+      "One red painting is normally enough for a room. Let the walls stay plain, repeat the colour once in something small, such as a cushion or a book, and stop there.",
+    ],
+    faq: [
+      { q: "Is red too strong for a bedroom?", a: "A large red canvas can be. A small one, or a painting where red appears only in flowers or a figure, works well." },
+      { q: "Do you deliver outside Lahore?", a: DELIVERY_ANSWER },
+    ],
+    match: has(/\bred\b|maroon|crimson/i),
+    related: ["flower-paintings", "sufi-paintings", "abstract-paintings", "yellow-orange-paintings"],
+    guides: ["sufi-art-dervishes-and-malangs", "choosing-colours-for-a-room", "gifting-a-painting"],
+  },
+  {
+    slug: "gold-paintings", name: "Gold Paintings", label: "Gold", group: "Colour",
+    title: "Gold Paintings & Gold Calligraphy, Original Art | Maktaba Al-Fann",
+    description: "Original paintings in gold by Pakistani artists: gold calligraphy on black, golden domes, and modern canvases that catch the light. Enquire or order online.",
+    intro: [
+      "Gold changes during the day. In the morning it can look almost brown, and at night, with a lamp on, the same painting glows. That is why it has been used for sacred writing for centuries, and why so many calligraphers still reach for it.",
+      "Most of the works here are calligraphy, often gold on black or on deep blue. The others are cityscapes and landscapes where the light itself is golden.",
+      "This page is about the colour. Some of these paintings use gold paint and others real leaf or metal leaf. If the material matters to you, see our gold leaf page or ask us about the piece.",
+    ],
+    faq: [
+      { q: "Is the gold real?", a: "It depends on the painting. Many use gold paint or imitation leaf, and some use genuine gold leaf. The painting's page gives the medium, and we can confirm it with the artist." },
+      { q: "Which frame suits a gold painting?", a: "A plain black or dark wooden frame lets the gold do the work. A gold frame can suit it too, if the painting itself is simple." },
+    ],
+    match: has(/\bgold(en)?\b/i),
+    related: ["gold-leaf-paintings", "calligraphy-paintings", "black-and-white-paintings", "blue-paintings"],
+    guides: ["choosing-a-calligraphy-painting", "choosing-the-right-frame", "choosing-colours-for-a-room"],
+  },
+  {
+    slug: "green-paintings", name: "Green Paintings", label: "Green", group: "Colour",
+    title: "Green Paintings by Pakistani Artists | Maktaba Al-Fann",
+    description: "Original paintings in green by Pakistani artists: trees, fields and gardens, dervishes in green robes and calligraphy on emerald grounds.",
+    intro: [
+      "Green has two lives in Pakistani painting. In landscapes it is simply the country after rain: fields, neem trees, a lawn in spring. In Sufi and calligraphic work it is a colour with meaning, tied to shrines, to the cloth laid over a saint's grave and to paradise.",
+      "It is one of the easiest colours to hang. Green is halfway between warm and cool, so it gets along with wood, brass, cream walls and grey floors.",
+      "If you have plants in a room, a green painting near them looks as if it belongs there.",
+    ],
+    faq: [
+      { q: "Does green go with wooden furniture?", a: "Very well, especially with darker woods such as sheesham and walnut. Look for a green with some yellow in it." },
+      { q: "How do prices work?", a: PRICE_ANSWER },
+    ],
+    match: has(/\bgreen\b/i),
+    related: ["landscape-paintings", "village-paintings", "sufi-paintings", "blue-paintings"],
+    guides: ["choosing-colours-for-a-room", "what-size-painting-for-your-wall"],
+  },
+  {
+    slug: "yellow-orange-paintings", name: "Yellow & Orange Paintings", label: "Yellow & orange", group: "Colour",
+    title: "Yellow & Orange Pakistani Paintings | Maktaba Al-Fann",
+    description: "Original paintings in yellow and orange by Pakistani artists: mustard fields, sunsets, sunflowers and warm modern canvases that brighten a room.",
+    intro: [
+      "Yellow and orange are the colours of the best hours here: the mustard fields in winter, the last light on a wall, marigolds outside a shrine. Painters use them for joy, and they rarely miss.",
+      "These are the paintings for a dark room. A north-facing lounge, a corridor with no window or an office with white tube lights will all look warmer with one of them on the wall.",
+      "They are good company for brown, brick, cream and deep blue. Avoid hanging them next to something bright red, because both will shout.",
+    ],
+    faq: [
+      { q: "Will a yellow painting make a small room feel smaller?", a: "No. Light, warm colours usually open a room up. Choose a painting with some pale space in it, such as sky or a plain background." },
+      { q: "Do you deliver outside Lahore?", a: DELIVERY_ANSWER },
+    ],
+    match: has(/\byellow|\borange\b|sunflower|mustard/i),
+    related: ["village-paintings", "flower-paintings", "red-paintings", "landscape-paintings"],
+    guides: ["choosing-colours-for-a-room"],
+  },
+  {
+    slug: "black-and-white-paintings", name: "Black & White Paintings", label: "Black & white", group: "Colour",
+    title: "Black & White Paintings and Calligraphy | Maktaba Al-Fann",
+    description: "Original black and white paintings by Pakistani artists: ink, mashq calligraphy and old city scenes that suit modern homes and offices.",
+    intro: [
+      "Take the colour away and drawing is all that is left. That is why black and white suits calligraphy so well: a letter is a line, and here nothing distracts you from it.",
+      "Several works on this page are mashq, the calligrapher's practice sheet, where letters are written over one another until the page becomes rhythm. Others are streets and buildings of the old city, done like an old photograph.",
+      "This is the simplest choice for a modern room or an office. Black and white goes with any furniture, and it will still go with it after you redecorate.",
+    ],
+    faq: [
+      { q: "Which frame suits a black and white painting?", a: "A thin black frame with a wide white mount is the classic answer for works on paper. For canvas, try a slim black floating frame, with a gold edge if the room has some brass in it." },
+      { q: "Are these prints?", a: "No. Every work on this page is listed as an original by the named artist. Prints are sold separately in our shop." },
+    ],
+    match: has(/black (and|&) white|white (and|&) black|\bblack\b.*\bwhite\b|\bwhite\b.*\bblack\b/i),
+    related: ["calligraphy-paintings", "gold-paintings", "contemporary-paintings", "lahore-paintings"],
+    guides: ["choosing-the-right-frame", "choosing-a-calligraphy-painting", "choosing-colours-for-a-room"],
   },
 ];
