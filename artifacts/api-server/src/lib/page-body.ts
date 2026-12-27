@@ -12,9 +12,10 @@ import { db, artworksTable, artistsTable, artCategoriesTable, artStylesTable, pa
 import { galleryAbout } from "./about";
 import { galleryPage, publicGalleries } from "./galleries";
 import { pictureUrl } from "./pictures";
-import { collectionPage, collectionPages, collectionsOf, guideBlocks, guideBySlug, publicWorks, publishedGuides, similarWorks, summaryLine, type CollectionPage } from "./collections";
+import { collectionPage, collectionPages, collectionsOf, guideBlocks, guideBySlug, publicWorks, publishedGuides, similarWorks, summaryLine, worksOfArtist, type CollectionPage } from "./collections";
 import type { CollectionWork } from "../content/collections";
-import { specialtyWorks } from "./specialty";
+import { CRAFT_PAGES, craftItems } from "./specialty";
+import { urduDef, urduPages, urduPath } from "./urdu";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const link = (href: string, text: string) => `<a href="${esc(href)}">${esc(text)}</a>`;
@@ -80,14 +81,15 @@ async function artworkBody(id: number): Promise<string> {
 async function artistBody(id: number): Promise<string> {
   const [a] = await db.select().from(artistsTable).where(eq(artistsTable.id, id));
   if (!a) return "";
-  const own = (await publicWorks()).filter((w) => w.artistId === id);
+  const own = await worksOfArtist(id), forSale = own.filter((w) => !w.isSold), sold = own.filter((w) => w.isSold);
   return [
     `<h1>${esc(a.name)}</h1>`, p([a.country, a.style].filter(Boolean).join(" · ")),
     `<h2>Biography</h2>`, paras(a.biography || a.shortBio),
     a.influences?.trim() ? `<h2>Influences</h2>${paras(a.influences)}` : "",
     a.awards?.trim() ? `<h2>Recognitions</h2>${paras(a.awards)}` : "",
     a.exhibitions?.trim() ? `<h2>Notable Exhibitions</h2>${paras(a.exhibitions)}` : "",
-    own.length ? `<h2>Works in Gallery</h2>${works(own)}` : "",
+    forSale.length ? `<h2>Works in Gallery</h2>${works(forSale)}` : "",
+    sold.length ? `<h2>Sold Works</h2>${works(sold)}` : "",
     `<p>${link("/artists", "All artists")}</p>`,
   ].join("");
 }
@@ -104,14 +106,22 @@ function collectionBody(c: CollectionPage, all: CollectionPage[]): string {
   ].join("");
 }
 
+const blocksHtml = async (g: Parameters<typeof guideBlocks>[0]) => (await guideBlocks(g)).map((b) =>
+  typeof b === "string" ? `<p>${rich(b)}</p>`
+  : "h" in b ? `<h2>${rich(b.h)}</h2>`
+  : "list" in b ? ul(b.list.map(rich))
+  : works(b.works));
+
+async function urduBody(slug: string): Promise<string> {
+  const u = urduDef(slug), all = await urduPages();
+  if (!u || !all.includes(u)) return "";
+  return `<article lang="ur" dir="rtl"><h1>${esc(u.heading)}</h1>${(await blocksHtml(u)).join("")}<h2>اردو کے صفحات</h2>${ul(all.map((x) => link(urduPath(x), x.name)))}</article><p>${link(u.en, "This page in English")}</p>`;
+}
+
 async function guideBody(slug: string): Promise<string> {
   const g = guideBySlug(slug);
   if (!g) return "";
-  const blocks = (await guideBlocks(g)).map((b) =>
-    typeof b === "string" ? `<p>${rich(b)}</p>`
-    : "h" in b ? `<h2>${esc(b.h)}</h2>`
-    : "list" in b ? ul(b.list.map(rich))
-    : works(b.works));
+  const blocks = await blocksHtml(g);
   const pages = (await collectionPages()).filter((c) => g.collections.includes(c.def.slug));
   return `<article><h1>${esc(g.heading)}</h1><p><time datetime="${g.updated}">${g.updated}</time> · Maktaba Al-Fann</p>${blocks.join("")}</article><h2>Paintings for this article</h2>${pageLinks(pages)}<h2>More articles</h2>${guideLinks()}`;
 }
@@ -132,6 +142,7 @@ export async function pageBody(pathname: string, staticDir: string): Promise<str
   if ((m = /^\/art\/(\d+)$/.exec(page))) main = await artworkBody(Number(m[1]));
   else if ((m = /^\/artists\/(\d+)$/.exec(page))) main = await artistBody(Number(m[1]));
   else if ((m = /^\/paintings\/([a-z0-9-]+)$/.exec(page))) { const c = await collectionPage(m[1]!); main = c ? collectionBody(c, pages) : ""; }
+  else if ((m = /^\/ur(?:\/([a-z0-9-]+))?$/.exec(page))) main = await urduBody(m[1] ?? "home");
   else if ((m = /^\/guides\/([a-z0-9-]+)$/.exec(page))) main = await guideBody(m[1]!);
   else if ((m = /^\/gallery\/([a-z0-9-]+)$/.exec(page))) {
     const g = await galleryPage(m[1]!);
@@ -160,19 +171,19 @@ export async function pageBody(pathname: string, staticDir: string): Promise<str
     case "/shop": {
       const items = await db.select({ name: shopItemsTable.name, type: shopItemsTable.type, description: shopItemsTable.description }).from(shopItemsTable).where(eq(shopItemsTable.status, "active"));
       // Only the kinds the shop page shows (the paid museum unlock and add-ons are not products to browse).
-      main = `<h1>Reproductions, AI Art &amp; Services</h1>${items.filter((i) => /^(reproductions?|ai art|services?|stationary)$/i.test(i.type)).map((i) => `<h2>${esc(i.name)}</h2>${p(i.description)}`).join("")}`;
+      main = `<h1>Reproductions, AI Art &amp; Services</h1>${items.filter((i) => /^(reproductions?|ai art|services?|stationary|sculptures|handicrafts)$/i.test(i.type)).map((i) => `<h2>${esc(i.name)}</h2>${p(i.description)}`).join("")}`;
       break;
     }
-    case "/privacy": case "/terms": main = await savedText(staticDir, page); break;
-    case "/specialty": {
-      const items = await specialtyWorks();
-      main = `<h1>Specialty Art</h1><p>Sculpture and traditional handicraft by Pakistani makers.</p>${ul(items.map((a) => `${link(`/art/${a.id}`, a.title)} by ${esc(a.artistName)}, ${esc((a.type ?? "").toLowerCase())}`))}`;
+    case "/privacy": case "/terms": case "/delivery-returns": main = await savedText(staticDir, page); break;
+    case "/shop/sculptures": case "/shop/handicrafts": {
+      const c = await craftItems(page);
+      main = `<h1>${CRAFT_PAGES[page].name}</h1>${ul(c.works.map((a) => `${link(`/art/${a.id}`, a.title)} by ${esc(a.artistName)}`))}${c.items.map((i) => `<h2>${esc(i.name)}</h2>${p(i.description)}`).join("")}`;
       break;
     }
     case "/about": { const a = await galleryAbout(); main = `<h1>Our Story</h1>${p(a.mission)}${paras(a.history)}${paras(a.vision)}${await savedText(staticDir, page)}`; break; }
   }
   if (!main) return "";
-  const nav = [["/", "Home"], ["/art", "Artworks"], ["/paintings", "Paintings by subject"], ["/artists", "Artists"], ["/gallery", "Partner Galleries"], ["/shop", "Shop"], ["/guides", "Articles"], ["/about", "Our Story"], ["/sitemap", "Sitemap"]];
+  const nav = [["/", "Home"], ["/art", "Artworks"], ["/paintings", "Paintings by subject"], ["/artists", "Artists"], ["/gallery", "Partner Galleries"], ["/shop", "Shop"], ["/guides", "Articles"], ["/about", "Our Story"], ["/delivery-returns", "Delivery & Returns"], ["/ur", "اردو"], ["/sitemap", "Sitemap"]];
   return `<nav>${nav.map(([h, t]) => link(h!, t!)).join(" ")}</nav><main>${main}</main>`;
 }
 

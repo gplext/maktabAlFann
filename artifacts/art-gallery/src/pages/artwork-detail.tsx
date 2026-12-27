@@ -1,3 +1,4 @@
+import { BuyingFacts } from "@/components/buying-facts";
 import {
   useGetArtwork,
   getGetArtworkQueryKey,
@@ -373,6 +374,7 @@ export default function ArtworkDetail() {
                   our team will send you the price and details.
                 </p>
                 )}
+                {(artwork as any)?.availability !== "sold" && <BuyingFacts title={artwork.title} artist={artwork.artistName} />}
               </div>
             </div>
 

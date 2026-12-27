@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
 import { artworkAvailability } from "../lib/orders";
+import { isCraft, isCraftPath } from "../lib/specialty";
 import { ON_SHOW, AVAILABLE } from "../lib/on-show";
 import { eq, and, inArray, sql, desc, asc, type SQL } from "drizzle-orm";
 import {
@@ -113,6 +114,9 @@ router.get("/artworks", async (req, res): Promise<void> => {
   if (artistId != null) conditions.push(eq(artworksTable.artistId, artistId));
   if (featured != null) conditions.push(eq(artworksTable.isFeatured, featured));
   if (specialtyType) conditions.push(eq(artworksTable.specialtyType, specialtyType));
+  // ?craft=sculptures or handicrafts: what the shop shows on that page.
+  const craft = `/shop/${String(req.query.craft ?? "")}`;
+  if (isCraftPath(craft)) conditions.push(isCraft(craft));
   if (nationality) conditions.push(eq(artistsTable.country, nationality));
 
   // Filter by id when given one, otherwise by display name — so both a modern

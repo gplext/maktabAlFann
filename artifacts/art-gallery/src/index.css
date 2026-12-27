@@ -188,3 +188,14 @@
     @apply font-display font-medium tracking-wide;
   }
 }
+
+/* Urdu text (outside the layers, so it wins over text-lg and the like): Nastaliq needs tall lines, and its letters must never be spaced apart. */
+.urdu, .urdu :is(h1, h2, h3, p, li) {
+  font-family: "Noto Nastaliq Urdu", "Scheherazade New", serif;
+  line-height: 2.3;
+  letter-spacing: normal;
+  font-style: normal;
+}
+.urdu :is(h1, h2, h3) { line-height: 2; }
+.urdu .latin :is(h3, p) { font-family: var(--app-font-sans); line-height: 1.4; }
+.urdu .latin h3 { font-family: var(--app-font-display); letter-spacing: 0.025em; }

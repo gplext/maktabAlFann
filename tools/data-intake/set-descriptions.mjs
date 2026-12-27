@@ -7,6 +7,9 @@
 // If the folder has artist-biographies.json, the artists' biographies are saved too. "replaces" holds
 // the fingerprint (SHA-1) of the old text: a biography that was changed in Admin since then is left alone.
 //
+// If it has corrections.json, those artworks' wrong details are put right too (title, size, hidden or shown).
+// "from" is what the artwork must still say: anything changed in Admin since then is left alone.
+//
 // Data that came from more than one import: --batch artbliss-v1,maktaba-collection
 //
 //   --replace        also overwrite artworks and artists that have a different text
@@ -67,6 +70,20 @@ try {
     const missing = Object.keys(bios).filter((k) => !allArtists.some((r) => r.key === k));
     console.log(`  to save: ${artists.length}, already saved: ${artistsDone.length}, changed in Admin (left alone, use --replace): ${left}, not in this database: ${missing.length}${missing.length ? ` (${missing.join(", ")})` : ""}`);
   }
+  const fixFile = path.join(path.resolve(dir), "corrections.json");
+  const fixes = fs.existsSync(fixFile) ? JSON.parse(fs.readFileSync(fixFile, "utf8")) : {};
+  const COLUMNS = ["title", "width_cm", "height_cm", "dimensions", "status", "image_url"];
+  const is = (row, want) => Object.entries(want).every(([c, v]) => (typeof v === "number" ? Number(row[c]) === v : (row[c] ?? "") === v));
+  const fixRows = (await db.query(
+    `SELECT k.key, a.id, ${COLUMNS.map((c) => `a.${c}`).join(", ")} FROM data_import_keys k JOIN artworks a ON a.id = k.db_id
+     WHERE k.batch = ANY($1) AND k.entity = 'artworks' AND k.key = ANY($2)`, [batches, Object.keys(fixes)])).rows;
+  const fix = fixRows.filter((r) => !is(r, fixes[r.key].to) && is(r, fixes[r.key].from));
+  if (Object.keys(fixes).length) {
+    const done = fixRows.filter((r) => is(r, fixes[r.key].to)).length;
+    console.log(`Corrections in the file: ${Object.keys(fixes).length}`);
+    console.log(`  to save: ${fix.length}, already saved: ${done}, changed in Admin (left alone): ${fixRows.length - done - fix.length}, not in this database: ${Object.keys(fixes).length - fixRows.length}`);
+    for (const r of fix) console.log(`  /art/${r.id} ${r.title}: ${Object.entries(fixes[r.key].to).map(([c, v]) => `${c} = ${v}`).join(", ")}`);
+  }
   if (!flag("--apply")) { console.log("\nPreview only. Add --apply to save."); process.exitCode = 0; }
   else {
     await db.query("BEGIN");
@@ -78,7 +95,12 @@ try {
            awards = COALESCE($5, awards), updated_at = now() WHERE id = $6`,
         [b.shortBio, b.biography, b.exhibitions ?? null, b.birthYear ?? null, b.awards ?? null, r.id]);
     }
+    for (const r of fix) {
+      const to = Object.entries(fixes[r.key].to);
+      if (to.some(([c]) => !COLUMNS.includes(c))) throw new Error(`Unknown column in corrections.json: ${r.key}`);
+      await db.query(`UPDATE artworks SET ${to.map(([c], i) => `${c} = $${i + 2}`).join(", ")}, updated_at = now() WHERE id = $1`, [r.id, ...to.map(([, v]) => v)]);
+    }
     await db.query("COMMIT");
-    console.log(`\nSaved ${save.length} descriptions${artists.length ? ` and ${artists.length} artist biographies` : ""}. The site shows them on the next page load.`);
+    console.log(`\nSaved ${save.length} descriptions${artists.length ? ` and ${artists.length} artist biographies` : ""}${fix.length ? ` and ${fix.length} corrections` : ""}. The site shows them on the next page load.`);
   }
 } catch (e) { await db.query("ROLLBACK").catch(() => undefined); throw e; } finally { await db.end(); }

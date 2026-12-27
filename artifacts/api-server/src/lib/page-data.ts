@@ -21,6 +21,7 @@ function calls(page: string): Call[] {
   }
   if ((m = /^\/artists\/(\d+)$/.exec(page))) { const id = Number(m[1]); return [[["/artists", id], `/artists/${id}`], [["/artists", id, "portfolio"], `/artists/${id}/portfolio`]]; }
   if ((m = /^\/paintings\/([a-z0-9-]+)$/.exec(page))) return [[["/collections", m[1]], `/collections/${m[1]}`]];
+  if ((m = /^\/ur(?:\/([a-z0-9-]+))?$/.exec(page))) return [[["/ur", m[1] ?? "home"], `/ur/${m[1] ?? "home"}`]];
   if ((m = /^\/guides\/([a-z0-9-]+)$/.exec(page))) return [[["/guides", m[1]], `/guides/${m[1]}`]];
   if ((m = /^\/gallery\/([a-z0-9-]+)$/.exec(page))) return [[["/galleries", m[1]], `/galleries/${m[1]}`]];
   switch (page) {
@@ -41,7 +42,7 @@ function calls(page: string): Call[] {
 /** The pages that are not in the main script (art-gallery/src/App.tsx). */
 const LAZY: [RegExp, string][] = [
   [/^\/paintings$/, "paintings"], [/^\/paintings\/./, "painting-collection"], [/^\/guides$/, "guides"], [/^\/guides\/./, "guide-article"],
-  [/^\/gallery\/./, "gallery-detail"], [/^\/about$/, "about"], [/^\/shop$/, "shop"], [/^\/privacy$/, "privacy"], [/^\/terms$/, "terms"], [/^\/sitemap$/, "sitemap"], [/^\/specialty$/, "specialty-art"],
+  [/^\/gallery\/./, "gallery-detail"], [/^\/about$/, "about"], [/^\/shop(\/|$)/, "shop"], [/^\/privacy$/, "privacy"], [/^\/terms$/, "terms"], [/^\/sitemap$/, "sitemap"], [/^\/delivery-returns$/, "delivery-returns"], [/^\/ur(\/|$)/, "urdu"],
 ];
 type Manifest = Record<string, { file: string; imports?: string[] }>;
 let manifest: Manifest | null = null;

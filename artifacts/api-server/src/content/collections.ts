@@ -41,7 +41,7 @@ const MOSQUE = /mosque|masjid|badshahi|wazir khan/i;
 const PRICE_ANSWER =
   "Where a price is shown, that is the price of the painting in Pakistani rupees. Many works say “Price upon request”: press Enquire Now on the painting's page and we send you the price and details.";
 const DELIVERY_ANSWER =
-  "Yes. We deliver across Pakistan, and abroad on request. We confirm the delivery address, cost and time with you, usually on WhatsApp, before the order is final.";
+  "Yes. Delivery is free anywhere in Pakistan, by TCS, and takes 3 to 5 days. Abroad we send by DHL, 2 to 3 weeks after payment, and tell you the cost before you pay.";
 
 export const COLLECTIONS: CollectionDef[] = [
   {
@@ -348,12 +348,12 @@ export const COLLECTIONS: CollectionDef[] = [
     title: "Original Paintings under Rs 50,000 in Pakistan | Maktaba Al-Fann",
     description: "Original paintings by Pakistani artists priced at Rs 50,000 or less: landscapes, flowers, calligraphy and more. Real, hand-painted works, not prints.",
     intro: [
-      "You do not need a large budget to own an original. Every painting on this page is hand-made by a named artist and costs Rs 50,000 or less, before framing and delivery.",
+      "You do not need a large budget to own an original. Every painting on this page is hand-made by a named artist and costs Rs 50,000 or less, before framing.",
       "Lower prices usually mean a smaller canvas, a younger artist, or a painter who works quickly in one subject. They do not mean a print. It is a good place to buy a first painting, a pair for a hallway, or a gift that will outlast most others.",
       "Prices are for the painting itself. If you add a frame, its price is shown on the painting's page before you order.",
     ],
     faq: [
-      { q: "Is the price final?", a: "It is the price of the painting. A frame and delivery are added separately and shown to you before you confirm the order." },
+      { q: "Is the price final?", a: "It is the price of the painting, and delivery inside Pakistan is free. A frame is added separately and shown to you before you confirm the order." },
       { q: "Do you deliver outside Lahore?", a: DELIVERY_ANSWER },
     ],
     match: (w) => isPainting(w) && w.price != null && w.price <= 50000 && !w.isSold,
@@ -421,7 +421,7 @@ export const COLLECTIONS: CollectionDef[] = [
       "Before you order, cut a sheet of newspaper to the size and tape it to the wall for a day. Check the staircase and the lift as well.",
     ],
     faq: [
-      { q: "How is a large painting delivered?", a: "In Lahore our own team can deliver it and hang it for you. For other cities we agree the packing, the cost and the time with you first. Some canvases can be rolled and stretched again on arrival, which makes them easier to send." },
+      { q: "How is a large painting delivered?", a: "In Lahore our own team can deliver it and hang it for you. For other cities it goes by TCS, free of charge, and we agree the packing with you first. Some canvases can be rolled and stretched again on arrival, which makes them easier to send." },
       { q: "Do large paintings cost much more?", a: "Often, but not always. Size is one part of the price; the artist and the amount of work in the painting matter as much. " + PRICE_ANSWER },
     ],
     match: (w) => isPainting(w) && Math.max(w.widthCm ?? 0, w.heightCm ?? 0) >= 120,

@@ -6,7 +6,7 @@ export default function Terms() {
   usePageMeta({ title: `Terms & Conditions | ${SITE_NAME}`, description: "The terms for using Maktaba Al-Fann and for buying, selling and showing artworks on it." });
 
   return (
-    <LegalPage title="Terms & Conditions" updated="7 November 2026"
+    <LegalPage title="Terms & Conditions" updated="27 December 2026"
       intro={<p>These terms apply to everyone who uses the Maktaba Al-Fann website, including buyers, artists and galleries. By using the website or placing an order, you agree to them. Please also read our <Link href="/privacy">Privacy Policy</Link>.</p>}>
       <section>
         <h2>1. About us</h2>
@@ -31,7 +31,7 @@ export default function Terms() {
       <section>
         <h2>4. Prices and payment</h2>
         <ul>
-          <li>Prices are shown in Pakistani Rupees (PKR). Frames, delivery and other extras are shown separately before you confirm.</li>
+          <li>Prices are shown in Pakistani Rupees (PKR). Delivery inside Pakistan is free. Frames, delivery abroad and other extras are shown separately before you confirm.</li>
           <li>We may correct a price that is shown wrongly before we confirm your order.</li>
           <li>We accept the payment methods shown at checkout, such as cash on delivery or bank transfer.</li>
         </ul>
@@ -47,7 +47,9 @@ export default function Terms() {
       <section>
         <h2>6. Delivery</h2>
         <ul>
-          <li>We deliver across Pakistan and, on request, internationally. Delivery times are estimates.</li>
+          <li>Delivery inside Pakistan is free, by TCS, and usually takes 3 to 5 days after we confirm your order.</li>
+          <li>Outside Pakistan we send by DHL, usually within 2 to 3 weeks after payment. We tell you the cost before you pay. Import tax or customs duty is paid by the buyer.</li>
+          <li>Delivery times are estimates.</li>
           <li>Works are packed to protect them in transit. Please check your order when it arrives.</li>
           <li>For cash on delivery, payment is made to the courier when you receive the order.</li>
         </ul>
@@ -55,8 +57,10 @@ export default function Terms() {
       <section>
         <h2>7. Damage, returns and refunds</h2>
         <ul>
-          <li>If a work arrives damaged or is not as described, contact us promptly with photographs of the work and its packaging. We will arrange a repair, replacement where possible, or a refund.</li>
-          <li>Because works are original pieces, we cannot accept returns for change of mind once an order has been delivered, unless agreed with us in writing.</li>
+          <li>If a work arrives damaged or is not as described, contact us within 48 hours of delivery with photographs of the work and its packaging. We will arrange a repair, replacement where possible, or a full refund, and we pay for the return.</li>
+          <li>Inside Pakistan you may return a work for a change of mind within 7 days of receiving it, in the same condition and in its original packing. You pay for sending it back, and we refund its price within 10 days of receiving and checking it.</li>
+          <li>Frames made to measure, commissioned works, prints made to order and works sent outside Pakistan cannot be returned for a change of mind.</li>
+          <li>Our <Link href="/delivery-returns">Delivery &amp; Returns</Link> page explains these rules step by step.</li>
           <li>Refunds are paid back by the method you used, or by bank transfer for cash-on-delivery orders.</li>
         </ul>
       </section>

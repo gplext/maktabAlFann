@@ -104,43 +104,10 @@ export default function ArtistProfile() {
           </div>
         </div>
 
-        {(artist.artworks?.length ?? 0) > 0 && (
-          <div className="pt-24 border-t border-border">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl font-display text-primary mb-4">Works in Gallery</h2>
-              <div className="w-16 h-[1px] bg-secondary mx-auto"></div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {artist.artworks.map((artwork, idx) => (
-                <motion.div
-                  key={artwork.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.8, delay: idx * 0.1 }}
-                >
-                  <Link href={`/art/${artwork.id}`} className="group block">
-                    <div className="bg-card p-4 border border-border">
-                      <div className="aspect-[4/3] overflow-hidden mb-6 relative">
-                        {artwork.isSold && <SoldTag />}
-                        <img loading="lazy" decoding="async" 
-                          {...picture({ ...artwork, artistName: artist.name }, "(min-width: 768px) 480px, 90vw", [480, 640, 960])} 
-                          alt={artwork.title}
-                          className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700"
-                        />
-                      </div>
-                      <div className="text-center">
-                        <h3 className="text-xl font-display text-primary group-hover:text-secondary transition-colors">{artwork.title}</h3>
-                        <p className="text-sm text-muted-foreground mt-2">{[artwork.year || null, artwork.artType].filter(Boolean).join(" • ")}</p>
-                      </div>
-                    </div>
-                  </Link>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        )}
+        <Works title="Works in Gallery" artist={artist.name} works={(artist.artworks ?? []).filter((a) => !a.isSold)} />
+        {/* How many is set in Admin → Artwork Submissions → "Sold works on the site". */}
+        <Works title="Sold Works" artist={artist.name} works={(artist.artworks ?? []).filter((a) => a.isSold)}
+          note={`These paintings have found a home. They show what ${artist.name}'s work looks like${(artist.artworks ?? []).some((a) => !a.isSold) ? "" : ", and we can ask about a new piece in the same spirit"}.`} />
 
         {hasPortfolio && (
           <div className="pt-24 border-t border-border">
@@ -231,6 +198,49 @@ export default function ArtistProfile() {
             </div>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+type ArtistWork = NonNullable<ReturnType<typeof useGetArtist>["data"]>["artworks"][number];
+function Works({ title, artist, works, note }: { title: string; artist: string; works: ArtistWork[]; note?: string }) {
+  if (!works.length) return null;
+  return (
+    <div className="pt-24 border-t border-border [&+div]:mt-24">
+      <div className="text-center mb-16">
+        <h2 className="text-4xl font-display text-primary mb-4">{title}</h2>
+        <div className="w-16 h-[1px] bg-secondary mx-auto"></div>
+        {note && <p className="mt-6 text-base italic text-foreground/70 font-serif max-w-2xl mx-auto">{note}</p>}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {works.map((artwork, idx) => (
+          <motion.div
+            key={artwork.id}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: (idx % 3) * 0.1 }}
+          >
+            <Link href={`/art/${artwork.id}`} className="group block">
+              <div className="bg-card p-4 border border-border">
+                <div className="aspect-[4/3] overflow-hidden mb-6 relative">
+                  {artwork.isSold && <SoldTag />}
+                  <img loading="lazy" decoding="async"
+                    {...picture({ ...artwork, artistName: artist }, "(min-width: 768px) 480px, 90vw", [480, 640, 960])}
+                    alt={`${artwork.title} by ${artist}`}
+                    className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700"
+                  />
+                </div>
+                <div className="text-center">
+                  <h3 className="text-xl font-display text-primary group-hover:text-secondary transition-colors">{artwork.title}</h3>
+                  <p className="text-sm text-muted-foreground mt-2">{[artwork.year || null, artwork.artType].filter(Boolean).join(" • ")}</p>
+                </div>
+              </div>
+            </Link>
+          </motion.div>
+        ))}
       </div>
     </div>
   );

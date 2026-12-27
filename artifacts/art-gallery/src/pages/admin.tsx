@@ -1,6 +1,8 @@
 import { AdminFrames } from "@/components/admin-frames";
 import { AdminCarousels } from "@/components/admin-carousels";
 import { AdminDuplicates } from "@/components/admin-duplicates";
+import { AdminSoldWorks } from "@/components/admin-sold";
+import { AdminVisitors } from "@/components/admin-visitors";
 import { useState, useEffect, useCallback } from "react";
 import { PasswordInput } from "@/components/ui/password-input";
 import { LinkedAccountPassword, UnlinkedAccounts } from "@/components/admin-account-password";
@@ -57,9 +59,9 @@ type GalleryCommission = {
 
 const EMPTY_COMMISSION_FORM = { artworkTitle: "", artworkId: "", salePrice: "", commissionRate: "30", notes: "" };
 
-const SHOP_TYPES = ["Reproductions", "AI Art", "Services", "Stationary", "Frames", "Hanging Support", "Digital"] as const;
+const SHOP_TYPES = ["Reproductions", "AI Art", "Services", "Stationary", "Sculptures", "Handicrafts", "Frames", "Hanging Support", "Digital"] as const;
 
-type Tab = "enquiries" | "artworks" | "artists" | "shop" | "details" | "orders" | "galleries" | "frames" | "carousels";
+type Tab = "enquiries" | "artworks" | "artists" | "shop" | "details" | "orders" | "galleries" | "frames" | "carousels" | "visitors";
 
 type AdminGallery = {
   id: number; name: string; email: string; phone: string;
@@ -662,9 +664,10 @@ export default function Admin() {
             { key: "orders",    label: "Orders",              badge: pendingOrdersCount },
             { key: "frames",    label: "Frames",              badge: 0 },
             { key: "carousels", label: "Carousels",           badge: 0 },
+            { key: "visitors",  label: "Visitors",            badge: 0 },
           ] as { key: Tab; label: string; badge: number }[]).map(({ key, label, badge }) => (
             <button key={key} onClick={() => setTab(key)}
-              className={`px-6 py-3 text-xs uppercase tracking-widest flex items-center gap-2 transition-colors border-b-2 -mb-px whitespace-nowrap ${tab === key ? "border-primary text-primary" : "border-transparent text-foreground/50 hover:text-foreground"}`}>
+              className={`px-6 lg:px-3.5 py-3 text-xs uppercase tracking-widest flex items-center gap-2 transition-colors border-b-2 -mb-px whitespace-nowrap ${tab === key ? "border-primary text-primary" : "border-transparent text-foreground/50 hover:text-foreground"}`}>
               {label}
               {badge > 0 && <span className="bg-secondary text-secondary-foreground text-[10px] px-1.5 py-0.5 min-w-[18px] text-center">{badge}</span>}
             </button>
@@ -733,8 +736,11 @@ export default function Admin() {
           </>
         )}
 
+        {tab === "visitors" && <AdminVisitors />}
+
         {tab === "artworks" && (
           <>
+            <AdminSoldWorks />
             <div className="flex gap-1 mb-8 border-b border-border">
               {([
                 { key: "pending",  label: "Pending",  count: pendingArtworks.length,  color: "text-amber-700" },

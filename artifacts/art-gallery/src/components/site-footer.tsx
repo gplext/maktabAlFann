@@ -1,9 +1,9 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { MessageCircle, Mail, MapPin } from "lucide-react";
 import { useContact, whatsappLink, prettyPhone } from "@/lib/contact";
 import { LogoMark } from "@/components/logo-mark";
 
-const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
+const COLUMNS: { title: string; links: { href: string; label: string; urdu?: boolean }[] }[] = [
   {
     title: "Explore",
     links: [
@@ -11,7 +11,6 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
       { href: "/paintings", label: "Paintings by Subject" },
       { href: "/gallery", label: "Partner Galleries" },
       { href: "/artists", label: "Artists" },
-      { href: "/specialty", label: "Specialty Art" },
       { href: "/shop", label: "Shop" },
     ],
   },
@@ -20,9 +19,11 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     links: [
       { href: "/about", label: "Our Story" },
       { href: "/guides", label: "Articles" },
+      { href: "/delivery-returns", label: "Delivery & Returns" },
       { href: "/portals", label: "Artists & Galleries: Join Us" },
       { href: "/account", label: "My Account" },
       { href: "/cart", label: "Cart" },
+      { href: "/ur", label: "اردو", urdu: true },
     ],
   },
   {
@@ -35,7 +36,15 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   },
 ];
 
+/** "اردو" opens the Urdu version of the page you are on, or the Urdu home page (api-server/src/content/urdu.ts). */
+const URDU: Record<string, string> = { "/about": "about", "/guides/how-to-buy-pakistani-art-online": "how-to-buy", "/delivery-returns": "delivery-returns", "/paintings": "paintings" };
+const inUrdu = (path: string) => {
+  const slug = URDU[path] ?? /^\/paintings\/((calligraphy|ayat-ul-kursi|lahore|landscape|sufi|flower)-paintings)$/.exec(path)?.[1];
+  return slug ? `/ur/${slug}` : "/ur";
+};
+
 export function SiteFooter() {
+  const [location] = useLocation();
   const { data: contact } = useContact();
   const year = new Date().getFullYear();
 
@@ -57,7 +66,7 @@ export function SiteFooter() {
             <ul className="space-y-3">
               {col.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-sm text-foreground/70 hover:text-primary transition-colors">{l.label}</Link>
+                  <Link href={l.urdu ? inUrdu(location) : l.href} lang={l.urdu ? "ur" : undefined} className={`text-sm text-foreground/70 hover:text-primary transition-colors ${l.urdu ? "urdu" : ""}`}>{l.label}</Link>
                 </li>
               ))}
             </ul>

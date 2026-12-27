@@ -1,6 +1,6 @@
 import { db, artworksTable, artistsTable, artCategoriesTable, artStylesTable, paintMaterialsTable, baseTypesTable } from "@workspace/db";
-import { and, asc, eq, sql } from "drizzle-orm";
-import { ON_SHOW } from "./on-show";
+import { and, asc, eq, sql, type SQL } from "drizzle-orm";
+import { ON_SHOW, onShowOfArtist } from "./on-show";
 import { COLLECTIONS, type CollectionDef, type CollectionWork } from "../content/collections";
 import { GUIDES, type GuideDef } from "../content/guides";
 
@@ -10,31 +10,37 @@ const TTL = 60_000;
 
 let cache: { at: number; works: Promise<CollectionWork[]> } | null = null;
 
+const worksWhere = (shown: SQL): Promise<CollectionWork[]> =>
+  db
+    .select({
+      id: artworksTable.id, title: artworksTable.title, artistId: artistsTable.id, artistName: artistsTable.name,
+      theme: artworksTable.theme, style: artStylesTable.name, category: artCategoriesTable.name,
+      material: paintMaterialsTable.name, base: baseTypesTable.name, medium: artworksTable.medium,
+      widthCm: artworksTable.widthCm, heightCm: artworksTable.heightCm, price: artworksTable.displayPrice, isSold: artworksTable.isSold,
+      imageUrl: artworksTable.imageUrl, thumbnailUrl: artworksTable.thumbnailUrl,
+      shortDescription: artworksTable.shortDescription, updatedAt: artworksTable.updatedAt,
+    })
+    .from(artworksTable)
+    .innerJoin(artistsTable, eq(artworksTable.artistId, artistsTable.id))
+    .innerJoin(artCategoriesTable, eq(artworksTable.artCategoryId, artCategoriesTable.id))
+    .leftJoin(artStylesTable, eq(artworksTable.artStyleId, artStylesTable.id))
+    .leftJoin(paintMaterialsTable, eq(artworksTable.paintMaterialId, paintMaterialsTable.id))
+    .leftJoin(baseTypesTable, eq(artworksTable.baseTypeId, baseTypesTable.id))
+    .where(and(eq(artworksTable.status, "approved"), eq(artistsTable.isVerified, "approved"), shown))
+    .orderBy(asc(artworksTable.isSold), sql`(${artworksTable.displayPrice} IS NULL)`, asc(artworksTable.id))
+    .then((rows) => rows.map((r) => ({
+      ...r, theme: r.theme ?? "", medium: r.medium ?? "", shortDescription: r.shortDescription ?? "",
+      widthCm: r.widthCm == null ? null : Number(r.widthCm), heightCm: r.heightCm == null ? null : Number(r.heightCm),
+      price: r.price == null ? null : Number(r.price),
+    })));
+
+/** The works on an artist's own page: for sale, then some of the sold ones. */
+export const worksOfArtist = (artistId: number) => worksWhere(and(eq(artworksTable.artistId, artistId), onShowOfArtist(artistId))!);
+
 /** Every public artwork: for sale first (priced ones before "on request"), sold showpieces last. Refreshed once a minute. */
 export function publicWorks(): Promise<CollectionWork[]> {
   if (!cache || Date.now() - cache.at > TTL) {
-    const works = db
-      .select({
-        id: artworksTable.id, title: artworksTable.title, artistId: artistsTable.id, artistName: artistsTable.name,
-        theme: artworksTable.theme, style: artStylesTable.name, category: artCategoriesTable.name,
-        material: paintMaterialsTable.name, base: baseTypesTable.name, medium: artworksTable.medium,
-        widthCm: artworksTable.widthCm, heightCm: artworksTable.heightCm, price: artworksTable.displayPrice, isSold: artworksTable.isSold,
-        imageUrl: artworksTable.imageUrl, thumbnailUrl: artworksTable.thumbnailUrl,
-        shortDescription: artworksTable.shortDescription, updatedAt: artworksTable.updatedAt,
-      })
-      .from(artworksTable)
-      .innerJoin(artistsTable, eq(artworksTable.artistId, artistsTable.id))
-      .innerJoin(artCategoriesTable, eq(artworksTable.artCategoryId, artCategoriesTable.id))
-      .leftJoin(artStylesTable, eq(artworksTable.artStyleId, artStylesTable.id))
-      .leftJoin(paintMaterialsTable, eq(artworksTable.paintMaterialId, paintMaterialsTable.id))
-      .leftJoin(baseTypesTable, eq(artworksTable.baseTypeId, baseTypesTable.id))
-      .where(and(eq(artworksTable.status, "approved"), eq(artistsTable.isVerified, "approved"), ON_SHOW))
-      .orderBy(asc(artworksTable.isSold), sql`(${artworksTable.displayPrice} IS NULL)`, asc(artworksTable.id))
-      .then((rows) => rows.map((r) => ({
-        ...r, theme: r.theme ?? "", medium: r.medium ?? "", shortDescription: r.shortDescription ?? "",
-        widthCm: r.widthCm == null ? null : Number(r.widthCm), heightCm: r.heightCm == null ? null : Number(r.heightCm),
-        price: r.price == null ? null : Number(r.price),
-      })));
+    const works = worksWhere(ON_SHOW);
     works.catch(() => { cache = null; });
     cache = { at: Date.now(), works };
   }
@@ -132,7 +138,7 @@ async function guideRow(slug: string, count: number, used: Set<number>): Promise
 }
 
 /** The guide's blocks, with each { works } row replaced by real paintings. */
-export async function guideBlocks(g: GuideDef) {
+export async function guideBlocks(g: Pick<GuideDef, "body">) {
   const used = new Set<number>();
   const out: (string | { h: string } | { list: string[] } | { works: CollectionWork[]; from: CollectionPage | null })[] = [];
   for (const b of g.body) {

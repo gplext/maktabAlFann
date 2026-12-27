@@ -157,6 +157,8 @@ if (staticDir && fs.existsSync(path.join(staticDir, "index.html"))) {
   // 404 for pages that don't exist. index.html is never cached, so a new deploy shows at once.
   // Contact details now live at the end of Our Story.
   app.get("/contact", (_req, res) => res.redirect(301, "/about#contact"));
+  // Sculptures and handicrafts moved from Specialty Art to the shop.
+  app.get("/specialty", (_req, res) => res.redirect(301, "/shop"));
   app.get(/^(?!\/(api|assets|pictures)(\/|$)).*/, async (req, res) => {
     const meta = await pageMeta(req, req.path);
     res.status(meta.status).setHeader("Cache-Control", "no-cache");

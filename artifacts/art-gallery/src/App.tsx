@@ -27,7 +27,8 @@ const SignUpPage = lazy(() => auth().then((m) => ({ default: m.SignUpPage })));
 const Privacy = lazy(() => import("@/pages/privacy"));
 const Terms = lazy(() => import("@/pages/terms"));
 const Sitemap = lazy(() => import("@/pages/sitemap"));
-const SpecialtyArt = lazy(() => import("@/pages/specialty-art"));
+const DeliveryReturns = lazy(() => import("@/pages/delivery-returns"));
+const Urdu = lazy(() => import("@/pages/urdu"));
 const MuseumPage = lazy(() => import("@/pages/museum"));
 const paintings = () => import("@/pages/paintings"), guides = () => import("@/pages/guides");
 const Paintings = lazy(paintings);
@@ -74,10 +75,22 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 /** Private areas (consoles, portals, cart) are kept out of search results. */
 const PRIVATE = /^\/(admin|staff|account|cart|museum|portals|collector|artist-portal|gallery-portal|sign-in|sign-up)(\/|$)/;
 
+/** The visit's first page also says which site it came from. */
+let firstPage = true;
+
 function Router() {
   const [location] = useLocation();
   useEffect(() => {
     if (PRIVATE.test(location)) applyPageMeta({ title: SITE_NAME, noindex: true });
+  }, [location]);
+  // Visitor statistics (Admin → Visitors): counted by our own server, without cookies.
+  useEffect(() => {
+    if (PRIVATE.test(location) && !/^\/(cart|museum)$/.test(location)) return;
+    const body = new Blob([JSON.stringify({ path: location, ...(firstPage ? { from: document.referrer } : {}) })], { type: "application/json" });
+    firstPage = false;
+    // A moment later, so a page that only passes the visitor on isn't counted.
+    const t = setTimeout(() => { try { navigator.sendBeacon?.("/api/visit", body); } catch { /* not counted */ } }, 1500);
+    return () => clearTimeout(t);
   }, [location]);
   // Every link starts the next page at the top, including links that only change the
   // query string (e.g. /art → /art?artCategory=Paintings). "#section" links scroll to that section instead.
@@ -113,8 +126,10 @@ function Router() {
           <Route path="/gallery/:slug" component={GalleryDetail} />
           <Route path="/artists" component={Artists} />
           <Route path="/artists/:id" component={ArtistProfile} />
-          <Route path="/specialty" component={SpecialtyArt} />
-          <Route path="/shop" component={Shop} />
+          <Route path="/specialty">{() => <Redirect to="/shop" replace />}</Route>
+          <Route path="/shop/:type?" component={Shop} />
+          <Route path="/delivery-returns" component={DeliveryReturns} />
+          <Route path="/ur/:slug?" component={Urdu} />
           <Route path="/paintings" component={Paintings} />
           <Route path="/paintings/:slug" component={PaintingCollection} />
           <Route path="/guides" component={Guides} />

@@ -13,9 +13,10 @@ const TOPICS = [
 export function ContactSection() {
   const { data: contact, isLoading } = useContact();
 
-  // Arriving from a "/about#contact" link: scroll down to this section.
+  // Arriving from a "/about#contact" or "/about#visit" link: scroll down to that section.
   useEffect(() => {
-    if (window.location.hash === "#contact") document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+    const id = window.location.hash.slice(1);
+    if (id === "contact" || id === "visit") document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   }, []);
 
   return (
@@ -50,7 +51,7 @@ export function ContactSection() {
             <MapPin className="text-secondary mb-4" />
             <p className="text-[10px] uppercase tracking-[0.3em] text-foreground/70 mb-2">Based in</p>
             <p className="font-display text-xl text-primary">{contact?.city ?? "Lahore, Pakistan"}</p>
-            <p className="text-sm text-foreground/70 mt-2">We work online and deliver across Pakistan.</p>
+            <p className="text-sm text-foreground/70 mt-2">See paintings at our office or at Art Bliss gallery, 674 Shadman 1. Message us before you come.</p>
           </div>
         </div>
         {!isLoading && !contact?.whatsapp && !contact?.email && (

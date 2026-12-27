@@ -8,7 +8,7 @@ export default function Privacy() {
   const { data: contact } = useContact();
 
   return (
-    <LegalPage title="Privacy Policy" updated="7 November 2026"
+    <LegalPage title="Privacy Policy" updated="27 December 2026"
       intro={<p>Maktaba Al-Fann (“we”, “us”) is an online art gallery based in Lahore, Pakistan. This policy explains what personal information we collect when you use our website, why we collect it, and the choices you have.</p>}>
       <section>
         <h2>1. What we collect</h2>
@@ -18,6 +18,7 @@ export default function Privacy() {
           <li><b>Enquiries and messages</b> — what you write to us through the website, WhatsApp or email.</li>
           <li><b>Artists and galleries</b> — profile information, biographies, photographs and artwork images you upload, and the details we need to pay you.</li>
           <li><b>Technical information</b> — a session cookie that keeps you signed in and holds your cart, and standard server logs (such as IP address, browser type and the pages requested) used to keep the site secure.</li>
+          <li><b>Visitor counts</b> — we count which pages are opened, the site a visit came from and the type of device. We do this ourselves, without cookies. Your IP address and browser are turned into a code that changes every day and cannot be turned back, so the counts do not identify you.</li>
         </ul>
       </section>
       <section>
@@ -43,7 +44,7 @@ export default function Privacy() {
       </section>
       <section>
         <h2>4. Cookies</h2>
-        <p>We use a session cookie that is needed to sign you in and keep your cart. We do not use advertising cookies. If we add analytics in future, we will update this policy.</p>
+        <p>We use a session cookie that is needed to sign you in and keep your cart. We do not use advertising or analytics cookies.</p>
       </section>
       <section>
         <h2>5. How we protect it</h2>
@@ -51,7 +52,7 @@ export default function Privacy() {
       </section>
       <section>
         <h2>6. How long we keep it</h2>
-        <p>We keep account details while your account is open. We keep order records for as long as tax and accounting rules require. Enquiries are kept only as long as they are useful to answer you. When information is no longer needed, we delete it.</p>
+        <p>We keep account details while your account is open. We keep order records for as long as tax and accounting rules require. Enquiries are kept only as long as they are useful to answer you. Visitor counts are deleted after about 13 months. When information is no longer needed, we delete it.</p>
       </section>
       <section>
         <h2>7. Your choices and rights</h2>

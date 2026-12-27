@@ -60,9 +60,13 @@ function setMeta(attr: "name" | "property", key: string, value: string) {
   el.content = value;
 }
 
+const FIRST_PATH = typeof window === "undefined" ? "" : window.location.pathname.replace(/\/+$/, "");
+
 export function applyPageMeta({ title, description = DEFAULT_DESC, image, noindex = false }: { title: string; description?: string; image?: string | null; noindex?: boolean }) {
   const path = window.location.pathname.replace(/\/+$/, "");
   const url = window.location.origin + (path || "/");
+  // The links between the English and Urdu version belong to the page the server sent, not to the next one.
+  if (path !== FIRST_PATH) document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((l) => l.remove());
   document.title = title;
   setMeta("name", "description", description);
   setMeta("name", "robots", noindex ? "noindex, follow" : "index, follow, max-image-preview:large");

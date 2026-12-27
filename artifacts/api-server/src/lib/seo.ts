@@ -17,7 +17,8 @@ import { ON_SHOW } from "./on-show";
 import { publicGalleries } from "./galleries";
 import { pictureUrl } from "./pictures";
 import { titleNumber } from "./title-number";
-import { specialtyWorks } from "./specialty";
+import { craftItems, isCraftPath } from "./specialty";
+import { urduDef, urduOf, urduPages, urduPath } from "./urdu";
 import { collectionPage, collectionPages, collectionsOf, guideBySlug, publishedGuides, type CollectionPage } from "./collections";
 
 const SITE_NAME = "Maktaba Al-Fann";
@@ -31,9 +32,9 @@ const PRIVATE = /^\/(admin|staff|account|cart|museum|portals|collector|artist-po
 
 /** Every route the React app knows (anything else is a 404). */
 const KNOWN = [
-  /^\/$/, /^\/art$/, /^\/art\/\d+$/, /^\/gallery$/, /^\/gallery\/[a-z0-9-]+$/, /^\/artists$/, /^\/artists\/\d+$/, /^\/specialty$/, /^\/shop$/,
+  /^\/$/, /^\/art$/, /^\/art\/\d+$/, /^\/gallery$/, /^\/gallery\/[a-z0-9-]+$/, /^\/artists$/, /^\/artists\/\d+$/, /^\/shop(\/(sculptures|handicrafts))?$/,
   /^\/paintings$/, /^\/paintings\/[a-z0-9-]+$/, /^\/guides$/, /^\/guides\/[a-z0-9-]+$/,
-  /^\/about$/, /^\/privacy$/, /^\/terms$/, /^\/sitemap$/, /^\/cart$/, /^\/museum$/, /^\/account$/, /^\/portals$/, /^\/collector$/, /^\/staff$/,
+  /^\/about$/, /^\/delivery-returns$/, /^\/ur(\/[a-z0-9-]+)?$/, /^\/privacy$/, /^\/terms$/, /^\/sitemap$/, /^\/cart$/, /^\/museum$/, /^\/account$/, /^\/portals$/, /^\/collector$/, /^\/staff$/,
   /^\/admin(\/login)?$/, /^\/artist-portal(\/register|\/submit)?$/, /^\/gallery-portal$/, /^\/sign-(in|up)(\/.*)?$/,
 ];
 
@@ -63,20 +64,27 @@ const STATIC_PAGES: Record<string, { title: string; description: string }> = {
     description:
       "Meet the Pakistani artists of Maktaba Al-Fann: their stories, styles, influences and original works available to buy online.",
   },
-  "/specialty": {
-    title: "Specialty Art — Sculpture & Handicraft | Maktaba Al-Fann",
-    description:
-      "Discover specialty works by Pakistani creators: sculpture and traditional handicraft, each with the story of its making.",
-  },
   "/shop": {
     title: "Reproductions, AI Art & Services | Maktaba Al-Fann",
     description:
       "Reproductions of Pakistani paintings, AI art prints, and our printing and framing services — from the Maktaba Al-Fann gallery shop.",
   },
+  "/shop/sculptures": {
+    title: "Sculptures by Pakistani Artists | Maktaba Al-Fann",
+    description: "Original sculptures by Pakistani artists, each with its material, its size and the story of the person who made it. Free delivery in Pakistan.",
+  },
+  "/shop/handicrafts": {
+    title: "Pakistani Handicrafts, Made by Hand | Maktaba Al-Fann",
+    description: "Traditional handicrafts from Pakistan, made by hand, each with its material and the story of its making. Free delivery in Pakistan.",
+  },
+  "/delivery-returns": {
+    title: "Delivery & Returns: Free in Pakistan | Maktaba Al-Fann",
+    description: "Free delivery across Pakistan by TCS in 3 to 5 days, and abroad by DHL in 2 to 3 weeks. 7-day returns in Pakistan, and a full refund if a painting arrives damaged.",
+  },
   "/about": {
     title: "Our Story — Maktaba Al-Fann, Lahore",
     description:
-      "Maktaba Al-Fann is an online gallery from Lahore presenting Pakistani art with the story behind every work. Contact us on WhatsApp about an artwork, an order or framing.",
+      "Maktaba Al-Fann is an online gallery from Lahore presenting Pakistani art with the story behind every work. See paintings in person in Lahore, or contact us on WhatsApp.",
   },
   "/privacy": {
     title: "Privacy Policy | Maktaba Al-Fann",
@@ -113,6 +121,32 @@ export type PageMeta = {
   type: string;
   noindex: boolean;
   jsonLd: object[];
+  /** Set for the Urdu pages; everything else is English. */
+  lang?: "ur";
+  /** The same page in English and in Urdu, when both exist. */
+  languages?: { en: string; ur: string };
+};
+
+/** Our delivery and return rules (the /delivery-returns page) in the form Google Shopping reads. */
+const SHIPPING = {
+  "@type": "OfferShippingDetails",
+  shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "PKR" },
+  shippingDestination: { "@type": "DefinedRegion", addressCountry: "PK" },
+  deliveryTime: {
+    "@type": "ShippingDeliveryTime",
+    handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+    transitTime: { "@type": "QuantitativeValue", minValue: 3, maxValue: 4, unitCode: "DAY" },
+  },
+};
+const RETURNS = {
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: "PK",
+  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+  merchantReturnDays: 7,
+  returnMethod: "https://schema.org/ReturnByMail",
+  returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+  itemDefectReturnFees: "https://schema.org/FreeReturn",
+  refundType: "https://schema.org/FullRefund",
 };
 
 function breadcrumbs(base: string, items: [string, string][]) {
@@ -138,6 +172,7 @@ function organization(base: string) {
       description: DEFAULT_DESC,
       foundingDate: "2025",
       address: { "@type": "PostalAddress", addressLocality: "Lahore", addressCountry: "PK" },
+      hasMerchantReturnPolicy: RETURNS,
       ...(phone ? { telephone: phone, contactPoint: { "@type": "ContactPoint", telephone: phone, contactType: "sales", availableLanguage: ["English", "Urdu"] } } : {}),
     },
     {
@@ -238,12 +273,16 @@ async function artworkMeta(base: string, id: number): Promise<PageMeta | null> {
         availability: held === "sold" ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
         itemCondition: "https://schema.org/NewCondition",
         seller: { "@id": `${base}/#gallery` },
+        shippingDetails: SHIPPING,
+        hasMerchantReturnPolicy: RETURNS,
       },
     });
   }
   const subject = (await collectionsOf(a.id)).find((c) => c.def.group === "Subject");
   return {
-    status: 200, title, description, canonical: url, image, type: "product", noindex: false,
+    status: 200, title, description, canonical: url, image, type: "product",
+    // A sold work we have nothing to say about: still open to visitors, but not worth a place in search results.
+    noindex: held === "sold" && (a.history ?? "").trim().length < 70,
     jsonLd: [artwork, breadcrumbs(base, [["Home", "/"], subject ? [subject.def.name, `/paintings/${subject.def.slug}`] : ["Artworks", "/art"], [a.title, `/art/${a.id}`]])],
   };
 }
@@ -326,8 +365,35 @@ async function guideMeta(base: string, slug: string): Promise<PageMeta | null> {
   };
 }
 
-/** Meta for any path the SPA fallback serves. */
+async function urduMeta(base: string, slug: string): Promise<PageMeta | null> {
+  const u = (await urduPages()).find((x) => x.slug === slug);
+  if (!u) return null;
+  const url = `${base}${urduPath(u)}`;
+  const subject = /^\/paintings\/(.+)$/.exec(u.en)?.[1] ?? (slug === "how-to-buy" ? "paintings-under-50000-rupees" : "calligraphy-paintings");
+  const c = await collectionPage(subject);
+  return {
+    status: 200, title: u.title, description: u.description, canonical: url, image: abs(base, slug === "home" ? null : c?.works.find((w) => w.imageUrl)?.imageUrl), type: "website", noindex: false, lang: "ur",
+    jsonLd: [
+      {
+        "@context": "https://schema.org", "@type": c && u.en.startsWith("/paintings/") ? "CollectionPage" : "WebPage", "@id": url, name: u.heading, url, description: u.description, inLanguage: "ur",
+        isPartOf: { "@id": `${base}/#website` }, ...(c && u.en.startsWith("/paintings/") ? { mainEntity: itemList(base, c.works) } : {}),
+      },
+      ...(slug === "home" ? [] : [breadcrumbs(base, [["صفحۂ اول", "/ur"], [u.name, urduPath(u)]])]),
+    ],
+  };
+}
+
+/** Meta for any path the SPA fallback serves, with the address of the same page in the other language. */
 export async function pageMeta(req: Request, pathname: string): Promise<PageMeta> {
+  const meta = await metaOf(req, pathname);
+  const p = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  const u = p === "/ur" ? urduDef("home") : p.startsWith("/ur/") ? urduDef(p.slice(4)) : urduOf(p);
+  if (!u || meta.status !== 200 || meta.noindex) return meta;
+  const base = siteUrl(req);
+  return { ...meta, languages: { en: `${base}${u.en}`, ur: `${base}${urduPath(u)}` } };
+}
+
+async function metaOf(req: Request, pathname: string): Promise<PageMeta> {
   const base = siteUrl(req);
   const p = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   const page = (title: string, description: string, extra: Partial<PageMeta> = {}): PageMeta => ({
@@ -344,6 +410,8 @@ export async function pageMeta(req: Request, pathname: string): Promise<PageMeta
     if (m) return (await artistMeta(base, Number(m[1]))) ?? notFound();
     m = /^\/paintings\/([a-z0-9-]+)$/.exec(p);
     if (m) { const c = await collectionPage(m[1]!); return c ? collectionMeta(base, c) : notFound(); }
+    m = /^\/ur(?:\/([a-z0-9-]+))?$/.exec(p);
+    if (m) return (m[1] === "home" ? null : await urduMeta(base, m[1] ?? "home")) ?? notFound();
     m = /^\/guides\/([a-z0-9-]+)$/.exec(p);
     if (m) return (await guideMeta(base, m[1]!)) ?? notFound();
     m = /^\/gallery\/([a-z0-9-]+)$/.exec(p);
@@ -373,7 +441,7 @@ export async function pageMeta(req: Request, pathname: string): Promise<PageMeta
   const s = STATIC_PAGES[p] ?? { title: DEFAULT_TITLE, description: DEFAULT_DESC };
   const extra: Partial<PageMeta> = {};
   // Nothing to show yet: kept out of search results until the first sculpture or handicraft is added.
-  if (p === "/specialty") extra.noindex = (await specialtyWorks().catch(() => [null])).length === 0;
+  if (isCraftPath(p)) extra.noindex = (await craftItems(p).catch(() => ({ count: 1 }))).count === 0;
   if (p === "/") extra.jsonLd = organization(base);
   else extra.jsonLd = [breadcrumbs(base, [["Home", "/"], [s.title.split(/ [—|] /)[0]!, p]])];
   return page(s.title, s.description, extra);
@@ -381,16 +449,19 @@ export async function pageMeta(req: Request, pathname: string): Promise<PageMeta
 
 /** Replaces the generic head tags in index.html with the page's own. */
 export function renderHead(html: string, m: PageMeta): string {
-  const stripped = html
+  let stripped = html
     .replace(/<title>[\s\S]*?<\/title>/i, "")
     .replace(/<meta\s+name="(description|robots)"[\s\S]*?\/?>/gi, "")
     .replace(/<meta\s+(property="og:[^"]*"|name="twitter:[^"]*")[\s\S]*?\/?>/gi, "")
     .replace(/<link\s+rel="canonical"[^>]*>/gi, "");
+  if (m.lang) stripped = stripped.replace(/<html lang="en"/i, `<html lang="${m.lang}"`);
   const tags = [
     `<title>${esc(m.title)}</title>`,
     `<meta name="description" content="${esc(m.description)}" />`,
     `<meta name="robots" content="${m.noindex ? "noindex, follow" : "index, follow, max-image-preview:large"}" />`,
     m.noindex ? "" : `<link rel="canonical" href="${esc(m.canonical)}" />`,
+    ...(m.languages ? [["en", m.languages.en], ["ur", m.languages.ur], ["x-default", m.languages.en]].map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${esc(u!)}" />`) : []),
+    `<meta property="og:locale" content="${m.lang === "ur" ? "ur_PK" : "en_US"}" />`,
     `<meta property="og:site_name" content="${SITE_NAME}" />`,
     `<meta property="og:type" content="${m.type}" />`,
     `<meta property="og:title" content="${esc(m.title)}" />`,
@@ -426,7 +497,7 @@ export async function sitemapXml(req: Request): Promise<string> {
     .select({ id: artworksTable.id, title: artworksTable.title, artistName: artistsTable.name, updatedAt: artworksTable.updatedAt, imageUrl: artworksTable.imageUrl })
     .from(artworksTable)
     .innerJoin(artistsTable, eq(artworksTable.artistId, artistsTable.id))
-    .where(and(eq(artworksTable.status, "approved"), eq(artistsTable.isVerified, "approved"), ON_SHOW))
+    .where(and(eq(artworksTable.status, "approved"), eq(artistsTable.isVerified, "approved"), ON_SHOW, sql`(NOT ${artworksTable.isSold} OR length(trim(coalesce(${artworksTable.history}, ''))) >= 70)`))
     .orderBy(desc(artworksTable.updatedAt));
   const pages = await collectionPages();
   const artists = await db
@@ -445,8 +516,12 @@ export async function sitemapXml(req: Request): Promise<string> {
     { loc: "/gallery", priority: "0.7" },
     ...(await publicGalleries()).map((g) => ({ loc: `/gallery/${g.slug}`, priority: "0.6" })),
     { loc: "/artists", priority: "0.8" },
-    ...((await specialtyWorks()).length ? [{ loc: "/specialty", priority: "0.6" }] : []), // an empty page stays out of search
     { loc: "/shop", priority: "0.5" },
+    // An empty page stays out of search.
+    ...((await craftItems("/shop/sculptures")).count ? [{ loc: "/shop/sculptures", priority: "0.6" }] : []),
+    ...((await craftItems("/shop/handicrafts")).count ? [{ loc: "/shop/handicrafts", priority: "0.6" }] : []),
+    { loc: "/delivery-returns", priority: "0.5" },
+    ...(await urduPages()).map((u) => ({ loc: urduPath(u), priority: "0.6" })),
     { loc: "/about", priority: "0.4" },
     { loc: "/privacy", priority: "0.2" },
     { loc: "/terms", priority: "0.2" },

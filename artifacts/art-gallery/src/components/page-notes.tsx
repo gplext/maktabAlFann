@@ -72,8 +72,8 @@ export function AboutNotes() {
         <H2>How buying works</H2>
         <p>
           Add a work to your collection or send an enquiry. We confirm every order with you on WhatsApp before anything is charged: that the work is available, the
-          final price, the frame if you want one, and your address. You can pay by cash on delivery or by bank transfer. We deliver across Pakistan, and
-          abroad on request.
+          final price, the frame if you want one, and your address. You can pay by cash on delivery or by bank transfer. Delivery
+          is free across Pakistan and takes 3 to 5 days; abroad we send by DHL. Our <A to="/delivery-returns">delivery and returns page</A> has all the rules.
         </p>
       </section>
       <section className={TEXT}>
@@ -81,6 +81,17 @@ export function AboutNotes() {
         <p>
           Our frames are made to the size of the painting, so nothing is cropped or squeezed in. In Lahore our own team can bring the work to your home,
           measure the wall and hang it for you. Ask about this when you order.
+        </p>
+      </section>
+      <section id="visit" className={`scroll-mt-28 md:col-span-2 border border-border bg-card p-6 md:p-10 ${TEXT}`}>
+        <H2>See paintings in person</H2>
+        <p>
+          You are welcome to look at a painting before you buy it. Some of the paintings on this site are at our office in Lahore, and some are at Art Bliss
+          gallery, 674 Shadman 1, Lahore, which is open every day from 11 am to 8 pm.
+        </p>
+        <p>
+          Please message us on WhatsApp first with the name of the painting. We will tell you which of the two places it is in, and give you the office address
+          and a time to come. The number is just below.
         </p>
       </section>
     </div>

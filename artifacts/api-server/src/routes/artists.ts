@@ -15,7 +15,7 @@ import {
   GetArtistResponse,
 } from "@workspace/api-zod";
 import { formatZodError } from "../lib/validation";
-import { ON_SHOW } from "../lib/on-show";
+import { onShowOfArtist } from "../lib/on-show";
 import { ARTIST_LEVELS, LEVEL_LABELS } from "../lib/artist-level";
 
 /** The artist's best public artwork picture, shown when there is no real portrait. */
@@ -190,8 +190,8 @@ router.get("/artists/:id", async (req, res): Promise<void> => {
     .innerJoin(artCategoriesTable, eq(artworksTable.artCategoryId, artCategoriesTable.id))
     .leftJoin(artStylesTable, eq(artworksTable.artStyleId, artStylesTable.id))
     .leftJoin(sizesTable, eq(artworksTable.sizeId, sizesTable.id))
-    .where(and(eq(artworksTable.artistId, params.data.id), eq(artworksTable.status, "approved"), ON_SHOW))
-    .orderBy(asc(artworksTable.isSold), asc(artworksTable.id)); // sold showcase pieces last
+    .where(and(eq(artworksTable.artistId, params.data.id), eq(artworksTable.status, "approved"), onShowOfArtist(params.data.id)))
+    .orderBy(asc(artworksTable.isSold), asc(artworksTable.id)); // sold works last
 
   // How many of the artist's works are available and how many have sold (all of them, shown or not).
   const [counts] = await db

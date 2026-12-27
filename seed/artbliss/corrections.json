@@ -1,0 +1,7 @@
+{
+"ab-2324": {"from": {"title": "Surah Al Maoon Calligraphy in Gold and Red"}, "to": {"title": "Ayat-un-Noor Calligraphy in Gold and Red"}, "why": "The writing is the Verse of Light (24:35)."},
+"ab-1330": {"from": {"title": "Embroidered Male Portrait"}, "to": {"title": "Embroidered Portrait of a Woman"}, "why": "The picture shows a woman."},
+"ab-2882": {"from": {"width_cm": 10, "height_cm": 61}, "to": {"width_cm": 61, "height_cm": 76, "dimensions": "61 x 76 cm"}, "why": "Art Bliss gives 24 x 30 inches, which is also the shape of the picture."},
+"ab-1929": {"from": {"title": "Abstract in Red and Gold", "status": "approved"}, "to": {"status": "pending"}, "why": "Its photo shows a painting by Sara (ab-2759): Art Bliss used one file name for both. Hidden until the right photo is found."},
+"ab-2736": {"from": {"title": "Darood Pak", "status": "approved", "image_url": ""}, "to": {"status": "pending"}, "why": "No photo: the file is missing on Art Bliss's site too. Hidden until there is one."}
+}

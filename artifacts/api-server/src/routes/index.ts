@@ -24,6 +24,7 @@ import framesRouter from "./frames";
 import carouselsRouter from "./carousels";
 import adminDuplicatesRouter from "./admin-duplicates";
 import collectionsRouter from "./collections";
+import siteRouter from "./site";
 
 const router: IRouter = Router();
 
@@ -32,6 +33,7 @@ router.use(authRouter);
 router.use(staffRouter);
 router.use(museumRouter);
 router.use(collectionsRouter);
+router.use(siteRouter);
 router.use(artworksRouter);
 router.use(artistsRouter);
 router.use(cartRouter);

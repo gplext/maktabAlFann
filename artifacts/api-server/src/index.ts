@@ -3,6 +3,7 @@ import { logger } from "./lib/logger";
 import { ensureArtistLevelColumn } from "./lib/artist-level";
 import { ensureArtistSlideColumn } from "./lib/carousels";
 import { ensureArtworkSoldColumn } from "./lib/orders";
+import { ensureSettingsTables } from "./lib/settings";
 
 const rawPort = process.env["PORT"];
 
@@ -22,6 +23,7 @@ if (Number.isNaN(port) || port <= 0) {
 await ensureArtistLevelColumn().catch((err) => logger.error({ err }, "Could not add the artists.level column"));
 await ensureArtistSlideColumn().catch((err) => logger.error({ err }, "Could not add the artworks.artist_slide column"));
 await ensureArtworkSoldColumn().catch((err) => logger.error({ err }, "Could not add the artworks.is_sold column"));
+await ensureSettingsTables().catch((err) => logger.error({ err }, "Could not add the settings and visits tables"));
 
 app.listen(port, (err) => {
   if (err) {

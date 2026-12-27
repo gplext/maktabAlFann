@@ -6,6 +6,8 @@ import { Loader2, Package, X } from "lucide-react";
 import { EnquiryForm } from "@/components/enquire-dialog";
 import { usePageMeta, SITE_NAME } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
+import { Link, useLocation, useParams } from "wouter";
+import { WorkCard, type Work } from "@/components/work-card";
 import { FramedThumb, usePreviewPaintings, type ThumbLook } from "@/components/framed-thumb";
 import { formatMoney } from "@/lib/money";
 
@@ -20,17 +22,36 @@ function useFrameLooks() {
   return useMemo(() => new Map((data ?? []).map((f) => [f.id, f])), [data]);
 }
 
-const TYPES = ["All", "Reproductions", "AI Art", "Services", "Stationary"] as const;
+const TYPES = ["All", "Reproductions", "AI Art", "Services", "Stationary", "Sculptures", "Handicrafts"] as const;
 type FilterType = (typeof TYPES)[number];
+// These two have their own address, and also show artworks of that kind (api-server/src/lib/specialty.ts).
+const CRAFTS: Partial<Record<FilterType, { path: string; craft: string; text: string }>> = {
+  Sculptures: { path: "/shop/sculptures", craft: "sculptures", text: "Original sculptures by Pakistani artists: work you can walk around, in clay, bronze, wood, stone or metal." },
+  Handicrafts: { path: "/shop/handicrafts", craft: "handicrafts", text: "Traditional crafts from Pakistan, made by hand: things like pottery, woodwork, metalwork and textiles." },
+};
+const useCrafts = (craft: string | undefined) => useQuery<Work[]>({
+  queryKey: ["/artworks", { craft }],
+  queryFn: async () => { const r = await fetch(`/api/artworks?craft=${craft}&limit=200`); return r.ok ? r.json() : []; },
+  enabled: !!craft,
+});
 // Frames and hanging supports are not sold in the Shop any more (framing is a service); they are
 // still offered as add-ons with an artwork.
 const HIDDEN_TYPES = new Set(["Frames", "Hanging Support"]);
 // Order of the groups on the "All" view.
-const TYPE_ORDER = ["Reproductions", "AI Art", "Services", "Stationary"];
+const TYPE_ORDER = ["Reproductions", "AI Art", "Services", "Stationary", "Sculptures", "Handicrafts"];
 
 export default function Shop() {
-  usePageMeta({ title: `Reproductions, AI Art & Services | ${SITE_NAME}`, description: "Reproductions of Pakistani paintings, AI art prints, and our printing and framing services — from the Maktaba Al-Fann gallery shop." });
-  const [activeType, setActiveType] = useState<FilterType>("All");
+  const { type } = useParams<{ type?: string }>();
+  const [, navigate] = useLocation();
+  const fromAddress = (Object.keys(CRAFTS) as FilterType[]).find((t) => CRAFTS[t]!.craft === type);
+  const [picked, setPicked] = useState<FilterType>("All");
+  const activeType: FilterType = fromAddress ?? picked;
+  const craft = CRAFTS[activeType];
+  const setActiveType = (t: FilterType) => {
+    setPicked(CRAFTS[t] ? "All" : t);
+    const path = CRAFTS[t]?.path ?? "/shop";
+    if (path !== window.location.pathname) navigate(path);
+  };
   // The item shown in the detail window; ?item=<id> opens it directly (links from Admin → Enquiries).
   const [openId, setOpenId] = useState<number | null>(() => {
     const v = Number(new URLSearchParams(window.location.search).get("item"));
@@ -51,6 +72,15 @@ export default function Shop() {
   const { data: frameItems } = useListShopItems({ type: "Frames" });
   const frameLooks = useFrameLooks();
   const frameStyles = useMemo(() => (frameItems ?? []).filter((i) => frameLooks.get(i.id)?.look.finish === "photo"), [frameItems, frameLooks]);
+
+  const { data: crafts, isLoading: loadingCrafts } = useCrafts(craft?.craft);
+  const empty = !allItems?.length && !crafts?.length;
+  usePageMeta(!craft
+    ? type ? { title: `Page not found | ${SITE_NAME}`, noindex: true }
+      : { title: `Reproductions, AI Art & Services | ${SITE_NAME}`, description: "Reproductions of Pakistani paintings, AI art prints, and our printing and framing services — from the Maktaba Al-Fann gallery shop." }
+    : activeType === "Sculptures"
+      ? { title: `Sculptures by Pakistani Artists | ${SITE_NAME}`, description: "Original sculptures by Pakistani artists, each with its material, its size and the story of the person who made it. Free delivery in Pakistan.", noindex: empty }
+      : { title: `Pakistani Handicrafts, Made by Hand | ${SITE_NAME}`, description: "Traditional handicrafts from Pakistan, made by hand, each with its material and the story of its making. Free delivery in Pakistan.", noindex: empty });
 
   const grouped = useMemo<[string, ShopItem[]][]>(() => {
     if (!allItems || activeType !== "All") return [];
@@ -81,11 +111,11 @@ export default function Shop() {
             transition={{ duration: 0.8 }}
             className="text-5xl md:text-6xl font-display text-primary mb-6"
           >
-            Shop
+            {craft ? activeType : "Shop"}
           </motion.h1>
           <div className="w-24 h-[1px] bg-secondary mx-auto mb-8" />
           <p className="text-base text-foreground/70 max-w-2xl mx-auto italic">
-            Reproductions, AI art prints and our printing &amp; framing services — and stationery for the art lover.
+            {craft?.text ?? "Reproductions, AI art prints and our printing & framing services — and stationery for the art lover."}
           </p>
         </header>
 
@@ -112,11 +142,22 @@ export default function Shop() {
             truck art and Sufi traditions — printed on canvas.
           </p>
         )}
-        {isLoading ? (
+        {!!craft && !!crafts?.length && (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 md:gap-x-6 mb-12">{crafts.map((w) => <WorkCard key={w.id} w={w} />)}</div>
+        )}
+        {isLoading || loadingCrafts ? (
           <div className="flex justify-center py-32">
             <Loader2 className="animate-spin text-primary w-12 h-12" />
           </div>
-        ) : !allItems || allItems.length === 0 ? (
+        ) : craft && empty ? (
+          <div className="text-center py-24 px-6 border border-border bg-card">
+            <Package size={40} className="mx-auto mb-4 text-foreground/20" />
+            <p className="text-xl text-primary font-display mb-3">{activeType} are coming soon</p>
+            <p className="text-sm text-foreground/70 max-w-md mx-auto">
+              We are choosing the first pieces now. If you make {activeType === "Sculptures" ? "sculpture" : "handicrafts"} yourself, you can <Link href="/portals" className="text-secondary underline underline-offset-4 hover:text-primary">show your work here</Link>.
+            </p>
+          </div>
+        ) : craft && !allItems?.length ? null : !allItems || allItems.length === 0 ? (
           <div className="text-center py-32 border border-border bg-card">
             <Package size={40} className="mx-auto mb-4 text-foreground/20" />
             <p className="text-xl text-foreground/70 font-display">

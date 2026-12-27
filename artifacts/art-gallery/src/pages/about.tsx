@@ -6,7 +6,7 @@ import { ContactSection } from "@/components/contact-section";
 import { AboutNotes } from "@/components/page-notes";
 
 export default function About() {
-  usePageMeta({ title: `Our Story — ${SITE_NAME}, Lahore`, description: "Maktaba Al-Fann is an online gallery from Lahore presenting Pakistani art with the story, style and technique behind every work." });
+  usePageMeta({ title: `Our Story — ${SITE_NAME}, Lahore`, description: "Maktaba Al-Fann is an online gallery from Lahore presenting Pakistani art with the story behind every work. See paintings in person in Lahore, or contact us on WhatsApp." });
   const { data: about, isLoading } = useGetGalleryAbout();
 
   if (isLoading) {
