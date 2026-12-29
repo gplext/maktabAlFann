@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Loader2 } from "lucide-react";
 import { usePageMeta, SITE_NAME } from "@/lib/seo";
-import { sized } from "@/lib/image";
+import { uploadProps } from "@/lib/image";
 import type { CollectionLink } from "@/components/work-card";
 import { PaintingsNotes } from "@/components/page-notes";
 
@@ -38,7 +38,7 @@ export default function Paintings() {
                 {items.map((c) => (
                   <Link key={c.slug} href={`/paintings/${c.slug}`} className="block group">
                     <div className="aspect-[4/3] overflow-hidden bg-card border border-border">
-                      <img src={sized(c.imageUrl, 480)} alt="" loading="lazy" decoding="async"
+                      <img {...uploadProps(c.imageUrl, "(min-width: 1024px) 300px, (min-width: 768px) 32vw, 40vw")} alt="" loading="lazy" decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                     </div>
                     <h3 className="mt-3 font-display text-base text-foreground group-hover:text-primary transition-colors leading-snug">{c.name}</h3>

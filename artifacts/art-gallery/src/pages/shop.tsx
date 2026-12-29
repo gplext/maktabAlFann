@@ -10,6 +10,7 @@ import { Link, useLocation, useParams } from "wouter";
 import { WorkCard, type Work } from "@/components/work-card";
 import { FramedThumb, usePreviewPaintings, type ThumbLook } from "@/components/framed-thumb";
 import { formatMoney } from "@/lib/money";
+import { SHOP_SIZES, uploadProps } from "@/lib/image";
 
 /** Frames offered to customers, with their look, so each card can show a painting inside its frame. */
 type FrameInfo = { id: number; mount: string; glass: boolean; price: number; look: ThumbLook };
@@ -169,10 +170,10 @@ export default function Shop() {
             {grouped.map(([type, items], idx) => (
               <motion.section
                 key={type}
-                initial={{ opacity: 0, y: 40 }}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.7, delay: idx * 0.05 }}
+                viewport={{ once: true, margin: "200px" }}
+                transition={{ duration: 0.3 }}
               >
                 <div className="flex items-baseline gap-6 mb-8 border-b border-border pb-4">
                   <h2 className="font-display text-2xl md:text-3xl text-primary">{type}</h2>
@@ -225,7 +226,7 @@ function ItemGrid({ items, onOpen, empty = false }: { items: ShopItem[]; onOpen:
           key={item.id}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: i * 0.04, duration: 0.5 }}
+          transition={{ duration: 0.25 }}
         >
           <ShopCard item={item} frame={frames.get(item.id)} onOpen={() => onOpen(item.id)}
             painting={!empty && frames.has(item.id) && paintings.length ? paintings[n++ % paintings.length]!.imageUrl : undefined} />
@@ -247,7 +248,7 @@ function ShopCard({ item, frame, painting, onOpen }: { item: ShopItem; frame?: F
             className="w-full h-full transition-transform duration-700 group-hover:scale-105" />
         ) : item.imageUrl ? (
           <img loading="lazy" decoding="async"
-            src={item.imageUrl}
+            {...uploadProps(item.imageUrl, SHOP_SIZES)}
             alt={item.name}
             className="w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
           />
@@ -322,7 +323,7 @@ function ShopItemModal({ id, onClose }: { id: number; onClose: () => void }) {
               // The frame on its own, as it is sold.
               <FramedThumb look={frame.look} mount={frame.mount} glass={frame.glass} className="w-full aspect-square" />
             ) : item.imageUrl ? (
-              <img src={item.imageUrl} alt={item.name} className="max-w-full max-h-[70vh] object-contain" />
+              <img {...uploadProps(item.imageUrl, "(min-width: 768px) 430px, 92vw", [480, 640, 960], true)} alt={item.name} className="max-w-full max-h-[70vh] object-contain" />
             ) : (
               <Package size={56} className="text-foreground/15" />
             )}

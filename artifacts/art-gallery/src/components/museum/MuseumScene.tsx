@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
@@ -40,7 +41,7 @@ function Painting({ art, slot, light, selected, onSelect }: {
     let alive = true;
     const loader = new THREE.TextureLoader();
     loader.setCrossOrigin("anonymous");
-    loader.load(art.imageUrl, (t) => {
+    loader.load(sized(art.imageUrl, 960), (t) => {
       if (!alive) { t.dispose(); return; }
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = gl.capabilities.getMaxAnisotropy();

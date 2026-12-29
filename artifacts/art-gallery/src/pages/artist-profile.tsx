@@ -1,4 +1,4 @@
-import { picture } from "@/lib/image";
+import { picture, uploadProps } from "@/lib/image";
 import { useGetArtist, useGetArtistPortfolio, getGetArtistQueryKey, getGetArtistPortfolioQueryKey } from "@workspace/api-client-react";
 import { useParams, Link } from "wouter";
 import { Loader2, ArrowLeft } from "lucide-react";
@@ -134,7 +134,7 @@ export default function ArtistProfile() {
                   <div className="relative overflow-hidden bg-card border border-border group/port">
                     <div className="aspect-[4/3] overflow-hidden">
                       <img loading="lazy" decoding="async"
-                        src={url}
+                        {...uploadProps(url, "(min-width: 768px) 480px, 90vw", [480, 640, 960])}
                         alt={`${artist.name} — Portfolio ${idx + 1}`}
                         className="w-full h-full object-cover grayscale-[15%] group-hover/port:grayscale-0 transition-all duration-700 group-hover/port:scale-[1.03]"
                       />
@@ -172,7 +172,7 @@ export default function ArtistProfile() {
                   <div className="relative overflow-hidden bg-card border border-border group/port">
                     <div className="aspect-[4/3] overflow-hidden">
                       <img loading="lazy" decoding="async"
-                        src={item.url}
+                        {...uploadProps(item.url, "(min-width: 768px) 480px, 90vw", [480, 640, 960])}
                         alt={item.label ?? `${artist.name} — Special Portfolio ${idx + 1}`}
                         className="w-full h-full object-cover grayscale-[15%] group-hover/port:grayscale-0 transition-all duration-700 group-hover/port:scale-[1.03]"
                       />

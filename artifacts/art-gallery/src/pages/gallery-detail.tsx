@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "wouter";
 import { Loader2, MapPin, ExternalLink, ArrowLeft } from "lucide-react";
@@ -64,7 +65,7 @@ export default function GalleryDetail() {
 
         <header className="mb-14 flex flex-col md:flex-row md:items-end gap-6 border-b border-border pb-10">
           {g.logoUrl && (
-            <img src={g.logoUrl} alt={`${g.name} logo`} className="w-24 h-24 object-contain border border-border bg-card p-2 shrink-0" />
+            <img src={sized(g.logoUrl, 320)} alt={`${g.name} logo`} className="w-24 h-24 object-contain border border-border bg-card p-2 shrink-0" />
           )}
           <div className="flex-1 min-w-0">
             <p className="text-xs uppercase tracking-[0.3em] text-secondary mb-3">Partner Gallery</p>

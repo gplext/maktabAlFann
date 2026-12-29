@@ -4,6 +4,7 @@ import { ensureArtistLevelColumn } from "./lib/artist-level";
 import { ensureArtistSlideColumn } from "./lib/carousels";
 import { ensureArtworkSoldColumn } from "./lib/orders";
 import { ensureSettingsTables } from "./lib/settings";
+import { keepPicturesReady } from "./lib/ready-pictures";
 
 const rawPort = process.env["PORT"];
 
@@ -32,4 +33,5 @@ app.listen(port, (err) => {
   }
 
   logger.info({ port }, "Server listening");
+  keepPicturesReady();
 });

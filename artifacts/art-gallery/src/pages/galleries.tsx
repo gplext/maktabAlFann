@@ -1,4 +1,4 @@
-import { CARD_SIZES, picture } from "@/lib/image";
+import { CARD_SIZES, picture, sized } from "@/lib/image";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -140,7 +140,7 @@ export default function Galleries() {
                 <section key={g.id} id={`gallery-${g.id}`} className="scroll-mt-28">
                   <div className="flex flex-col md:flex-row md:items-end gap-5 border-b border-border pb-6 mb-8">
                     {g.logoUrl && (
-                      <img src={g.logoUrl} alt={`${g.name} logo`} loading="lazy"
+                      <img src={sized(g.logoUrl, 320)} alt={`${g.name} logo`} loading="lazy"
                         className="w-16 h-16 object-contain border border-border bg-card p-1 shrink-0" />
                     )}
                     <div className="flex-1 min-w-0">

@@ -192,7 +192,7 @@ export default function ArtworkDetail() {
         {/* ── Main image ── */}
         <div className="mb-24 relative overflow-hidden bg-card border border-border p-4 md:p-8" ref={ref}>
           <motion.div style={{ y: imgY }} className="relative aspect-[4/3] md:aspect-[16/9]">
-            <img {...picture(artwork, MAIN_SIZES, MAIN_WIDTHS)} alt={`${artwork.title} — ${artwork.artStyle || artwork.artCategory} by ${artwork.artistName}`} fetchPriority="high" className="w-full h-full object-contain" />
+            <img {...picture(artwork, MAIN_SIZES, MAIN_WIDTHS, true)} alt={`${artwork.title} — ${artwork.artStyle || artwork.artCategory} by ${artwork.artistName}`} fetchPriority="high" className="w-full h-full object-contain" />
           </motion.div>
           {/* 3D: framed close-up and "see it in a room" (not for sculptures and installations) */}
           {artwork.imageUrl && !/sculpt|install/i.test(artwork.artCategory ?? "") && (

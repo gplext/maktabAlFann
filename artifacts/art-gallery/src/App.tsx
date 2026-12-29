@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Switch, Route, Redirect, Router as WouterRouter, useLocation, useSearch } from "wouter";
 import { applyPageMeta, SITE_NAME } from "@/lib/seo";
+import { readyOnHover } from "@/lib/ready";
 import { AuthProvider } from "@/lib/auth";
 import { PortalGuard } from "@/lib/portal";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -83,6 +84,8 @@ function Router() {
   useEffect(() => {
     if (PRIVATE.test(location)) applyPageMeta({ title: SITE_NAME, noindex: true });
   }, [location]);
+  // Pages get ready when the visitor points at their link.
+  useEffect(() => readyOnHover(queryClient), []);
   // Visitor statistics (Admin → Visitors): counted by our own server, without cookies.
   useEffect(() => {
     if (PRIVATE.test(location) && !/^\/(cart|museum)$/.test(location)) return;

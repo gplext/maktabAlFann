@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "wouter";
@@ -51,7 +52,7 @@ function EnquireDialog({ items, onClose }: { items: EnquiryItem[]; onClose: () =
         <div className="space-y-2 mb-6">
           {items.map((it) => (
             <div key={it.shopItemId ? `s${it.shopItemId}` : it.artworkId} className="flex items-center gap-3">
-              {it.imageUrl && <img src={it.imageUrl} alt="" className="w-12 h-12 object-cover border border-border flex-shrink-0" />}
+              {it.imageUrl && <img src={sized(it.imageUrl, 480)} alt="" className="w-12 h-12 object-cover border border-border flex-shrink-0" />}
               <div className="min-w-0">
                 <p className="text-sm font-display text-primary truncate">{it.title}</p>
                 <p className="text-[11px] text-foreground/70 truncate">{it.shopItemId ? `Shop · ${it.artistName}` : `by ${it.artistName}`}</p>

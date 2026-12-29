@@ -1,4 +1,4 @@
-import { sized } from "@/lib/image";
+import { PORTRAIT_SIZES, PORTRAIT_WIDTHS, uploadProps } from "@/lib/image";
 import { useEffect, useMemo, useState } from "react";
 
 /**
@@ -19,7 +19,7 @@ export function initials(name: string) {
 }
 
 export function ArtistImage({
-  name, photoUrl, coverImageUrl, className = "", imgClassName = "", alt, eager = false,
+  name, photoUrl, coverImageUrl, className = "", imgClassName = "", alt, eager = false, sizes = PORTRAIT_SIZES,
 }: {
   name: string;
   photoUrl?: string | null;
@@ -28,6 +28,8 @@ export function ArtistImage({
   imgClassName?: string;
   alt?: string;
   eager?: boolean;
+  /** How wide it is shown (see lib/image.ts). */
+  sizes?: string;
 }) {
   const sources = useMemo(
     () => [realPortrait(photoUrl), coverImageUrl && !PLACEHOLDER.test(coverImageUrl) ? coverImageUrl : null]
@@ -47,7 +49,7 @@ export function ArtistImage({
     );
   }
   return (
-    <img src={sized(src, 960)} alt={alt ?? name} loading={eager ? "eager" : "lazy"} decoding="async"
+    <img key={src} {...uploadProps(src, sizes, PORTRAIT_WIDTHS)} alt={alt ?? name} loading={eager ? "eager" : "lazy"} decoding="async"
       onError={() => setI((n) => n + 1)}
       className={`${className} ${imgClassName}`} />
   );

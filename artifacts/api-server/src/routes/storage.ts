@@ -55,10 +55,49 @@ async function resizedCopy(id: string, file: string, width: number): Promise<Buf
   return job.catch(() => null);
 }
 
+const uploadedFile = (id: string) => path.join(UPLOAD_DIR, "uploads", id);
+
+/**
+ * A few pixels of the picture (about 100 bytes, as base64 WebP): shown blurred until the picture itself arrives.
+ * Made once and kept next to the smaller copies. "" when there is none (no such file, or a see-through picture).
+ */
+const tiny = new Map<string, string>();
+export const tinyReady = (id: string) => tiny.get(id);
+export async function tinyCopy(id: string): Promise<string> {
+  if (!USE_LOCAL || !SAFE_ID.test(id)) return "";
+  const known = tiny.get(id);
+  if (known !== undefined) return known;
+  const file = path.join(UPLOAD_DIR, "resized", `${id}-tiny.txt`);
+  let data = await readFile(file, "utf8").catch(() => null);
+  if (data === null) {
+    try {
+      // From the smallest copy: an original can be 20 megapixels.
+      const small = await sharp((await uploadedPicture(id, 320))!.data).resize({ width: 12 }).png().toBuffer();
+      const { isOpaque } = await sharp(small).stats();
+      data = isOpaque ? (await sharp(small).webp({ quality: 40 }).toBuffer()).toString("base64") : "";
+      await mkdir(path.dirname(file), { recursive: true }).then(() => writeFile(file, data!)).catch(() => undefined);
+    } catch { data = ""; }
+  }
+  tiny.set(id, data);
+  return data;
+}
+
+/** Makes the smaller copies of a picture before anybody asks for them. True when there was something to do. */
+export async function prepareCopies(id: string, widths: number[]): Promise<boolean> {
+  if (!USE_LOCAL || !SAFE_ID.test(id) || !(await stat(uploadedFile(id)).catch(() => null))) return false;
+  let made = false;
+  for (const w of widths) {
+    if (await stat(path.join(UPLOAD_DIR, "resized", `${id}-${w}.webp`)).catch(() => null)) continue;
+    await uploadedPicture(id, w).catch(() => null);
+    made = true;
+  }
+  return made;
+}
+
 /** An uploaded picture at one of the WIDTHS (the original when it can't be made smaller). null when the file isn't here. */
 export async function uploadedPicture(id: string, width: number): Promise<{ data: Buffer; type: string } | null> {
   if (!USE_LOCAL || !SAFE_ID.test(id)) return null;
-  const file = path.join(UPLOAD_DIR, "uploads", id);
+  const file = uploadedFile(id);
   if (!(await stat(file).catch(() => null))) return null;
   const type: string = await readFile(`${file}.json`, "utf8").then((t) => JSON.parse(t).contentType).catch(() => null) ?? "application/octet-stream";
   const small = WIDTHS.has(width) && !/svg|gif/i.test(type) ? await resizedCopy(id, file, width) : null;
@@ -217,7 +256,11 @@ router.get("/storage/objects/*path", async (req: Request, res: Response) => {
     if (USE_LOCAL) {
       const m = /^uploads\/([0-9a-f-]{36})$/.exec(wildcardPath);
       if (!m) { res.status(404).json({ error: "Object not found" }); return; }
-      const picture = await uploadedPicture(m[1]!, Number(req.query.w));
+      // Uploads can be several MB. A page that shows one without saying a size gets a 1600-pixel WebP copy;
+      // link previews and downloads (they don't say they read WebP) and ?w=full get the file as it was uploaded.
+      const width = req.query.w === undefined && String(req.headers.accept ?? "").includes("image/webp") ? 1600 : Number(req.query.w);
+      const picture = await uploadedPicture(m[1]!, width);
+      res.vary("Accept");
       if (!picture) { res.status(404).json({ error: "Object not found" }); return; }
       res.setHeader("Content-Type", picture.type);
       res.setHeader("Cache-Control", "public, max-age=31536000, immutable");

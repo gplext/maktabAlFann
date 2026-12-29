@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Maximize2, X, ZoomIn, ZoomOut, LayoutGrid, Box, Lock, MessageCircle, CreditCard, Loader2, ArrowLeft } from "lucide-react";
@@ -266,7 +267,7 @@ export default function MuseumPage() {
             <div className="h-full overflow-auto p-6 grid gap-6 grid-cols-[repeat(auto-fill,minmax(220px,1fr))] content-start" style={{ background: wallColor || preset?.wall }}>
               {artworks.map((a) => (
                 <button key={a.id} onClick={() => setSelectedId(a.id)} className="text-left group">
-                  <div className="p-3 bg-[#2f2219] shadow-lg"><img src={a.imageUrl} alt={a.title} loading="lazy" className="w-full aspect-[4/3] object-cover" /></div>
+                  <div className="p-3 bg-[#2f2219] shadow-lg"><img src={sized(a.imageUrl, 480)} alt={a.title} loading="lazy" className="w-full aspect-[4/3] object-cover" /></div>
                   <p className="mt-2 text-sm text-foreground">{a.title}</p>
                   <p className="text-xs text-foreground/50">{a.artistName}</p>
                 </button>
@@ -332,7 +333,7 @@ function LockedMuseum({ artworks, access, onChange }: { artworks: MuseumArtwork[
           <div className="absolute inset-0 flex items-center justify-center gap-6 px-8 pb-16" style={{ filter: "blur(3px)" }}>
             {artworks.slice(0, 3).map((a) => (
               <div key={a.id} className="bg-[#3b2a1a] p-1.5 shadow-xl" style={{ width: `${Math.min(30, 90 / Math.min(3, artworks.length))}%` }}>
-                <img src={a.imageUrl} alt="" className="w-full aspect-[4/5] object-cover" />
+                <img src={sized(a.imageUrl, 480)} alt="" className="w-full aspect-[4/5] object-cover" />
               </div>
             ))}
           </div>

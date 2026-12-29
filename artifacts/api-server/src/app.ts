@@ -125,6 +125,11 @@ app.use(
   }),
 );
 
+// Visitors stay on HTTP/2. HTTP/3 runs over UDP, which internet providers in Pakistan slow down badly: from
+// Lahore the same 1 MB picture took 1.6 seconds over HTTP/2 and more than a minute over HTTP/3. The server's
+// proxy offers HTTP/3 to browsers; this tells them to forget it.
+app.use((_req, res, next) => { res.setHeader("Alt-Svc", "clear"); next(); });
+
 app.use("/api", router);
 // Artwork pictures at readable addresses.
 app.get("/pictures/*path", servePicture);

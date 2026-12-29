@@ -1,4 +1,4 @@
-import { CARD_SIZES, picture } from "@/lib/image";
+import { CARD_SIZES, MAIN_WIDTHS, picture, SLIDE_SIZES, uploadProps } from "@/lib/image";
 import { useListArtists, useGetArtist, useGetArtistPortfolio, getGetArtistQueryKey, getGetArtistPortfolioQueryKey } from "@workspace/api-client-react";
 import type { Artist } from "@workspace/api-client-react";
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -253,10 +253,14 @@ function FeaturedArtistCarousel({ slides }: { slides: FeaturedSlide[] }) {
     };
   }, [current, artists.length]);
 
-  // Load every slide picture up front so each change is instant.
+  // The next slide is fetched while this one is on show, so the change is instant.
   useEffect(() => {
-    for (const s of slides) { const img = new Image(); img.src = s.imageUrl; }
-  }, [slides]);
+    const next = slides[(current + 1) % slides.length];
+    if (!next || slides.length < 2) return;
+    const p = uploadProps(next.imageUrl, SLIDE_SIZES, MAIN_WIDTHS);
+    const t = setTimeout(() => { const img = new Image(); if (p.srcSet) { img.sizes = p.sizes!; img.srcset = p.srcSet; } img.src = p.src; }, 800); // after the slide on show
+    return () => clearTimeout(t);
+  }, [slides, current]);
 
   const artist = artists[current];
   if (!artist) return null;
@@ -282,7 +286,7 @@ function FeaturedArtistCarousel({ slides }: { slides: FeaturedSlide[] }) {
           className="absolute inset-0"
         >
           <Link href={`/artists/${artist.id}`} className="block w-full h-full">
-            <img src={slideImage} alt={`Painting by ${artist.name}`} loading="eager"
+            <img {...uploadProps(slideImage, SLIDE_SIZES, MAIN_WIDTHS)} alt={`Painting by ${artist.name}`} loading="eager" fetchPriority={current === 0 ? "high" : "auto"}
               className="w-full h-full object-cover object-center" />
             <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/55 to-transparent" />
             <div className="absolute inset-0 flex items-end pb-14 px-10 md:px-20">
@@ -452,7 +456,7 @@ function ArtistTileRow({ artist, index }: { artist: Artist; index: number }) {
       <div className="md:w-[30%] flex-shrink-0 flex flex-col gap-1 p-1">
         <Link href={`/artists/${artist.id}`} className="block overflow-hidden group/photo relative">
           <div className="aspect-[3/4] relative">
-            <ArtistImage name={artist.name} photoUrl={artist.photoUrl} coverImageUrl={artist.coverImageUrl}
+            <ArtistImage name={artist.name} photoUrl={artist.photoUrl} coverImageUrl={artist.coverImageUrl} sizes="(min-width: 768px) 360px, 100vw"
               className="w-full h-full [container-type:size]"
               imgClassName="object-cover object-center grayscale-[20%] group-hover/photo:grayscale-0 transition-all duration-700 group-hover/photo:scale-[1.02]" />
             {/* Permanent gradient info overlay */}
@@ -508,7 +512,7 @@ function ArtistTileRow({ artist, index }: { artist: Artist; index: number }) {
           <Link href={`/artists/${artist.id}`} className="block overflow-hidden group/thumb">
             <div className="aspect-[4/3] relative">
               <img loading="lazy" decoding="async"
-                src={portfolio.imageUrls[0]}
+                {...uploadProps(portfolio.imageUrls[0], CARD_SIZES)}
                 alt={`Portfolio by ${artist.name}`}
                 className="w-full h-full object-cover grayscale-[20%] group-hover/thumb:grayscale-0 transition-all duration-500 group-hover/thumb:scale-[1.04]"
               />

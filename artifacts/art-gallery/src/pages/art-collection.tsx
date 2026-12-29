@@ -1,4 +1,4 @@
-import { CARD_SIZES, picture, pictureUrl } from "@/lib/image";
+import { CARD_SIZES, picture } from "@/lib/image";
 import { useListArtworks, useGetArtworkFilters } from "@workspace/api-client-react";
 import { SoldTag, isSoldArt } from "@/components/sold-tag";
 import { useMemo, useState, useEffect } from "react";
@@ -432,7 +432,7 @@ function MosaicGroup({
         {/* Large hero */}
         <Link href={`/art/${hero.id}`} className="block group overflow-hidden bg-card border border-border flex-shrink-0 relative" style={{ width: "66.67%" }}>
           <img loading="lazy" decoding="async"
-            src={pictureUrl(hero, 960)}
+            {...picture(hero, "(min-width: 1280px) 820px, 66vw", [480, 640, 960])}
             alt={hero.title}
             className="w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
           />

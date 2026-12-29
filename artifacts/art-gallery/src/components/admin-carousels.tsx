@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { AnimatePresence, m as motion } from "framer-motion";
 import { Loader2, Search, X, ChevronLeft, ChevronRight, Plus, RotateCcw, Save, ExternalLink, Sparkles } from "lucide-react";
@@ -395,7 +396,7 @@ function Thumb({ it }: { it: Item }) {
   return (
     <>
       <div className="aspect-[4/3] bg-foreground/5 flex items-center justify-center overflow-hidden">
-        <img src={it.imageUrl} alt={it.title} loading="lazy" decoding="async" draggable={false}
+        <img src={sized(it.imageUrl, 480)} alt={it.title} loading="lazy" decoding="async" draggable={false}
           className="max-w-full max-h-full object-contain" />
       </div>
       <div className="px-2 pt-1.5">
@@ -451,7 +452,7 @@ function LivePreview({ items, frame, kind, carouselKey }: { items: Item[]; frame
           <motion.div key={`${it.id}-${i}`} className="absolute inset-0 flex items-center justify-center"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
             {kind === "artist" ? (
-              <img src={it.imageUrl} alt={it.title} className="w-full h-full object-cover object-top" />
+              <img src={sized(it.imageUrl, 480)} alt={it.title} className="w-full h-full object-cover object-top" />
             ) : (
               <img src={`/api/carousels/slide/${carouselKey}/${it.id}`} alt={it.title} className="w-full h-full object-cover" />
             )}

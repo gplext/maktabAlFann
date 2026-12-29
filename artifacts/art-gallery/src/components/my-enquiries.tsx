@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { MessageCircle } from "lucide-react";
@@ -56,7 +57,7 @@ export function EnquiriesList() {
                   className="flex items-center gap-4 group">
                   {it.imageUrl && (
                     <div className="w-14 h-14 overflow-hidden bg-background flex-shrink-0 border border-border">
-                      <img loading="lazy" decoding="async" src={it.imageUrl} alt={it.title} className="w-full h-full object-cover" />
+                      <img loading="lazy" decoding="async" src={sized(it.imageUrl, 480)} alt={it.title} className="w-full h-full object-cover" />
                     </div>
                   )}
                   <div className="min-w-0">

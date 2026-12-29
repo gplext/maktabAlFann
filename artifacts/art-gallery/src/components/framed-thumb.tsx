@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { sized, uploadProps } from "@/lib/image";
 
 /**
  * A frame drawn around one of our paintings, in plain CSS (no 3D), for shop cards and Admin.
@@ -44,7 +45,7 @@ export function FramedThumb({ look, mount = "none", glass = false, imageUrl, asp
   const face = look.faceWidthMm * k, mat = m.mm * k, paint = 600 * k;
   const photo = look.finish === "photo" && !!look.textureUrl;
   const bg = photo ? undefined : look.finish === "custom"
-    ? (look.textureUrl ? `url(${look.textureUrl}) center/cover` : look.colourHex)
+    ? (look.textureUrl ? `url(${sized(look.textureUrl, 640)}) center/cover` : look.colourHex)
     : FINISH_BG[look.finish] ?? look.colourHex;
   const cq = (v: number) => `${v}cqw`;
   // Portrait pictures: the long side (height) gets the 60 cm, so the frame still fits the card.
@@ -55,7 +56,7 @@ export function FramedThumb({ look, mount = "none", glass = false, imageUrl, asp
   return (
     <div className={`flex items-center justify-center bg-[#E7E3DC] ${className}`} style={{ containerType: "inline-size" }}>
       <div className="relative" style={photo
-        ? { borderStyle: "solid", borderWidth: cq(face), borderImage: `url(${look.textureUrl}) ${PHOTO_SLICE} stretch`, boxShadow: "0 1.5cqw 3cqw rgba(0,0,0,.28), 0 .3cqw .6cqw rgba(0,0,0,.2)" }
+        ? { borderStyle: "solid", borderWidth: cq(face), borderImage: `url(${sized(look.textureUrl, 640)}) ${PHOTO_SLICE} stretch`, boxShadow: "0 1.5cqw 3cqw rgba(0,0,0,.28), 0 .3cqw .6cqw rgba(0,0,0,.2)" }
         : { padding: cq(face), background: bg, boxShadow: "0 1.5cqw 3cqw rgba(0,0,0,.28), 0 .3cqw .6cqw rgba(0,0,0,.2)" }}>
         {/* Mitred light: top and left catch the light, bottom and right fall into shade. */}
         <div className="absolute pointer-events-none" style={{
@@ -65,7 +66,7 @@ export function FramedThumb({ look, mount = "none", glass = false, imageUrl, asp
         }} />
         <div style={{ padding: mat ? cq(mat) : 0, background: m.colour || undefined, boxShadow: "inset 0 .25cqw .6cqw rgba(0,0,0,.45)" }}>
           <div className={`relative ${imageUrl ? "bg-[#cfc6b6]" : "bg-[#E7E3DC]"}`} style={{ width: cq(paintW), aspectRatio: aspect, boxShadow: mat ? "0 0 0 .15cqw rgba(255,255,255,.9), inset 0 .2cqw .5cqw rgba(0,0,0,.35)" : "inset 0 .3cqw .7cqw rgba(0,0,0,.45)" }}>
-            {imageUrl && <img src={imageUrl} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />}
+            {imageUrl && <img {...uploadProps(imageUrl, "240px", [320, 480])} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />}
             {glass && <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(120deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 35%,rgba(255,255,255,0) 70%,rgba(255,255,255,.12) 100%)" }} />}
           </div>
         </div>

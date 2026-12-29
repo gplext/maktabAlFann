@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, Copy, Check, EyeOff, Upload } from "lucide-react";
 import { ImageUploader } from "@/components/image-uploader";
@@ -164,7 +165,7 @@ export function AdminDuplicates() {
         <div className="space-y-3">
           {data.groups.map((g) => (
             <div key={g.keep.id} className="border border-border bg-card p-3 flex gap-4 items-start">
-              <img src={g.keep.imageUrl} alt="" className="w-20 h-20 object-cover shrink-0" loading="lazy" />
+              <img src={sized(g.keep.imageUrl, 480)} alt="" className="w-20 h-20 object-cover shrink-0" loading="lazy" />
               <div className="text-xs leading-relaxed min-w-0">
                 <p><span className="text-emerald-700">Keeps:</span> #{g.keep.id} {g.keep.title} — {g.keep.artistName}</p>
                 {g.copies.map((c) => (

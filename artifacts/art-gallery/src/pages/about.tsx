@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { useGetGalleryAbout } from "@workspace/api-client-react";
 import { Loader2 } from "lucide-react";
 import { m as motion } from "framer-motion";
@@ -73,7 +74,7 @@ export default function About() {
                   <div className="mx-auto w-48 h-48 rounded-full overflow-hidden border-2 border-border mb-8 p-2 bg-card">
                     {member.photoUrl ? (
                       <img loading="lazy" decoding="async" 
-                        src={member.photoUrl} 
+                        src={sized(member.photoUrl, 480)}
                         alt={member.name}
                         className="w-full h-full object-cover rounded-full grayscale-[30%]"
                       />

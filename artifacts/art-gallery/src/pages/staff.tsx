@@ -1,3 +1,4 @@
+import { sized } from "@/lib/image";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Link } from "wouter";
@@ -805,7 +806,7 @@ function ArtworksTab({ canApprove }: { canApprove: boolean }) {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {shown.map((a) => (
             <article key={a.id} className="border border-border bg-card flex flex-col" data-artwork={a.id}>
-              <div className="aspect-[4/3] bg-muted/30 overflow-hidden">{a.imageUrl && <img src={a.imageUrl} alt={a.title} className="w-full h-full object-cover" loading="lazy" />}</div>
+              <div className="aspect-[4/3] bg-muted/30 overflow-hidden">{a.imageUrl && <img src={sized(a.imageUrl, 480)} alt={a.title} className="w-full h-full object-cover" loading="lazy" />}</div>
               <div className="p-4 space-y-2 flex-1 flex flex-col">
                 <div>
                   <h3 className="font-display text-lg text-primary leading-tight">{a.title}</h3>
@@ -878,7 +879,7 @@ function ArtistsTab() {
         {!artists.length && <p className="p-4 text-sm text-foreground/50">No artists waiting.</p>}
         {artists.map((a) => (
           <div key={a.id} className="p-4 flex flex-wrap items-center gap-4" data-artist={a.id}>
-            <div className="w-12 h-12 bg-muted/30 overflow-hidden shrink-0">{a.photoUrl && <img loading="lazy" decoding="async" src={a.photoUrl} alt={a.name} className="w-full h-full object-cover" />}</div>
+            <div className="w-12 h-12 bg-muted/30 overflow-hidden shrink-0">{a.photoUrl && <img loading="lazy" decoding="async" src={sized(a.photoUrl, 480)} alt={a.name} className="w-full h-full object-cover" />}</div>
             <div className="flex-1 min-w-[180px]"><p className="font-medium">{a.name}</p><p className="text-xs text-foreground/50">{[a.style, a.country].filter(Boolean).join(" · ") || "—"}</p></div>
             <a href={`/artists/${a.id}`} target="_blank" rel="noreferrer" className={btn}>View profile</a>
             <button className={btnPrimary} onClick={() => void act(() => reviewApi(`artists/${a.id}/approve`, "PATCH"), `${a.name} verified.`)}>Verify</button>
@@ -974,7 +975,7 @@ function GalleriesTab() {
         {!shown.length && <p className="p-4 text-sm text-foreground/50">No galleries here.</p>}
         {shown.map((g) => (
           <div key={g.id} className="p-4 flex flex-wrap items-center gap-4" data-gallery={g.id}>
-            <div className="w-12 h-12 bg-muted/30 overflow-hidden shrink-0">{g.logoUrl && <img loading="lazy" decoding="async" src={g.logoUrl} alt={g.name} className="w-full h-full object-contain" />}</div>
+            <div className="w-12 h-12 bg-muted/30 overflow-hidden shrink-0">{g.logoUrl && <img loading="lazy" decoding="async" src={sized(g.logoUrl, 480)} alt={g.name} className="w-full h-full object-contain" />}</div>
             <div className="flex-1 min-w-[200px]">
               <p className="font-medium">{g.name}</p>
               <p className="text-xs text-foreground/50">{[g.city, g.country].filter(Boolean).join(", ") || "—"} · {[g.email, g.phone].filter(Boolean).join(" · ") || "no contact"}</p>
